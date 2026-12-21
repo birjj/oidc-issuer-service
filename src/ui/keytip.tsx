@@ -1,6 +1,8 @@
 // The explanation of a JSON key, shown in a popover next to it. One popover
 // serves the whole page: it uses the browser's popover top layer, so it is
-// never clipped by a scrolling box, and closes on Escape or a click outside.
+// never clipped by a scrolling box. It closes on Escape or a click outside,
+// and follows its key when the page scrolls.
+
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { KeyDoc } from '../claims/glossary.ts';
 
@@ -39,19 +41,22 @@ export function KeyTipHost() {
     return () => void listeners.delete(setTip);
   }, []);
 
-  // Keep state in step when the browser closes the popover itself.
+  // Keep state in step when the browser closes the popover itself (Escape,
+  // or a click outside). This must happen on beforetoggle, which fires at
+  // once: the toggle event comes later, after a click on another key has
+  // already opened its tip, and would close that again.
+  const current = useRef<OpenTip>(undefined);
+  current.current = tip;
   useEffect(() => {
     const el = ref.current!;
-    const onToggle = (event: Event) => {
-      if ((event as ToggleEvent).newState === 'closed') {
-        setTip((current) => {
-          if (current) lastClosed = { anchor: current.anchor, at: performance.now() };
-          return undefined;
-        });
-      }
+    const onBeforeToggle = (event: Event) => {
+      if ((event as ToggleEvent).newState !== 'closed') return;
+      if (current.current) lastClosed = { anchor: current.current.anchor, at: performance.now() };
+      current.current = undefined;
+      setTip(undefined);
     };
-    el.addEventListener('toggle', onToggle);
-    return () => el.removeEventListener('toggle', onToggle);
+    el.addEventListener('beforetoggle', onBeforeToggle);
+    return () => el.removeEventListener('beforetoggle', onBeforeToggle);
   }, []);
 
   useLayoutEffect(() => {
@@ -72,12 +77,22 @@ export function KeyTipHost() {
       el.style.top = `${top}px`;
     };
     place();
-    const close = () => closeKeyTip();
-    window.addEventListener('scroll', close, { passive: true, capture: true });
-    window.addEventListener('resize', close);
+    // Follow the key when the page or a box scrolls; close if it scrolls away.
+    let frame = 0;
+    const follow = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const rect = tip.anchor.getBoundingClientRect();
+        if (!tip.anchor.isConnected || rect.bottom < 0 || rect.top > window.innerHeight) closeKeyTip();
+        else place();
+      });
+    };
+    window.addEventListener('scroll', follow, { passive: true, capture: true });
+    window.addEventListener('resize', follow);
     return () => {
-      window.removeEventListener('scroll', close, { capture: true });
-      window.removeEventListener('resize', close);
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', follow, { capture: true });
+      window.removeEventListener('resize', follow);
     };
   }, [tip]);
 
@@ -98,23 +113,4 @@ export function KeyTipHost() {
       )}
     </div>
   );
-}
-
-/**
- * For editors: opens the explanation when a click in the textarea lands on
- * a key that has one, using the offsets the highlighter put on its spans.
- */
-export function openKeyTipAtCaret(textarea: HTMLTextAreaElement, highlight: HTMLElement, docs: Record<string, KeyDoc>) {
-  if (textarea.selectionStart !== textarea.selectionEnd) return;
-  const caret = textarea.selectionStart;
-  for (const span of highlight.querySelectorAll<HTMLElement>('[data-key]')) {
-    const start = Number(span.dataset.start);
-    const end = Number(span.dataset.end);
-    const key = span.dataset.key!;
-    if (caret >= start && caret < end && Object.hasOwn(docs, key)) {
-      openKeyTip(key, docs[key]!, span);
-      return;
-    }
-  }
-  closeKeyTip();
 }

@@ -52,7 +52,17 @@ code { font-family: var(--font-mono); font-size: 0.88em; overflow-wrap: anywhere
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
 
-.shell { max-width: 820px; margin: 0 auto; }
+.shell { max-width: 1120px; margin: 0 auto; }
+main.narrow { max-width: 820px; margin: 0 auto; }
+
+/* Mint and /authorize: input and output side by side, like jwt.io. The
+   token stays in view while the editors scroll. */
+.tool {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
+  align-items: start;
+}
+.tool .token-card { position: sticky; top: 16px; }
 
 /* Header and footer */
 
@@ -188,7 +198,7 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; letter-spacing:
 .editor:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(51, 85, 224, 0.12); }
 .editor.has-error { border-color: var(--danger); }
 .editor-inner { display: grid; min-width: 100%; width: max-content; }
-.editor-highlight, .editor textarea, .code-block {
+.editor-highlight, .editor textarea, .editor-keys, .code-block {
   margin: 0;
   padding: 12px 14px;
   font-family: var(--font-mono);
@@ -198,7 +208,11 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; letter-spacing:
   tab-size: 2;
   font-variant-ligatures: none;
 }
-.editor-highlight, .editor textarea { grid-area: 1 / 1; }
+.editor-highlight, .editor textarea, .editor-keys { grid-area: 1 / 1; }
+/* Over the textarea: invisible, except that keys with an explanation take clicks. */
+.editor-keys { color: transparent; pointer-events: none; }
+.editor-keys .j-hint { visibility: hidden; }
+.key-hit { pointer-events: auto; cursor: pointer; }
 .editor textarea {
   width: 100%;
   height: 100%;
@@ -256,7 +270,8 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; letter-spacing:
 
 /* The arrow and the token card */
 
-.arrow { display: flex; justify-content: center; margin: 14px 0 -2px; color: #a0a6b1; }
+.arrow { display: flex; justify-content: center; margin-top: 72px; color: #a0a6b1; }
+.tool .arrow svg { transform: rotate(-90deg); }
 
 .token-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
 .token-head h2 { margin: 0; font-size: 15px; }
@@ -315,19 +330,7 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; letter-spacing:
 .ex-missing { color: var(--muted); font-style: italic; }
 .ex-prose { font: 13.5px var(--font-sans); color: var(--part); }
 
-.trap-token { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.token-short {
-  flex: 1 1 200px;
-  min-width: 0;
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--code-size);
-  line-height: 32px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.trap-actions { display: flex; align-items: center; gap: 4px; }
+.trap-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; flex-wrap: wrap; }
 .text-button { padding: 0 8px; font-size: 13px; font-weight: 500; line-height: 32px; }
 .text-button:not([href]) { color: var(--muted); pointer-events: none; }
 .trap-explanation { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--text); }
@@ -352,7 +355,7 @@ button.j-key {
   background: none;
   color: inherit;
   font: inherit;
-  cursor: help;
+  cursor: pointer;
 }
 button.j-key:hover .doc-mark { text-decoration-color: var(--ink); }
 .keytip {
@@ -379,10 +382,9 @@ button.j-key:hover .doc-mark { text-decoration-color: var(--ink); }
 /* /authorize */
 
 .facts {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  justify-content: start;
-  gap: 4px 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
   margin: 0 0 18px;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--line);
@@ -393,24 +395,41 @@ button.j-key:hover .doc-mark { text-decoration-color: var(--ink); }
 
 /* /verify */
 
+/* A transparent textarea over a coloured copy of the token, like the editors. */
 .token-input {
-  display: block;
-  width: 100%;
-  padding: 12px 14px;
+  display: grid;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-box);
   background: #fbfcfd;
-  color: var(--ink);
+  max-height: calc(16 * var(--code-line) + 26px);
+  overflow-y: auto;
+}
+.token-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(51, 85, 224, 0.12); }
+.token-input-colors, .token-input textarea {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding: 12px 14px;
+  min-height: calc(5 * var(--code-line) + 24px);
   font-family: var(--font-mono);
   font-size: var(--code-size);
   line-height: var(--code-line);
+  white-space: pre-wrap;
   word-break: break-all;
-  resize: vertical;
-  field-sizing: content;
-  min-height: calc(5 * var(--code-line) + 26px);
-  max-height: calc(16 * var(--code-line) + 26px);
+  overflow-wrap: anywhere;
 }
-.token-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(51, 85, 224, 0.12); }
+.token-input textarea {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--ink);
+}
+.token-input textarea::placeholder { color: var(--muted); }
+.token-input textarea::selection { background: rgba(51, 85, 224, 0.2); color: transparent; }
 .token-input + p { margin-top: 8px; }
 
 .verdict-title { margin: 0 0 12px; font-size: 18px; }
@@ -443,14 +462,20 @@ button.j-key:hover .doc-mark { text-decoration-color: var(--ink); }
 .check-detail { color: var(--text); }
 .decoded .part:first-child { margin-top: 0; }
 
+@media (max-width: 900px) {
+  .tool { grid-template-columns: minmax(0, 1fr); }
+  .tool .token-card { position: static; }
+  .arrow { margin: 14px 0 -2px; }
+  .tool .arrow svg { transform: none; }
+}
+
 @media (max-width: 640px) {
   body { padding: 0 14px 40px; }
   h1 { font-size: 30px; margin-top: 24px; }
   .card { padding: 16px; }
   .trap-card { padding: 18px 16px; }
   .good-bad { grid-template-columns: 1fr; }
-  .token-short { flex-basis: 100%; }
-  .facts { grid-template-columns: 1fr; }
+  .facts { flex-direction: column; }
   .check { grid-template-columns: 22px 1fr; }
   .check-detail { grid-column: 2; }
   .actions { justify-content: stretch; }

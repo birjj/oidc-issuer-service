@@ -35,7 +35,6 @@ export function SiteHeader({ page }: { page: Page }) {
         {link('/', 'Mint', page === 'mint')}
         {link('/verify', 'Verify', page === 'verify')}
         {link(PATHS.traps, 'Traps', page === 'traps')}
-        {link(SOURCE_URL, 'Source', false)}
       </nav>
     </header>
   );
@@ -56,15 +55,18 @@ export function Footer() {
       <a href={PATHS.discovery}>Discovery document</a>
       <a href={PATHS.jwks}>JWKS</a>
       <a href={PATHS.privateJwks}>Private keys</a>
+      <a href={SOURCE_URL}>Source</a>
     </footer>
   );
 }
 
+/** Mint and /authorize use the full width for their two columns; other pages read better narrower. */
 export function Shell({ page, children }: { page: Page; children: ComponentChildren }) {
+  const wide = page === 'mint' || page === 'authorize';
   return (
     <div class="shell">
       <SiteHeader page={page} />
-      <main>{children}</main>
+      <main class={wide ? 'wide' : 'narrow'}>{children}</main>
       <Footer />
       <KeyTipHost />
     </div>

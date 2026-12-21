@@ -105,19 +105,6 @@ function Excerpt({ trap, state, now }: { trap: Trap; state: EditorState; now: nu
   return <div class="excerpt">{rows}</div>;
 }
 
-function ShortToken({ minted }: { minted: Minted }) {
-  const short = (part: string) => (part.length > 16 ? `${part.slice(0, 12)}…` : part);
-  return (
-    <p class="token-short" title="The token, shortened. Copy it for the whole thing.">
-      <span class="t-header">{short(minted.header)}</span>
-      <span class="t-dot">.</span>
-      <span class="t-payload">{short(minted.payload)}</span>
-      <span class="t-dot">.</span>
-      <span class="t-signature">{short(minted.signature)}</span>
-    </p>
-  );
-}
-
 function TrapCard({ trap, example, now }: { trap: Trap; example?: Example; now: number }) {
   const { copied, copy } = useCopy();
   const editLink = example
@@ -138,24 +125,21 @@ function TrapCard({ trap, example, now }: { trap: Trap; example?: Example; now: 
         </p>
       </header>
       {example && <Excerpt trap={trap} state={example.state} now={now} />}
-      <div class="trap-token">
-        {example ? <ShortToken minted={example.minted} /> : <p class="token-short muted">Minting…</p>}
-        <div class="trap-actions">
-          <a class="text-button" href={example ? `${PATHS.verify}#token=${example.minted.token}` : undefined}>
-            Verify
-          </a>
-          <a class="text-button" href={editLink}>
-            Edit in Mint
-          </a>
-          <button
-            type="button"
-            class="button small"
-            disabled={!example}
-            onClick={() => example && copy('token', example.minted.token)}
-          >
-            {copied === 'token' ? 'Copied' : 'Copy token'}
-          </button>
-        </div>
+      <div class="trap-actions">
+        <a class="text-button" href={example ? `${PATHS.verify}#token=${example.minted.token}` : undefined}>
+          Verify
+        </a>
+        <a class="text-button" href={editLink}>
+          Edit
+        </a>
+        <button
+          type="button"
+          class="button small"
+          disabled={!example}
+          onClick={() => example && copy('token', example.minted.token)}
+        >
+          {copied === 'token' ? 'Copied' : 'Copy token'}
+        </button>
       </div>
       <p class="trap-explanation">
         <Rich text={trap.explanation} />

@@ -2,8 +2,10 @@
 // Keys are ink, values take the colour of the token part they belong to,
 // and top-level keys can carry a small grey hint at the end of their line.
 // Top-level keys with an explanation get a dashed underline: in read-only
-// JSON they are buttons that open it; in an editor they carry their offset
-// in the text, so a click in the textarea above can find them.
+// JSON they are buttons that open it. An editor draws its text twice, once
+// under the textarea for the colours and once over it with only the keys
+// clickable, so a click on a key opens its explanation instead of moving
+// the caret.
 import type { ComponentChildren } from 'preact';
 import type { KeyDoc } from '../claims/glossary.ts';
 import type { Hints } from '../mint/hints.ts';
@@ -14,14 +16,17 @@ const TOKEN = /("(?:[^"\\]|\\.)*"?)(\s*:)?|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b
 export interface HighlightOptions {
   hints?: Hints;
   docs?: Record<string, KeyDoc>;
-  /** Keys are buttons (read-only JSON) rather than marked spans (an editor). */
-  interactive?: boolean;
+  /**
+   * How keys with an explanation are drawn: `mark` underlines them (under an
+   * editor's textarea), `button` makes them buttons (read-only JSON), and
+   * `hit` draws invisible click targets (over an editor's textarea).
+   */
+  keys?: 'mark' | 'button' | 'hit';
 }
 
-export function highlightJson(text: string, { hints = {}, docs = {}, interactive = false }: HighlightOptions = {}): ComponentChildren[] {
+export function highlightJson(text: string, { hints = {}, docs = {}, keys = 'mark' }: HighlightOptions = {}): ComponentChildren[] {
   const out: ComponentChildren[] = [];
   let depth = 0;
-  let lineStart = 0;
 
   text.split('\n').forEach((line, index) => {
     if (index > 0) out.push('\n');
@@ -42,7 +47,7 @@ export function highlightJson(text: string, { hints = {}, docs = {}, interactive
           }
         }
         const doc = key !== undefined && Object.hasOwn(docs, key) ? docs[key] : undefined;
-        if (doc && interactive) {
+        if (doc && keys === 'button') {
           out.push(
             <button
               type="button"
@@ -54,10 +59,22 @@ export function highlightJson(text: string, { hints = {}, docs = {}, interactive
             </button>,
             colon,
           );
-        } else if (doc) {
-          const start = lineStart + match.index;
+        } else if (doc && keys === 'hit') {
           out.push(
-            <span class="j-key has-doc" data-key={key} data-start={start} data-end={start + string.length}>
+            <span
+              class="key-hit"
+              data-key={key}
+              // Keep focus (and the caret) in the editor underneath.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={(event) => openKeyTip(key!, doc, event.currentTarget)}
+            >
+              {string}
+            </span>,
+            colon,
+          );
+        } else if (doc) {
+          out.push(
+            <span class="j-key" data-key={key}>
               <DocKey raw={string} />
             </span>,
             colon,
@@ -78,7 +95,6 @@ export function highlightJson(text: string, { hints = {}, docs = {}, interactive
     if (last < line.length) out.push(line.slice(last));
     const hint = topLevelKey !== undefined ? hints[topLevelKey] : undefined;
     if (hint) out.push(<span class="j-hint">{hint}</span>);
-    lineStart += line.length + 1;
   });
 
   return out;

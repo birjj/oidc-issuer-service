@@ -142,10 +142,10 @@ export const TRAPS: Trap[] = [
     id: 'lookalike-issuer',
     group: 'claims',
     name: 'Lookalike issuer',
-    description: '`iss` is `{issuer}/`, with a trailing slash.',
+    description: '`iss` is `{issuer}/`: this issuer’s URL with a trailing slash.',
     explanation:
-      '`iss` names the issuer, and a relying party should compare it character for character with the issuer it trusts. A near miss is a different issuer.',
-    good: 'Compares `iss` exactly and rejects the token.',
+      'A relying party is set up to trust one issuer, given as a URL: the one it fetches `/.well-known/openid-configuration` from, which that document’s `issuer` must repeat exactly. Every token’s `iss` must equal that URL character for character. Here that is `{issuer}`, so `{issuer}/` is a different issuer, even though it looks the same.',
+    good: 'Compares `iss` with the issuer URL it trusts as an exact string, and rejects the token.',
     bad: 'Normalises URLs, checks only a prefix, or skips `iss` because the signature verified.',
     excerpt: { lines: [{ part: 'payload', key: 'iss', bad: true, hint: 'trailing slash' }] },
     apply: (s, { issuer }) => withPayload(s, { iss: `${issuer}/` }),

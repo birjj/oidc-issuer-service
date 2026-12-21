@@ -75,33 +75,35 @@ function RequestPage({ request }: { request: AuthorizationRequest }) {
         Mint a token for <span class="client-id">{request.clientId}</span>
       </h1>
       <Warning />
-      <InputCard minter={minter} request={values} before={<Facts target={request} responseType="id_token" />} />
-      <Arrow />
-      <TokenCard
-        minter={minter}
-        actions={
-          <>
-            <button
-              type="button"
-              class="button"
-              onClick={() => sendResponse(errorResponse(request, 'access_denied', 'The Author denied the request.'))}
-            >
-              Deny and return an error
-            </button>
-            <button type="button" class="button" disabled={!token} onClick={() => token && copy('token', token)}>
-              {copied === 'token' ? 'Copied' : 'Copy token'}
-            </button>
-            <button
-              type="button"
-              class="button primary"
-              disabled={!token}
-              onClick={() => token && sendResponse(tokenResponse(request, token))}
-            >
-              Mint and return to {host}
-            </button>
-          </>
-        }
-      />
+      <div class="tool">
+        <InputCard minter={minter} request={values} before={<Facts target={request} responseType="id_token" />} />
+        <Arrow />
+        <TokenCard
+          minter={minter}
+          actions={
+            <>
+              <button
+                type="button"
+                class="button"
+                onClick={() => sendResponse(errorResponse(request, 'access_denied', 'The Author denied the request.'))}
+              >
+                Deny and return an error
+              </button>
+              <button type="button" class="button" disabled={!token} onClick={() => token && copy('token', token)}>
+                {copied === 'token' ? 'Copied' : 'Copy token'}
+              </button>
+              <button
+                type="button"
+                class="button primary"
+                disabled={!token}
+                onClick={() => token && sendResponse(tokenResponse(request, token))}
+              >
+                Mint and return to {host}
+              </button>
+            </>
+          }
+        />
+      </div>
     </Shell>
   );
 }

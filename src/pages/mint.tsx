@@ -35,24 +35,26 @@ function MintPage() {
     <Shell page="mint">
       <h1>Mint an OIDC token</h1>
       <Warning />
-      <InputCard minter={minter} />
-      <Arrow />
-      <TokenCard
-        minter={minter}
-        actions={
-          <>
-            <a class={`button${token ? '' : ' disabled'}`} href={token ? `${PATHS.verify}#token=${token}` : undefined}>
-              Verify this token
-            </a>
-            <button type="button" class="button" onClick={() => copy('share', `${ISSUER}/${share}`)}>
-              {copied === 'share' ? 'Copied' : 'Copy share link'}
-            </button>
-            <button type="button" class="button primary" disabled={!token} onClick={() => token && copy('token', token)}>
-              {copied === 'token' ? 'Copied' : 'Copy token'}
-            </button>
-          </>
-        }
-      />
+      <div class="tool">
+        <InputCard minter={minter} />
+        <Arrow />
+        <TokenCard
+          minter={minter}
+          actions={
+            <>
+              <a class={`button${token ? '' : ' disabled'}`} href={token ? `${PATHS.verify}#token=${token}` : undefined}>
+                Verify this token
+              </a>
+              <button type="button" class="button" onClick={() => copy('share', `${ISSUER}/${share}`)}>
+                {copied === 'share' ? 'Copied' : 'Copy share link'}
+              </button>
+              <button type="button" class="button primary" disabled={!token} onClick={() => token && copy('token', token)}>
+                {copied === 'token' ? 'Copied' : 'Copy token'}
+              </button>
+            </>
+          }
+        />
+      </div>
     </Shell>
   );
 }

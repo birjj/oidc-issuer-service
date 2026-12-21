@@ -69,7 +69,7 @@ function Decoded({ result }: { result: Verification }) {
           <span class="dot" />
           Header
         </h3>
-        <pre class="code-block">{highlightJson(formatJson(result.header), { hints: headerHints(result.header), docs: HEADER_DOCS, interactive: true })}</pre>
+        <pre class="code-block">{highlightJson(formatJson(result.header), { hints: headerHints(result.header), docs: HEADER_DOCS, keys: 'button' })}</pre>
       </section>
       <section class="part part-payload">
         <h3 class="part-label">
@@ -79,10 +79,28 @@ function Decoded({ result }: { result: Verification }) {
         <pre class="code-block">{highlightJson(formatJson(result.payload), {
             hints: payloadHints(result.payload, nowSeconds()),
             docs: PAYLOAD_DOCS,
-            interactive: true,
+            keys: 'button',
           })}</pre>
       </section>
     </section>
+  );
+}
+
+/** The token as typed, coloured by part; drawn under a transparent textarea. */
+function ColoredToken({ text }: { text: string }) {
+  const classes = ['t-header', 't-payload', 't-signature'];
+  const parts = text.split('.');
+  return (
+    <>
+      {parts.map((part, i) => (
+        <>
+          {i > 0 && <span class="t-dot">.</span>}
+          <span class={classes[i] ?? 'muted'}>{part}</span>
+        </>
+      ))}
+      {/* A trailing newline needs something after it to take up a line. */}
+      {text.endsWith('\n') && ' '}
+    </>
   );
 }
 
@@ -119,16 +137,19 @@ function VerifyPage() {
         <label class="field-label" for="token">
           Token
         </label>
-        <textarea
-          id="token"
-          class="token-input"
-          value={token}
-          placeholder="eyJhbGciOi…"
-          spellcheck={false}
-          autocomplete="off"
-          rows={5}
-          onInput={(event) => setToken(event.currentTarget.value)}
-        />
+        <div class="token-input">
+          <p class="token-input-colors" aria-hidden="true">
+            <ColoredToken text={token} />
+          </p>
+          <textarea
+            id="token"
+            value={token}
+            placeholder="eyJhbGciOi…"
+            spellcheck={false}
+            autocomplete="off"
+            onInput={(event) => setToken(event.currentTarget.value)}
+          />
+        </div>
         <p class="muted small">
           Checked against <a href={PATHS.jwks}>this issuer’s JWKS</a>, as a careful relying party would.
         </p>

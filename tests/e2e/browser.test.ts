@@ -138,7 +138,7 @@ describe.skipIf(!playwright)('in a browser', () => {
     await page.getByRole('heading', { name: 'Rejected: alg: none' }).waitFor();
 
     await page.goto(`${site.issuer}/traps#expired`);
-    await page.locator('#expired').getByRole('link', { name: 'Edit in Mint' }).click();
+    await page.locator('#expired').getByRole('link', { name: 'Edit', exact: true }).click();
     await page.getByText('From the Trap Expired').waitFor();
     const token = await page.getByTestId('token').textContent();
     await expect(jwtVerify(token!, createRemoteJWKSet(new URL(`${site.issuer}/.well-known/jwks.json`)))).rejects.toMatchObject({
@@ -155,12 +155,16 @@ describe.skipIf(!playwright)('in a browser', () => {
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('keytip').isVisible()).resolves.toBe(false);
 
-    // In an editor, a click that lands on a key opens it too.
+    // In an editor, a click that lands on a key opens it too, and leaves the caret where it was.
     await page.goto(site.issuer);
-    const key = page.locator('.editor-highlight [data-key="iat"]');
+    const caret = () => page.locator('#payload').evaluate((el: HTMLTextAreaElement) => el.selectionStart);
+    await page.locator('#payload').focus();
+    await page.locator('#payload').evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(1, 1));
+    const key = page.locator('.editor-keys [data-key="iat"]');
     const box = await key.boundingBox();
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await page.getByTestId('keytip').getByText('Issued at').waitFor();
+    await expect(caret()).resolves.toBe(1);
     await page.keyboard.type('x');
     await expect(page.getByTestId('keytip').isVisible()).resolves.toBe(false);
     await page.close();
