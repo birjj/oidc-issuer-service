@@ -27,6 +27,14 @@ A signed JWT produced by **Minting**. It is an ID token unless stated otherwise.
 Whatever receives a **Token** and decides whether to trust it, such as a cloud provider's federation or the Author's own API.
 _Avoid_: Client, consumer, RP
 
+**Verification**:
+Checking a **Token** against the **Issuer**'s published keys and its time claims, and saying why it fails if it does. Verification is the counterpart of **Minting**.
+_Avoid_: Validation, debugging
+
+**Authorization Request**:
+A **Relying Party** sending a browser to the **Issuer** to get a **Token** back. The **Author** writes the **Claim Set**, and the minted **Token** is returned to the **Relying Party**.
+_Avoid_: Login, sign-in
+
 **Preset**:
 A starter **Claim Set** shaped like a well-known workload token (for example a CI job's token). It only fills in the editor and never changes who the **Issuer** is.
 _Avoid_: Template, profile
