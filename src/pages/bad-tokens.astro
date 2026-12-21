@@ -18,10 +18,6 @@ const examples = new Map(await Promise.all(BAD_TOKENS.map(async (badToken) => [b
 
 <Page title="Bad tokens" page="bad-tokens">
   <h1>Bad tokens</h1>
-  <p class="lead">
-    Tokens that your relying party should reject, each with a mistake that’s easy to miss. They’re freshly minted when
-    you open the page.
-  </p>
   {
     GROUPS.map((group) => (
       <section class="bad-token-group" aria-labelledby={`group-${group.id}`}>
