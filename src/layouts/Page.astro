@@ -22,6 +22,9 @@ interface Props {
 const { title, page } = Astro.props;
 // Mint and /authorize use the full width for their two columns; other pages read better narrower.
 const wide = page === 'mint' || page === 'authorize';
+// Phones only have room for the first part of the host, e.g. "oidc".
+const [hostName, ...rest] = ISSUER_HOST.split('.');
+const hostRest = rest.map((part) => `.${part}`).join('');
 const nav: [string, string, Page][] = [
   ['/', 'Mint', 'mint'],
   [PATHS.verify, 'Verify', 'verify'],
@@ -44,7 +47,7 @@ const nav: [string, string, Page][] = [
   <body>
     <div class="shell">
       <header class="site-header">
-        <a class="brand" href="/">{ISSUER_HOST}</a>
+        <a class="brand" href="/" aria-label={ISSUER_HOST}>{hostName}<span class="brand-rest">{hostRest}</span></a>
         <nav>
           {nav.map(([href, label, id]) => <a href={href} aria-current={id === page ? 'page' : undefined}>{label}</a>)}
         </nav>

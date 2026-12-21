@@ -72,12 +72,12 @@ main.narrow { max-width: 820px; margin: 0 auto; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 24px;
-  flex-wrap: wrap;
+  gap: 24px;
 }
-.site-header .brand { font-family: var(--font-mono); font-size: 14px; font-weight: 500; color: var(--ink); }
-.site-header nav { display: flex; gap: 32px; font-size: 14px; }
-.site-header nav a { color: var(--muted); }
+/* Always one line: a host that is too long is cut short, never the links. */
+.site-header .brand { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-size: 14px; font-weight: 500; color: var(--ink); }
+.site-header nav { flex: none; display: flex; gap: 32px; font-size: 14px; }
+.site-header nav a { padding: 12px 0; color: var(--muted); }
 .site-header nav a[aria-current='page'] { color: var(--ink); font-weight: 600; }
 
 .site-footer {
@@ -467,7 +467,8 @@ button.j-key:hover .doc-mark { text-decoration-color: var(--ink); }
 
 @media (max-width: 640px) {
   body { padding: 0 14px 40px; }
-  .site-header nav { gap: 22px; }
+  .site-header { min-height: 56px; }
+  .site-header nav { gap: 24px; }
   h1 { font-size: 30px; margin-top: 24px; }
   .card { padding: 16px; }
   .bad-token-card { padding: 18px 16px; }
@@ -477,4 +478,8 @@ button.j-key:hover .doc-mark { text-decoration-color: var(--ink); }
   .check-detail { grid-column: 2; }
   .actions { justify-content: stretch; }
   .actions .button { flex: 1 1 auto; }
+}
+
+@media (max-width: 440px) {
+  .brand-rest { display: none; }
 }
