@@ -3,8 +3,8 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { build } from 'vite';
-import { startNetlifyLikeServer } from './netlify-like-server.ts';
+import { build } from 'astro';
+import { startNetlifyLikeServer } from '../../build/netlify-like-server.ts';
 
 export const root = resolve(import.meta.dirname, '../..');
 
@@ -19,7 +19,7 @@ export async function buildAndServeSite(): Promise<Site> {
   const previous = process.env.ISSUER;
   process.env.ISSUER = server.origin;
   try {
-    await build({ root, logLevel: 'silent', build: { outDir, emptyOutDir: true } });
+    await build({ root, outDir, logLevel: 'silent' });
   } catch (error) {
     await server.close();
     rmSync(outDir, { recursive: true, force: true });

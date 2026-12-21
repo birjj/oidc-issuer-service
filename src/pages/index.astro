@@ -1,0 +1,18 @@
+---
+import MintTool from '../islands/MintTool.tsx';
+import Page from '../layouts/Page.astro';
+import { mint } from '../jwt/mint.ts';
+import { nowSeconds, Warning } from '../ui/common.tsx';
+import { initialState } from '../ui/minter.ts';
+
+// Drawn with a token minted at build time; the browser mints a fresh one.
+const now = nowSeconds();
+const state = initialState(undefined, 'minimal', now);
+const minted = await mint(state.header, state.payload, state.signing);
+---
+
+<Page title="Mint an OIDC token" page="mint">
+  <h1>Mint an OIDC token</h1>
+  <Warning />
+  <MintTool client:load state={state} minted={minted} now={now} />
+</Page>

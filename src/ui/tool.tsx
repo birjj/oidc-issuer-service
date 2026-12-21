@@ -3,10 +3,9 @@ import type { ComponentChildren } from 'preact';
 import { useMemo } from 'preact/hooks';
 import { headerHints, payloadHints } from '../mint/hints.ts';
 import { PRESETS } from '../mint/presets.ts';
-import { HEADER_DOCS, PAYLOAD_DOCS } from '../claims/glossary.ts';
 import { PATHS } from '../issuer/metadata.ts';
 import { trapById } from '../traps/catalogue.ts';
-import { nowSeconds, Rich } from './common.tsx';
+import { Rich } from './common.tsx';
 import { JsonEditor } from './editor.tsx';
 import { SIGNING_CHOICES, type Minter, type RequestValues, type SigningChoice } from './minter.ts';
 
@@ -15,8 +14,8 @@ export function InputCard({ minter, request, before }: { minter: Minter; request
   // did not change is not redrawn.
   const header = useMemo(() => (minter.header.ok ? headerHints(minter.header.value) : undefined), [minter.header]);
   const payload = useMemo(
-    () => (minter.payload.ok ? payloadHints(minter.payload.value, nowSeconds(), request) : undefined),
-    [minter.payload, request],
+    () => (minter.payload.ok ? payloadHints(minter.payload.value, minter.now, request) : undefined),
+    [minter.payload, minter.now, request],
   );
   const trap = minter.activeTrap ? trapById(minter.activeTrap) : undefined;
   return (
@@ -46,7 +45,6 @@ export function InputCard({ minter, request, before }: { minter: Minter; request
         part="header"
         value={minter.headerText}
         onInput={minter.setHeaderText}
-        docs={HEADER_DOCS}
         hints={header}
         error={minter.header.ok ? undefined : minter.header.error}
       />
@@ -56,7 +54,6 @@ export function InputCard({ minter, request, before }: { minter: Minter; request
         part="payload"
         value={minter.payloadText}
         onInput={minter.setPayloadText}
-        docs={PAYLOAD_DOCS}
         hints={payload}
         error={minter.payload.ok ? undefined : minter.payload.error}
       />

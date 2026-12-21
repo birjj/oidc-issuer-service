@@ -17,5 +17,5 @@
     "jsx": "react-jsx",
     "jsxImportSource": "preact"
   },
-  "include": ["src", "scripts", "build", "tests", "vite.config.ts", "vitest.config.ts"]
+  "include": ["src", "scripts", "build", "tests", "astro.config.ts", "vitest.config.ts"]
 }

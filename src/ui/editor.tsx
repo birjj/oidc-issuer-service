@@ -1,22 +1,18 @@
 // A JSON editor: a transparent textarea over a highlighted copy of its text,
 // so the browser does the editing and we only do the colours.
 import { Component } from 'preact';
-import type { KeyDoc } from '../claims/glossary.ts';
 import type { Hints } from '../mint/hints.ts';
 import { highlightJson } from './json.tsx';
-import { closeKeyTip } from './keytip.tsx';
+import { closeKeyTip } from './keytip.ts';
 
-export type Part = 'header' | 'payload' | 'signature';
 
 interface Props {
   id: string;
   label: string;
-  part: Part;
+  part: 'header' | 'payload';
   value: string;
   onInput: (value: string) => void;
   hints?: Hints;
-  /** Explanations for top-level keys, opened by clicking a key. */
-  docs?: Record<string, KeyDoc>;
   error?: string;
 }
 
@@ -32,7 +28,7 @@ export class JsonEditor extends Component<Props> {
   }
 }
 
-function Editor({ id, label, part, value, onInput, hints, docs = {}, error }: Props) {
+function Editor({ id, label, part, value, onInput, hints, error }: Props) {
   // A trailing newline needs something after it to take up a line.
   const shown = value.endsWith('\n') ? `${value} ` : value;
   return (
@@ -44,7 +40,7 @@ function Editor({ id, label, part, value, onInput, hints, docs = {}, error }: Pr
       <div class={`editor${error ? ' has-error' : ''}`}>
         <div class="editor-inner">
           <pre class="editor-highlight" aria-hidden="true">
-            {highlightJson(shown, { hints, docs })}
+            {highlightJson(shown, { hints, part })}
           </pre>
           <textarea
             id={id}
@@ -62,7 +58,7 @@ function Editor({ id, label, part, value, onInput, hints, docs = {}, error }: Pr
             onKeyDown={indentOnTab}
           />
           <pre class="editor-keys" aria-hidden="true">
-            {highlightJson(shown, { hints, docs, keys: 'hit' })}
+            {highlightJson(shown, { hints, part, keys: 'hit' })}
           </pre>
         </div>
       </div>

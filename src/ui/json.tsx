@@ -5,17 +5,18 @@
 // JSON they are buttons that open it. An editor draws its text twice, once
 // under the textarea for the colours and once over it with only the keys
 // clickable, so a click on a key opens its explanation instead of moving
-// the caret.
+// the caret. Clicks are handled by src/ui/keytip.ts, through `data-doc` and
+// `data-key`, so the markup works the same drawn on the server or in an island.
 import type { ComponentChildren } from 'preact';
-import type { KeyDoc } from '../claims/glossary.ts';
+import { HEADER_DOCS, PAYLOAD_DOCS } from '../claims/glossary.ts';
 import type { Hints } from '../mint/hints.ts';
-import { openKeyTip } from './keytip.tsx';
 
 const TOKEN = /("(?:[^"\\]|\\.)*"?)(\s*:)?|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b(true|false|null)\b|([{}[\],])/g;
 
 export interface HighlightOptions {
   hints?: Hints;
-  docs?: Record<string, KeyDoc>;
+  /** Which part of the token this is, for the key explanations. */
+  part?: 'header' | 'payload';
   /**
    * How keys with an explanation are drawn: `mark` underlines them (under an
    * editor's textarea), `button` makes them buttons (read-only JSON), and
@@ -24,7 +25,8 @@ export interface HighlightOptions {
   keys?: 'mark' | 'button' | 'hit';
 }
 
-export function highlightJson(text: string, { hints = {}, docs = {}, keys = 'mark' }: HighlightOptions = {}): ComponentChildren[] {
+export function highlightJson(text: string, { hints = {}, part, keys = 'mark' }: HighlightOptions = {}): ComponentChildren[] {
+  const docs = part === 'header' ? HEADER_DOCS : part === 'payload' ? PAYLOAD_DOCS : {};
   const out: ComponentChildren[] = [];
   let depth = 0;
 
@@ -49,25 +51,14 @@ export function highlightJson(text: string, { hints = {}, docs = {}, keys = 'mar
         const doc = key !== undefined && Object.hasOwn(docs, key) ? docs[key] : undefined;
         if (doc && keys === 'button') {
           out.push(
-            <button
-              type="button"
-              class="j-key has-doc"
-              aria-haspopup="dialog"
-              onClick={(event) => openKeyTip(key!, doc, event.currentTarget)}
-            >
+            <button type="button" class="j-key has-doc" aria-haspopup="dialog" data-doc={part} data-key={key}>
               <DocKey raw={string} />
             </button>,
             colon,
           );
         } else if (doc && keys === 'hit') {
           out.push(
-            <span
-              class="key-hit"
-              data-key={key}
-              // Keep focus (and the caret) in the editor underneath.
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={(event) => openKeyTip(key!, doc, event.currentTarget)}
-            >
+            <span class="key-hit" data-doc={part} data-key={key}>
               {string}
             </span>,
             colon,

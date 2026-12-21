@@ -48,6 +48,9 @@ function parseRewrites(file: string): Map<string, string> {
 export async function startNetlifyLikeServer(opts: {
   root: () => string;
   netlifyToml: string;
+  /** Defaults to any free port on 127.0.0.1. */
+  port?: number;
+  host?: string;
 }): Promise<{ origin: string; close: () => Promise<void> }> {
   const rewrites = parseRewrites(opts.netlifyToml);
 
@@ -67,14 +70,21 @@ export async function startNetlifyLikeServer(opts: {
       return;
     }
     res.setHeader('Content-Type', MIME[extname(file)] ?? 'application/octet-stream');
-    for (const [name, value] of headerRules.get(url.pathname) ?? []) res.setHeader(name, value);
+    for (const [pattern, headers] of headerRules) {
+      const matches = pattern.endsWith('/*') ? url.pathname.startsWith(pattern.slice(0, -1)) : pattern === url.pathname;
+      if (matches) for (const [name, value] of headers) res.setHeader(name, value);
+    }
     res.end(readFileSync(file));
   });
 
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const host = opts.host ?? '127.0.0.1';
+  await new Promise<void>((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(opts.port ?? 0, host, resolve);
+  });
   const { port } = server.address() as AddressInfo;
   return {
-    origin: `http://127.0.0.1:${port}`,
+    origin: `http://${host}:${port}`,
     close: () => new Promise((resolve) => server.close(() => resolve())),
   };
 }

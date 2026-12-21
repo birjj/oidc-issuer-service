@@ -1,0 +1,65 @@
+---
+// The Traps: a catalogue of mistakes relying parties make when validating
+// ID tokens. The catalogue is drawn at build time; each example token is an
+// island that mints itself again in the browser.
+import TrapExample, { mintExample } from '../islands/TrapExample.tsx';
+import Page from '../layouts/Page.astro';
+import { TRAPS } from '../traps/catalogue.ts';
+import { nowSeconds, Rich } from '../ui/common.tsx';
+
+const GROUPS = [
+  { id: 'claims', title: 'Claims', lead: 'Signed properly by this issuer, but one claim is wrong.' },
+  { id: 'signature', title: 'Signature', lead: 'The claims are fine, but the signature can’t be trusted.' },
+] as const;
+
+const now = nowSeconds();
+const examples = new Map(await Promise.all(TRAPS.map(async (trap) => [trap.id, await mintExample(trap, now)] as const)));
+---
+
+<Page title="Traps" page="traps">
+  <h1>Traps</h1>
+  <p class="lead">
+    Mistakes that are easy to make when validating ID tokens. Each comes with a token, minted when you open the page, that
+    a careful relying party rejects.
+  </p>
+  {
+    GROUPS.map((group) => (
+      <section class="trap-group" aria-labelledby={`group-${group.id}`}>
+        <h2 id={`group-${group.id}`}>{group.title}</h2>
+        <p class="group-lead">{group.lead}</p>
+        {TRAPS.filter((trap) => trap.group === group.id).map((trap) => (
+          <article class="card trap-card" id={trap.id} aria-labelledby={`${trap.id}-name`}>
+            <header>
+              <h3 id={`${trap.id}-name`}>{trap.name}</h3>
+              <p class="trap-description">
+                <Rich text={trap.description} />
+              </p>
+            </header>
+            <TrapExample client:load id={trap.id} example={examples.get(trap.id)!} />
+            <p class="trap-explanation">
+              <Rich text={trap.explanation} />
+            </p>
+            <div class="good-bad">
+              <div class="good">
+                <h4>
+                  <span aria-hidden="true">✓</span> A careful relying party
+                </h4>
+                <p>
+                  <Rich text={trap.good} />
+                </p>
+              </div>
+              <div class="bad">
+                <h4>
+                  <span aria-hidden="true">✕</span> A vulnerable one
+                </h4>
+                <p>
+                  <Rich text={trap.bad} />
+                </p>
+              </div>
+            </div>
+          </article>
+        ))}
+      </section>
+    ))
+  }
+</Page>

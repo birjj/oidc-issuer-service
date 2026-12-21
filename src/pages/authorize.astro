@@ -1,0 +1,8 @@
+---
+import AuthorizeTool from '../islands/AuthorizeTool.tsx';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Authorization Request" page="authorize">
+  <AuthorizeTool client:only="preact" />
+</Page>

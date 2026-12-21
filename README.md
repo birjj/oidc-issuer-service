@@ -13,7 +13,7 @@ A deliberately insecure OpenID Connect issuer for testing relying parties: write
 - **Authorization Requests** (`/authorize`): relying parties can log in against this issuer with the implicit flow (`response_type=id_token`, `response_mode` `fragment` or `form_post`). The page fills in `aud` from `client_id` and the request's `nonce`, and sends nothing back until you click. Any `redirect_uri` is accepted.
 - **Verify** (`/verify`): checks a token against this issuer's JWKS and names the Trap behind a rejection.
 
-Signing happens in the browser with WebCrypto; there is no server.
+Signing happens in the browser with WebCrypto; there is no server. The pages are prerendered with [Astro](https://astro.build), and only the tools run as Preact islands ([ADR 0002](docs/adr/0002-prerender-with-astro.md)).
 
 ## What it serves
 
@@ -30,11 +30,12 @@ Signing happens in the browser with WebCrypto; there is no server.
 
 ```sh
 npm install
-npm run dev        # http://localhost:5173 is the issuer
+npm run dev        # Astro's dev server; http://localhost:5173 is the issuer
 npm test           # unit tests, plus a build served the way Netlify serves it
 npm run test:e2e   # browser tests: a real implicit-flow login checked by openid-client
 npm run typecheck
 npm run build      # writes dist/
+npm run preview    # serves dist/ at http://localhost:5173 with Netlify's headers and rewrites
 ```
 
 The browser tests need Playwright with Chromium, which is not a dependency: they use the copy in `node_modules` if there is one, then `PLAYWRIGHT_MODULE` (a folder containing `node_modules/playwright`), then `/opt/node-tools`, and are skipped when none is found.

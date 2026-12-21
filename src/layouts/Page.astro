@@ -1,0 +1,72 @@
+---
+// Every page: the header bar, the footer, and the popover that explains keys.
+import '@fontsource-variable/inter/index.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '../styles.css';
+// The fonts every page uses, asked for before the CSS is even parsed, so the
+// text doesn't change font as it loads.
+import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import mono400 from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url';
+import mono500 from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2?url';
+import { PATHS } from '../issuer/metadata.ts';
+import { ISSUER_HOST, SOURCE_URL } from '../ui/common.tsx';
+
+type Page = 'mint' | 'verify' | 'authorize' | 'traps';
+
+interface Props {
+  title: string;
+  page: Page;
+}
+
+const { title, page } = Astro.props;
+// Mint and /authorize use the full width for their two columns; other pages read better narrower.
+const wide = page === 'mint' || page === 'authorize';
+const nav: [string, string, Page][] = [
+  ['/', 'Mint', 'mint'],
+  [PATHS.verify, 'Verify', 'verify'],
+  [PATHS.traps, 'Traps', 'traps'],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='4' cy='8' r='3' fill='%23D97706'/%3E%3Ccircle cx='8' cy='8' r='3' fill='%232453D6'/%3E%3Ccircle cx='12' cy='8' r='3' fill='%23059669'/%3E%3C/svg%3E"
+    />
+    {[inter, mono400, mono500].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+  </head>
+  <body>
+    <div class="shell">
+      <header class="site-header">
+        <a class="brand" href="/">{ISSUER_HOST}</a>
+        <nav>
+          {nav.map(([href, label, id]) => <a href={href} aria-current={id === page ? 'page' : undefined}>{label}</a>)}
+        </nav>
+      </header>
+      <main class={wide ? 'wide' : 'narrow'}>
+        <slot />
+      </main>
+      <footer class="site-footer">
+        <a href={PATHS.discovery}>Discovery document</a>
+        <a href={PATHS.jwks}>JWKS</a>
+        <a href={PATHS.privateJwks}>Private keys</a>
+        <a href={SOURCE_URL}>Source</a>
+      </footer>
+    </div>
+    <div id="keytip" popover="manual" class="keytip" role="dialog" aria-labelledby="keytip-title" data-testid="keytip">
+      <p class="keytip-title" id="keytip-title"></p>
+      <p class="keytip-text"></p>
+      <a class="keytip-source" target="_blank" rel="noreferrer"></a>
+    </div>
+    <script>
+      import { initKeyTips } from '../ui/keytip.ts';
+      initKeyTips(document.getElementById('keytip')!);
+    </script>
+  </body>
+</html>

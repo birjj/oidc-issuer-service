@@ -1,4 +1,4 @@
-/// <reference types="vite/client" />
+/// <reference types="astro/client" />
 
-/** The Issuer URL, fixed at build time by build/issuer-plugin.ts. */
+/** The Issuer URL, fixed at build time by build/issuer-integration.ts. */
 declare const __ISSUER__: string;

@@ -1,14 +1,13 @@
 // The Verifier: checks a Token against this Issuer's published JWKS and
-// names the Trap behind a rejection.
+// names the Trap behind a rejection. Drawn at build time with an empty
+// token box; in the browser it takes the token from `#token=`.
 import type { JWK } from 'jose';
-import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { PATHS } from '../issuer/metadata.ts';
-import { HEADER_DOCS, PAYLOAD_DOCS } from '../claims/glossary.ts';
 import { headerHints, payloadHints } from '../mint/hints.ts';
 import { trapById } from '../traps/catalogue.ts';
 import { verifyToken, type Check, type Verification } from '../verify/verify.ts';
-import { ISSUER, nowSeconds, Rich, Shell } from '../ui/common.tsx';
+import { ISSUER, nowSeconds, Rich } from '../ui/common.tsx';
 import { formatJson, highlightJson } from '../ui/json.tsx';
 
 function tokenFromHash(): string {
@@ -69,7 +68,7 @@ function Decoded({ result }: { result: Verification }) {
           <span class="dot" />
           Header
         </h3>
-        <pre class="code-block">{highlightJson(formatJson(result.header), { hints: headerHints(result.header), docs: HEADER_DOCS, keys: 'button' })}</pre>
+        <pre class="code-block">{highlightJson(formatJson(result.header), { hints: headerHints(result.header), part: 'header', keys: 'button' })}</pre>
       </section>
       <section class="part part-payload">
         <h3 class="part-label">
@@ -78,7 +77,7 @@ function Decoded({ result }: { result: Verification }) {
         </h3>
         <pre class="code-block">{highlightJson(formatJson(result.payload), {
             hints: payloadHints(result.payload, nowSeconds()),
-            docs: PAYLOAD_DOCS,
+            part: 'payload',
             keys: 'button',
           })}</pre>
       </section>
@@ -104,8 +103,9 @@ function ColoredToken({ text }: { text: string }) {
   );
 }
 
-function VerifyPage() {
-  const [token, setToken] = useState(tokenFromHash);
+export default function Verifier() {
+  const [token, setToken] = useState('');
+  useEffect(() => setToken(tokenFromHash()), []);
   const [keys, setKeys] = useState<JWK[] | { error: string }>();
   const [result, setResult] = useState<Verification>();
 
@@ -131,8 +131,7 @@ function VerifyPage() {
   }, [token, keys]);
 
   return (
-    <Shell page="verify">
-      <h1>Verify an OIDC token</h1>
+    <>
       <section class="card">
         <label class="field-label" for="token">
           Token
@@ -161,8 +160,6 @@ function VerifyPage() {
       )}
       {result && <Verdict result={result} />}
       {result && <Decoded result={result} />}
-    </Shell>
+    </>
   );
 }
-
-render(<VerifyPage />, document.getElementById('app')!);

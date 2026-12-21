@@ -1,6 +1,7 @@
 // The authorization endpoint. Shows the Authorization Request, lets the
 // Author mint a Token for it, and sends nothing back until they click.
-import { render } from 'preact';
+// Everything on the page comes from the request's query string, so this
+// island is drawn in the browser only.
 import { useMemo } from 'preact/hooks';
 import {
   errorResponse,
@@ -12,9 +13,9 @@ import {
   type ResponseTarget,
 } from '../authorize/request.ts';
 import { defaultHeader } from '../mint/presets.ts';
-import { ISSUER, nowSeconds, Shell, useCopy, Warning } from '../ui/common.tsx';
+import { ISSUER, nowSeconds, useCopy, Warning } from '../ui/common.tsx';
 import { formatJson } from '../ui/json.tsx';
-import { useMinter, type RequestValues } from '../ui/minter.ts';
+import { useMinter, type MinterStart, type RequestValues } from '../ui/minter.ts';
 import { InputCard, TokenCard } from '../ui/tool.tsx';
 
 const hostOf = (uri: string) => new URL(uri).host;
@@ -52,25 +53,27 @@ function Facts({ target, responseType }: { target: ResponseTarget; responseType?
 }
 
 function RequestPage({ request }: { request: AuthorizationRequest }) {
-  const values: RequestValues = useMemo(() => {
-    const claims = requestClaims(request, ISSUER, nowSeconds());
-    return { clientId: request.clientId, nonce: request.nonce, extra: claims.auth_time ? { auth_time: claims.auth_time } : undefined };
+  const [values, start] = useMemo(() => {
+    const now = nowSeconds();
+    const claims = requestClaims(request, ISSUER, now);
+    const values: RequestValues = {
+      clientId: request.clientId,
+      nonce: request.nonce,
+      extra: claims.auth_time ? { auth_time: claims.auth_time } : undefined,
+    };
+    const start: MinterStart = {
+      shared: { header: formatJson(defaultHeader()), payload: formatJson(claims), signing: { kind: 'issuer' } },
+      now,
+    };
+    return [values, start] as const;
   }, [request]);
-  const start = useMemo(
-    () => ({
-      header: formatJson(defaultHeader()),
-      payload: formatJson(requestClaims(request, ISSUER, nowSeconds())),
-      signing: { kind: 'issuer' as const },
-    }),
-    [request],
-  );
   const minter = useMinter(start, values);
   const { copied, copy } = useCopy();
   const token = minter.result.ok === true ? minter.result.minted.token : undefined;
   const host = hostOf(request.redirectUri);
 
   return (
-    <Shell page="authorize">
+    <>
       <h1>
         Mint a token for <span class="client-id">{request.clientId}</span>
       </h1>
@@ -103,13 +106,13 @@ function RequestPage({ request }: { request: AuthorizationRequest }) {
           }
         />
       </div>
-    </Shell>
+    </>
   );
 }
 
 function ErrorPage({ target, clientId, error, description }: { target?: ResponseTarget; clientId?: string; error: string; description: string }) {
   return (
-    <Shell page="authorize">
+    <>
       <h1>{target ? 'This request has a problem' : 'This request can’t be answered'}</h1>
       <section class="card request-error">
         {target && <Facts target={target} />}
@@ -131,11 +134,11 @@ function ErrorPage({ target, clientId, error, description }: { target?: Response
           </p>
         )}
       </section>
-    </Shell>
+    </>
   );
 }
 
-function AuthorizePage() {
+export default function AuthorizeTool() {
   const parsed = useMemo(() => parseAuthorizationRequest(new URLSearchParams(location.search)), []);
   switch (parsed.kind) {
     case 'ok':
@@ -146,5 +149,3 @@ function AuthorizePage() {
       return <ErrorPage error={parsed.error} description={parsed.description} />;
   }
 }
-
-render(<AuthorizePage />, document.getElementById('app')!);

@@ -1,0 +1,9 @@
+---
+import Verifier from '../islands/Verifier.tsx';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Verify an OIDC token" page="verify">
+  <h1>Verify an OIDC token</h1>
+  <Verifier client:load />
+</Page>

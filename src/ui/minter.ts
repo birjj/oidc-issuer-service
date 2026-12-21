@@ -1,7 +1,7 @@
 // The state of the minting tool, shared by the Mint and /authorize pages:
 // the header and payload as the Author typed them, how to sign, and the
 // Token that results. The Token is re-minted on every change.
-import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { kidFor, type SigningAlg } from '../issuer/keys.ts';
 import { throwawayKeys, type ThrowawayKeys } from '../jwt/keys.ts';
 import { mint, type Minted, type SigningMode } from '../jwt/mint.ts';
@@ -49,11 +49,14 @@ export interface Minter {
   result: MintResult;
   activePreset?: PresetId;
   activeTrap?: string;
+  /** The time the hints are relative to. */
+  now: number;
   shared: SharedState;
   setHeaderText: (text: string) => void;
   setPayloadText: (text: string) => void;
   choose: (choice: SigningChoice) => Promise<void>;
   pickPreset: (id: PresetId) => void;
+  load: (start: MinterStart) => void;
 }
 
 const signingAlgOf = (header: Claims): SigningAlg => (header.alg === 'ES256' ? 'ES256' : 'RS256');
@@ -109,8 +112,8 @@ function applyChoice(
   }
 }
 
-export function initialState(request?: RequestValues, preset: PresetId = 'minimal'): EditorState {
-  const payload = presetById(preset).claims({ issuer: ISSUER, now: nowSeconds() });
+export function initialState(request?: RequestValues, preset: PresetId = 'minimal', now = nowSeconds()): EditorState {
+  const payload = presetById(preset).claims({ issuer: ISSUER, now });
   return {
     header: defaultHeader(),
     payload: request ? { ...payload, aud: request.clientId, nonce: request.nonce, ...request.extra } : payload,
@@ -118,41 +121,78 @@ export function initialState(request?: RequestValues, preset: PresetId = 'minima
   };
 }
 
-/** `preset` marks the Preset the initial state was made from, if any. */
-export function useMinter(initial: SharedState, request?: RequestValues, preset?: PresetId): Minter {
-  const [headerText, setHeaderTextState] = useState(initial.header);
-  const [payloadText, setPayloadTextState] = useState(initial.payload);
-  const [signing, setSigning] = useState<SigningMode>(initial.signing);
-  const [activePreset, setActivePreset] = useState<PresetId | undefined>(preset);
+/** Where the minting tool starts. */
+export interface MinterStart {
+  shared: SharedState;
+  /**
+   * The time the hints are relative to. It is given, not read from the
+   * clock, so a page drawn at build time and its first render in the
+   * browser agree.
+   */
+  now: number;
+  /** The Preset the state was made from, if any. */
+  preset?: PresetId;
+  /** The Token for this state, if it was minted already (when the page was built). */
+  minted?: Minted;
+}
+
+export function useMinter(start: MinterStart, request?: RequestValues): Minter {
+  const [headerText, setHeaderTextState] = useState(start.shared.header);
+  const [payloadText, setPayloadTextState] = useState(start.shared.payload);
+  const [signing, setSigning] = useState<SigningMode>(start.shared.signing);
+  const [now, setNow] = useState(start.now);
+  const [activePreset, setActivePreset] = useState<PresetId | undefined>(start.preset);
   // Opened from a Trap on /traps: say so until the Author edits.
-  const [activeTrap, setActiveTrap] = useState<string | undefined>(initial.trap);
-  const [result, setResult] = useState<MintResult>({ ok: 'pending' });
+  const [activeTrap, setActiveTrap] = useState<string | undefined>(start.shared.trap);
+  const [result, setResult] = useState<MintResult>(start.minted ? { ok: true, minted: start.minted } : { ok: 'pending' });
 
   // Throwaway keys live only in this browser, so a share link that used one
   // names the sender's key: point the header at this browser's key instead.
-  // Otherwise make them once the page is idle, so picking one is instant;
-  // RSA key generation takes a moment.
-  useEffect(() => {
-    if (initial.signing.kind !== 'throwaway') {
-      const warm = () => void throwawayKeys();
-      if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 2000 });
-      else setTimeout(warm, 500);
-      return;
-    }
+  const adoptThrowawayKey = useCallback((shared: SharedState) => {
+    if (shared.signing.kind !== 'throwaway') return;
     void throwawayKeys().then((keys) => {
-      const parsed = parseObject(initial.header, 'The header');
+      const parsed = parseObject(shared.header, 'The header');
       if (!parsed.ok || typeof parsed.value.kid !== 'string' || !parsed.value.kid.startsWith('throwaway-')) return;
       const key = keys[signingAlgOf(parsed.value)];
       const header: Claims = { ...parsed.value, kid: key.kid };
       if (header.jwk !== undefined) header.jwk = key.publicJwk;
-      setHeaderTextState((current) => (current === initial.header ? formatJson(header) : current));
+      setHeaderTextState((current) => (current === shared.header ? formatJson(header) : current));
     });
   }, []);
+
+  // Otherwise make the throwaway keys once the page is idle, so picking one
+  // is instant; RSA key generation takes a moment.
+  useEffect(() => {
+    if (start.shared.signing.kind === 'throwaway') return adoptThrowawayKey(start.shared);
+    const warm = () => void throwawayKeys();
+    if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 2000 });
+    else setTimeout(warm, 500);
+  }, []);
+
+  /** Replaces the whole state, as when the page opens a share link. */
+  const load = useCallback(
+    (next: MinterStart) => {
+      setHeaderTextState(next.shared.header);
+      setPayloadTextState(next.shared.payload);
+      setSigning(next.shared.signing);
+      setNow(next.now);
+      setActivePreset(next.preset);
+      setActiveTrap(next.shared.trap);
+      adoptThrowawayKey(next.shared);
+    },
+    [adoptThrowawayKey],
+  );
 
   const header = useMemo(() => parseObject(headerText, 'The header'), [headerText]);
   const payload = useMemo(() => parseObject(payloadText, 'The payload'), [payloadText]);
 
+  // A Token minted with the page needs no minting again.
+  const minted = useRef(start.minted !== undefined);
   useEffect(() => {
+    if (minted.current) {
+      minted.current = false;
+      return;
+    }
     if (!header.ok || !payload.ok) {
       setResult({ ok: false, error: header.ok ? (payload as { error: string }).error : header.error });
       return;
@@ -180,6 +220,7 @@ export function useMinter(initial: SharedState, request?: RequestValues, preset?
 
   const setPayloadText = useCallback((text: string) => {
     setPayloadTextState(text);
+    setNow(nowSeconds());
     setActivePreset(undefined);
     setActiveTrap(undefined);
   }, []);
@@ -204,7 +245,9 @@ export function useMinter(initial: SharedState, request?: RequestValues, preset?
 
   const pickPreset = useCallback(
     (id: PresetId) => {
-      setState(initialState(request, id));
+      const time = nowSeconds();
+      setState(initialState(request, id, time));
+      setNow(time);
       setActivePreset(id);
       setActiveTrap(undefined);
     },
@@ -221,10 +264,12 @@ export function useMinter(initial: SharedState, request?: RequestValues, preset?
     result,
     activePreset,
     activeTrap,
+    now,
     shared: { header: headerText, payload: payloadText, signing, trap: activeTrap },
     setHeaderText,
     setPayloadText,
     choose,
     pickPreset,
+    load,
   };
 }

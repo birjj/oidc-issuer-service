@@ -4,9 +4,11 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # No usage data from builds.
+  ASTRO_TELEMETRY_DISABLED = "1"
   # The Issuer's private keys are published on purpose (docs/adr/0001).
   # Keep Netlify's secret detection from failing the build over them.
-  SECRETS_SCAN_SMART_DETECTION_OMIT_PATHS = "keys/private-jwks.json,dist/private-jwks.json,dist/assets/*"
+  SECRETS_SCAN_SMART_DETECTION_OMIT_PATHS = "keys/private-jwks.json,dist/private-jwks.json,dist/_astro/*"
 
 # The authorization endpoint advertised in the discovery document.
 [[redirects]]

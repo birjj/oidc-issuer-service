@@ -40,11 +40,23 @@ describe('the built static site', () => {
     },
   );
 
-  it.each(['/', '/authorize?client_id=x&response_type=id_token', '/verify', '/traps'])('serves the page %s', async (path) => {
+  // Each page is drawn at build time: what doesn't depend on the URL is in the HTML.
+  it.each([
+    ['/', '<h1>Mint an OIDC token</h1>'],
+    ['/authorize?client_id=x&response_type=id_token', '<nav>'],
+    ['/verify', '<h1>Verify an OIDC token</h1>'],
+    ['/traps', 'Algorithm confusion'],
+  ])('serves the page %s', async (path, drawn) => {
     const res = await fetch(issuer + path);
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toMatch(/^text\/html/);
-    expect(await res.text()).toContain('<div id="app">');
+    expect(await res.text()).toContain(drawn);
+  });
+
+  it('draws the Mint tool with a token at build time', async () => {
+    const html = await (await fetch(issuer + '/')).text();
+    expect(html).toMatch(/<span class="t-header">eyJ[\w-]+<\/span>/);
+    expect(html).toContain('<astro-island');
   });
 
   it('mints tokens with the published private keys that verify against the served JWKS', async () => {
