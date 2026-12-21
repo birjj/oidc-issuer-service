@@ -45,12 +45,18 @@ describe('the built static site', () => {
     ['/', '<h1>Mint an OIDC token</h1>'],
     ['/authorize?client_id=x&response_type=id_token', '<nav>'],
     ['/verify', '<h1>Verify an OIDC token</h1>'],
-    ['/traps', 'Algorithm confusion'],
+    ['/bad-tokens', 'Algorithm confusion'],
   ])('serves the page %s', async (path, drawn) => {
     const res = await fetch(issuer + path);
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toMatch(/^text\/html/);
     expect(await res.text()).toContain(drawn);
+  });
+
+  it('redirects the old /traps address', async () => {
+    const res = await fetch(issuer + '/traps', { redirect: 'manual' });
+    expect(res.status).toBe(301);
+    expect(res.headers.get('location')).toBe('/bad-tokens');
   });
 
   it('draws the Mint tool with a token at build time', async () => {

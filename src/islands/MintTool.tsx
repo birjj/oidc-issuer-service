@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { PATHS } from '../issuer/metadata.ts';
 import type { Minted } from '../jwt/mint.ts';
 import { decodeShare, encodeShare } from '../mint/share.ts';
-import type { EditorState } from '../traps/catalogue.ts';
+import type { EditorState } from '../bad-tokens/catalogue.ts';
 import { ISSUER, nowSeconds, useCopy } from '../ui/common.tsx';
 import { formatJson } from '../ui/json.tsx';
 import { initialState, useMinter, type MinterStart } from '../ui/minter.ts';

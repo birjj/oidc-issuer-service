@@ -1,11 +1,11 @@
 // The Verifier: checks a Token against this Issuer's published JWKS and
-// names the Trap behind a rejection. Drawn at build time with an empty
+// names the Bad Token behind a rejection. Drawn at build time with an empty
 // token box; in the browser it takes the token from `#token=`.
 import type { JWK } from 'jose';
 import { useEffect, useState } from 'preact/hooks';
 import { PATHS } from '../issuer/metadata.ts';
 import { headerHints, payloadHints } from '../mint/hints.ts';
-import { trapById } from '../traps/catalogue.ts';
+import { badTokenById } from '../bad-tokens/catalogue.ts';
 import { verifyToken, type Check, type Verification } from '../verify/verify.ts';
 import { ISSUER, nowSeconds, Rich } from '../ui/common.tsx';
 import { formatJson, highlightJson } from '../ui/json.tsx';
@@ -18,16 +18,16 @@ function tokenFromHash(): string {
 const ICONS: Record<Check['status'], string> = { pass: '✓', fail: '✕', skip: '–', info: 'i' };
 
 function Verdict({ result }: { result: Verification }) {
-  const trap = result.trap ? trapById(result.trap) : undefined;
+  const badToken = result.badToken ? badTokenById(result.badToken) : undefined;
   const failures = result.checks.filter((c) => c.status === 'fail').length;
   return (
     <section class={`card verdict ${result.valid ? 'is-valid' : 'is-invalid'}`} aria-live="polite">
       <h2 class="verdict-title">
         {result.valid ? (
           'Valid token'
-        ) : trap ? (
+        ) : badToken ? (
           <>
-            Rejected: <a href={`${PATHS.traps}#${trap.id}`}>{trap.name}</a>
+            Rejected: <a href={`${PATHS.badTokens}#${badToken.id}`}>{badToken.name}</a>
           </>
         ) : (
           `Rejected: ${failures} ${failures === 1 ? 'check' : 'checks'} failed`
@@ -35,7 +35,7 @@ function Verdict({ result }: { result: Verification }) {
       </h2>
       <ul class="checks">
         {result.checks.map((check) => {
-          const checkTrap = check.trap ? trapById(check.trap) : undefined;
+          const checkBadToken = check.badToken ? badTokenById(check.badToken) : undefined;
           return (
             <li class={`check check-${check.status}`} data-check={check.id}>
               <span class="check-icon" aria-label={check.status}>
@@ -44,10 +44,10 @@ function Verdict({ result }: { result: Verification }) {
               <span class="check-label">{check.label}</span>
               <span class="check-detail">
                 <Rich text={check.detail} />
-                {checkTrap && (
+                {checkBadToken && (
                   <>
                     {' '}
-                    <a href={`${PATHS.traps}#${checkTrap.id}`}>Trap: {checkTrap.name}</a>
+                    <a href={`${PATHS.badTokens}#${checkBadToken.id}`}>See: {checkBadToken.name}</a>
                   </>
                 )}
               </span>

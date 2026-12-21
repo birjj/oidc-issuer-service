@@ -1,4 +1,4 @@
-// Every Trap must produce a token the Verifier rejects, naming that Trap,
+// The Verifier must reject every Bad Token and name it,
 // unless only the relying party can catch it (aud, nonce). Where a careful
 // library is the reference, jose must reject it too.
 import { createLocalJWKSet, jwtVerify } from 'jose';
@@ -7,7 +7,7 @@ import { issuerPublicJwks, throwawayKeys, type ThrowawayKeys } from '../src/jwt/
 import { mint } from '../src/jwt/mint.ts';
 import { defaultHeader, presetById, PRESETS } from '../src/mint/presets.ts';
 import { HEADER_DOCS, PAYLOAD_DOCS } from '../src/claims/glossary.ts';
-import { applyTrap, TRAPS, type EditorState } from '../src/traps/catalogue.ts';
+import { applyBadToken, BAD_TOKENS, type EditorState } from '../src/bad-tokens/catalogue.ts';
 import { verifyToken } from '../src/verify/verify.ts';
 
 const issuer = 'https://oidc.example.test';
@@ -50,31 +50,31 @@ describe('verifyToken', () => {
   });
 });
 
-describe('Traps', () => {
+describe('Bad Tokens', () => {
   const ctx = async () => ({ issuer, now, throwaway: await throwawayKeys() });
   const caughtByRelyingParty = new Set(['wrong-audience', 'nonce-mismatch']);
 
-  it.each(TRAPS.map((t) => [t.name, t] as const))('%s', async (_name, trap) => {
-    const state = applyTrap(trap, base(), await ctx());
+  it.each(BAD_TOKENS.map((t) => [t.name, t] as const))('%s', async (_name, badToken) => {
+    const state = applyBadToken(badToken, base(), await ctx());
     const token = await tokenFor(state);
     const result = await verifyToken(token, { issuer, keys, now });
 
-    if (caughtByRelyingParty.has(trap.id)) {
+    if (caughtByRelyingParty.has(badToken.id)) {
       expect(result.valid).toBe(true);
       const options = { issuer, audience: 'test-client' };
-      if (trap.id === 'wrong-audience') await expect(jwtVerify(token, jwks, options)).rejects.toThrow(/aud/);
+      if (badToken.id === 'wrong-audience') await expect(jwtVerify(token, jwks, options)).rejects.toThrow(/aud/);
       else expect((await jwtVerify(token, jwks, options)).payload.nonce).not.toBe('n-0');
     } else {
       expect(result.valid).toBe(false);
-      expect(result.trap).toBe(trap.id);
+      expect(result.badToken).toBe(badToken.id);
       await expect(jwtVerify(token, jwks, { issuer, requiredClaims: ['exp'] })).rejects.toThrow();
     }
   });
 
   it('start from a clean state, so only one flaw shows', async () => {
     const c = await ctx();
-    const none = applyTrap(TRAPS.find((t) => t.id === 'alg-none')!, base(), c);
-    const expired = applyTrap(TRAPS.find((t) => t.id === 'expired')!, none, c);
+    const none = applyBadToken(BAD_TOKENS.find((t) => t.id === 'alg-none')!, base(), c);
+    const expired = applyBadToken(BAD_TOKENS.find((t) => t.id === 'expired')!, none, c);
     expect(expired.header.alg).toBe('RS256');
     expect(expired.signing.kind).toBe('issuer');
     const result = await verifyToken(await tokenFor(expired), { issuer, keys, now });
@@ -83,43 +83,43 @@ describe('Traps', () => {
 
   it('keep the request’s aud and nonce on /authorize', async () => {
     const c = { ...(await ctx()), request: { clientId: 'rp', nonce: 'from-rp' } };
-    const state = applyTrap(TRAPS.find((t) => t.id === 'expired')!, base(), c);
+    const state = applyBadToken(BAD_TOKENS.find((t) => t.id === 'expired')!, base(), c);
     expect(state.payload).toMatchObject({ aud: 'rp', nonce: 'from-rp' });
   });
 });
 
-describe('Trap excerpts', () => {
-  it.each(TRAPS.map((t) => [t.name, t] as const))('%s shows lines its token has, and marks one as bad', async (_name, trap) => {
-    const state = applyTrap(trap, base(), { issuer, now, throwaway: await throwawayKeys() });
-    for (const line of trap.excerpt.lines) {
+describe('Bad Token excerpts', () => {
+  it.each(BAD_TOKENS.map((t) => [t.name, t] as const))('%s shows lines its token has, and marks one as bad', async (_name, badToken) => {
+    const state = applyBadToken(badToken, base(), { issuer, now, throwaway: await throwawayKeys() });
+    for (const line of badToken.excerpt.lines) {
       expect(line.key in state[line.part]).toBe(!line.missing);
     }
-    expect([...trap.excerpt.lines, trap.excerpt.signature].some((line) => line?.bad)).toBe(true);
+    expect([...badToken.excerpt.lines, badToken.excerpt.signature].some((line) => line?.bad)).toBe(true);
   });
 
-  // /traps mints these without waiting for the throwaway key.
-  it.each(TRAPS.filter((trap) => !trap.usesThrowawayKey).map((trap) => [trap.id, trap] as const))(
+  // /bad-tokens mints these without waiting for the throwaway key.
+  it.each(BAD_TOKENS.filter((badToken) => !badToken.usesThrowawayKey).map((badToken) => [badToken.id, badToken] as const))(
     '%s does not need the throwaway key unless it says so',
-    (_id, trap) => {
+    (_id, badToken) => {
       const missing = new Proxy({} as ThrowawayKeys, {
         get: () => {
           throw new Error('read the throwaway key');
         },
       });
-      const state = applyTrap(trap, base(), { issuer, now, throwaway: missing });
+      const state = applyBadToken(badToken, base(), { issuer, now, throwaway: missing });
       expect(state.signing.kind).not.toBe('throwaway');
     },
   );
 });
 
 describe('key explanations', () => {
-  it('cover every header member and claim the Presets and Traps write', async () => {
+  it('cover every header member and claim the Presets and Bad Tokens write', async () => {
     const throwaway = await throwawayKeys();
     for (const preset of PRESETS) {
       for (const key of Object.keys(preset.claims({ issuer, now }))) expect(PAYLOAD_DOCS, key).toHaveProperty([key]);
     }
-    for (const trap of TRAPS) {
-      const state = applyTrap(trap, base(), { issuer, now, throwaway });
+    for (const badToken of BAD_TOKENS) {
+      const state = applyBadToken(badToken, base(), { issuer, now, throwaway });
       for (const key of Object.keys(state.header)) expect(HEADER_DOCS, key).toHaveProperty([key]);
       for (const key of Object.keys(state.payload)) expect(PAYLOAD_DOCS, key).toHaveProperty([key]);
     }

@@ -80,8 +80,8 @@ describe('share links', () => {
     expect(decodeShare(hash)).toEqual(state);
   });
 
-  it('carry the Trap a state came from', () => {
-    const state = { header: '{}', payload: '{}', signing: { kind: 'none' as const }, trap: 'alg-none' };
+  it('carry the Bad Token a state came from', () => {
+    const state = { header: '{}', payload: '{}', signing: { kind: 'none' as const }, badToken: 'alg-none' };
     expect(decodeShare(encodeShare(state))).toEqual(state);
   });
 

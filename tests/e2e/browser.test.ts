@@ -3,7 +3,7 @@
 // jose about the tokens they show.
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import * as client from 'openid-client';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadPlaywright, type Browser, type Page, type Route } from '../support/playwright.ts';
 import { buildAndServeSite, type Site } from '../support/site.ts';
 
@@ -130,26 +130,29 @@ describe.skipIf(!playwright)('in a browser', () => {
     await page.close();
   });
 
-  it('shows every Trap with a token the Verifier rejects, naming that Trap', async () => {
+  it('shows every Bad Token, and the Verifier rejects and names them', async () => {
     const page = await browser.newPage();
-    await page.goto(`${site.issuer}/traps`);
+    await page.goto(`${site.issuer}/bad-tokens`);
     await expect(page.getByRole('article').count()).resolves.toBe(11);
     await page.locator('#alg-none').getByRole('link', { name: 'Verify' }).click();
     await page.getByRole('heading', { name: 'Rejected: alg: none' }).waitFor();
 
-    await page.goto(`${site.issuer}/traps#expired`);
+    await page.goto(`${site.issuer}/traps#expired`); // the old address
+    await page.waitForURL('**/bad-tokens#expired');
     await page.locator('#expired').getByRole('link', { name: 'Edit', exact: true }).click();
-    await page.getByText('From the Trap Expired').waitFor();
-    const token = await page.getByTestId('token').textContent();
-    await expect(jwtVerify(token!, createRemoteJWKSet(new URL(`${site.issuer}/.well-known/jwks.json`)))).rejects.toMatchObject({
-      claim: 'exp',
+    await page.getByText('Bad token: Expired').waitFor();
+    const jwks = createRemoteJWKSet(new URL(`${site.issuer}/.well-known/jwks.json`));
+    // The note shows a moment before the token has been signed again.
+    await vi.waitFor(async () => {
+      const token = await page.getByTestId('token').textContent();
+      await expect(jwtVerify(token!, jwks)).rejects.toMatchObject({ claim: 'exp' });
     });
     await page.close();
   });
 
   it('explains keys when they are clicked', async () => {
     const page = await browser.newPage();
-    await page.goto(`${site.issuer}/traps`);
+    await page.goto(`${site.issuer}/bad-tokens`);
     await page.locator('#expired').getByRole('button', { name: '"exp"' }).click();
     await page.getByTestId('keytip').getByText('Expiration time').waitFor();
     await page.keyboard.press('Escape');

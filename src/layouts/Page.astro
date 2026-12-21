@@ -12,7 +12,7 @@ import mono500 from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-n
 import { PATHS } from '../issuer/metadata.ts';
 import { ISSUER_HOST, SOURCE_URL } from '../ui/common.tsx';
 
-type Page = 'mint' | 'verify' | 'authorize' | 'traps';
+type Page = 'mint' | 'verify' | 'authorize' | 'bad-tokens';
 
 interface Props {
   title: string;
@@ -25,7 +25,7 @@ const wide = page === 'mint' || page === 'authorize';
 const nav: [string, string, Page][] = [
   ['/', 'Mint', 'mint'],
   [PATHS.verify, 'Verify', 'verify'],
-  [PATHS.traps, 'Traps', 'traps'],
+  [PATHS.badTokens, 'Bad tokens', 'bad-tokens'],
 ];
 ---
 

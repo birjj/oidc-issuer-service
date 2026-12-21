@@ -42,7 +42,7 @@ let publicPem: Promise<string> | undefined;
 
 /**
  * The Issuer's RSA public key as a PEM file: what an attacker downloads and
- * uses as an HMAC secret in the algorithm confusion Trap.
+ * uses as an HMAC secret in the algorithm confusion Bad Token.
  */
 export function issuerPublicKeyPem(): Promise<string> {
   publicPem ??= (async () => {

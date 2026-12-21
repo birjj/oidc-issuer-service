@@ -1,6 +1,6 @@
 // Minting: turning a header, a Claim Set and a way of signing into a Token.
 // Done by hand with WebCrypto rather than a JWT library, because several
-// Traps need tokens that a well-behaved library refuses to produce.
+// Bad Tokens are ones a well-behaved library refuses to produce.
 import { encodeBytes, encodeText } from './base64url.ts';
 import { ALGORITHMS, isSigningAlg, issuerPublicKeyPem, issuerSigningKey, throwawayKeys } from './keys.ts';
 

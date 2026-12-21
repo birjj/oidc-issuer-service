@@ -1,5 +1,5 @@
 // A tiny static server that behaves like Netlify for what the Issuer relies
-// on: it applies `_headers` and the rewrites in `netlify.toml`, and like
+// on: it applies `_headers` and the redirects in `netlify.toml`, and like
 // Netlify it falls back to application/octet-stream for files without a
 // known extension. That way the tests exercise the real deploy config.
 import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -33,16 +33,22 @@ function parseHeaders(file: string): Map<string, [string, string][]> {
   return rules;
 }
 
-function parseRewrites(file: string): Map<string, string> {
-  const rewrites = new Map<string, string>();
+interface Redirect {
+  to: string;
+  status: number;
+}
+
+/** Status 200 rewrites the path; anything else sends the browser on. */
+function parseRedirects(file: string): Map<string, Redirect> {
+  const redirects = new Map<string, Redirect>();
   const toml = readFileSync(file, 'utf8');
   for (const block of toml.split('[[redirects]]').slice(1)) {
     const from = /from\s*=\s*"([^"]+)"/.exec(block)?.[1];
     const to = /to\s*=\s*"([^"]+)"/.exec(block)?.[1];
     const status = /status\s*=\s*(\d+)/.exec(block)?.[1];
-    if (from && to && status === '200') rewrites.set(from, to);
+    if (from && to) redirects.set(from, { to, status: Number(status ?? 301) });
   }
-  return rewrites;
+  return redirects;
 }
 
 export async function startNetlifyLikeServer(opts: {
@@ -52,13 +58,18 @@ export async function startNetlifyLikeServer(opts: {
   port?: number;
   host?: string;
 }): Promise<{ origin: string; close: () => Promise<void> }> {
-  const rewrites = parseRewrites(opts.netlifyToml);
+  const redirects = parseRedirects(opts.netlifyToml);
 
   const server: Server = createServer((req, res) => {
     const root = opts.root();
     const headerRules = parseHeaders(join(root, '_headers'));
     const url = new URL(req.url ?? '/', 'http://localhost');
-    const path = rewrites.get(url.pathname) ?? url.pathname;
+    const redirect = redirects.get(url.pathname);
+    if (redirect && redirect.status !== 200) {
+      res.writeHead(redirect.status, { Location: redirect.to + url.search }).end();
+      return;
+    }
+    const path = redirect?.to ?? url.pathname;
     let file = normalize(join(root, decodeURIComponent(path)));
     if (!file.startsWith(root)) {
       res.writeHead(400).end();
