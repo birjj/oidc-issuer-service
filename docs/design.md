@@ -24,7 +24,7 @@ The agreed design for the site, from five rounds of mockups on the design canvas
 ## Pages
 
 - **`/` (Mint):**
-  1. Header bar: wordmark and nav (Mint, Verify, Bad tokens).
+  1. Header bar: wordmark and nav (Mint, Verify, Bad tokens), always on one line. On phones the wordmark is only the first part of the host (`oidc`).
   2. The title, then the one-line warning.
   3. Left, the input card: Preset pills (Minimal, GitHub Actions, GitLab CI, Kubernetes service account; Minimal is selected on a fresh page), then Header, Payload and Signature.
   4. On the right, the token card: the coloured token with its legend, and the actions (Verify this token, Copy share link, Copy token).
