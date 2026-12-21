@@ -4,13 +4,14 @@ The agreed design for the site, from five rounds of mockups on the design canvas
 
 ## Rules
 
-1. **One tool, then a catalogue.** The page is a single centered column (max 820 px). The tool comes first, the Traps catalogue after it.
+1. **One tool per page.** Each page is a single centered column (max 820 px). Mint, `/authorize` and `/verify` are tools; the Traps catalogue is a page of its own, `/traps`.
 2. **Input and output are separate boxes.** One card holds the inputs (Presets, Header, Payload, Signature); the token is shown in its own card below, with a small arrow between them. Both cards look the same: being separate is enough.
 3. **The input follows the token's structure.** Header and Payload are JSON editors. Signature is UI, not JSON: a "Signed with" key picker. The computed signature appears only in the token.
 4. **Each part has a colour.** Header amber, Payload blue, Signature green, in the section labels, the JSON values and the token segments. The token card has a small legend.
-5. **Blue means do or follow; red means danger.** Red is only for the warning and the "what bad looks like" parts of Traps.
+5. **Blue means do or follow; red means danger.** Red is only for the warning, the lines that make a Trap's token bad, and what a vulnerable relying party does.
 6. **The token is always live.** There is no Mint button: the token is re-signed on every edit. The primary button (Copy token, or Mint and return on `/authorize`) always comes last.
 7. **Say less.** The title is just "Mint an OIDC token", with no subheader. No labels that explain the obvious (claim counts, "every field can be edited"). No line numbers in the editors. Small grey hints next to claims are fine where they help: a readable time next to `iat`/`exp`, and "from client_id" or "from the request" on `/authorize`.
+8. **Keys explain themselves.** Every top-level header member and claim with a known meaning has a dashed underline under its name (not its quotes). Clicking it opens a small popover: the key, what it stands for, one or two plain sentences, and where it is defined. Escape, a click elsewhere, scrolling or typing closes it. Keys the site doesn't know are left plain. The copy lives in `src/claims/glossary.ts`.
 
 ## Tokens
 
@@ -27,19 +28,25 @@ The agreed design for the site, from five rounds of mockups on the design canvas
   2. The title, then the one-line warning.
   3. Input card: Preset pills (Minimal, GitHub Actions, GitLab CI, Kubernetes service account), then Header, Payload and Signature.
   4. The arrow, then the token card: the coloured token with its legend, and the actions (Verify this token, Copy share link, Copy token).
-  5. The Traps catalogue.
-  6. Footer links: Discovery document, JWKS, Private keys.
-- **`/authorize`:** the same input and token cards, and the same Traps catalogue below them. Above the inputs are three facts about the request: where it returns to, the response type and mode, and `state`. `aud` and `nonce` are filled in from the request and marked. The actions are "Deny and return an error", Copy token, and "Mint and return to <host>".
+  5. Footer links: Discovery document, JWKS, Private keys.
+- **`/authorize`:** the same input and token cards. Above the inputs are three facts about the request: where it returns to, the response type and mode, and `state`. `aud` and `nonce` are filled in from the request and marked. The actions are "Deny and return an error", Copy token, and "Mint and return to <host>".
 - **`/verify`:** verifies this Issuer's tokens only, and names the Trap behind a rejection. Built in the same language without a mockup: a token box, then a verdict card ("Valid token" in green, or "Rejected: <Trap>" in red with the Trap linked) listing each check (algorithm, key, signature, issuer, expiry, not before; audience and nonce are shown but left to the relying party), then the decoded header and payload. "Verify this token" on the Mint page opens it with `#token=`.
-- **Traps:** a catalogue section on the Mint page, not a page of its own. "Traps" in the nav jumps to it.
+- **`/traps`:** the Traps catalogue, below. Neither Mint nor `/authorize` has a Trap picker: "Edit in Mint" on a Trap opens Mint with its token, and a short note there names the Trap until the Author edits.
 
 ## Traps catalogue
 
-Traps sit in one card, grouped into Claims and Signature. Each is a row of a data list:
-- **Left:** the Trap's name.
-- **Right:** a one-line description, then a collapsible "More detail", then a "Use this trap" button.
+`/traps` is a catalogue of mistakes that are easy to make when validating ID tokens. It has no index: after the title and a one-line intro come two groups, each a heading with a one-line lead:
+- **Claims:** "Signed properly by this issuer, but one claim is wrong."
+- **Signature:** "The claims are fine, but the signature can’t be trusted."
 
-"More detail" holds a plain explanation, then "What good looks like" and "What bad looks like" (the latter in red). Using a Trap writes its values into the editors and scrolls back to them, where a short note names the Trap in use. Each Trap starts from a clean token (the Author's claims with correct `iss`, fresh times and the issuer's RS256 key), so Traps never pile up.
+Each Trap is a card:
+1. The name and its one-line description.
+2. An excerpt of just the lines that make the token bad, under small part labels (Header, Payload, Signature). Bad lines have a red tint and a red left rule; each line can carry a grey hint ("expired 60 min ago", "not in the JWKS", `signed as "test-subject"`).
+3. The token, each part cut to 12 characters so all three colours show (an empty signature shows as nothing after the last dot), then Verify, Edit in Mint, and Copy token.
+4. The plain explanation.
+5. "A careful relying party" and "A vulnerable one" side by side (stacked on a phone), the latter in red.
+
+Every token is minted when the page opens, from the Minimal Preset with fresh times, so it is always current. Each Trap starts from a clean token (correct `iss`, fresh times, the issuer's RS256 key), so it shows one flaw only. `/traps#<id>` links to a Trap; the Verifier links there when it names one.
 
 ### Claims
 

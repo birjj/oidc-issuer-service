@@ -36,7 +36,7 @@ A **Relying Party** sending a browser to the **Issuer** to get a **Token** back.
 _Avoid_: Login, sign-in
 
 **Trap**:
-A suggested **Token** variant that a correct **Relying Party** must reject, such as an expired **Token** or one signed with `alg: none`. Each Trap comes with why it matters and how a vulnerable validator would fall for it. Missing one would be bad.
+A suggested **Token** variant that a correct **Relying Party** must reject, such as an expired **Token** or one signed with `alg: none`. Each Trap comes with why it matters and how a vulnerable validator would fall for it. Missing one would be bad. The Traps are listed on their own page, `/traps`.
 _Avoid_: Fault, probe, negative case, attack
 
 **Preset**:

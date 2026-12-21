@@ -13,6 +13,7 @@ export default defineConfig({
         main: resolve(import.meta.dirname, 'index.html'),
         authorize: resolve(import.meta.dirname, 'authorize.html'),
         verify: resolve(import.meta.dirname, 'verify.html'),
+        traps: resolve(import.meta.dirname, 'traps.html'),
       },
     },
   },

@@ -5,7 +5,8 @@ import { createLocalJWKSet, jwtVerify } from 'jose';
 import { describe, expect, it } from 'vitest';
 import { issuerPublicJwks, throwawayKeys } from '../src/jwt/keys.ts';
 import { mint } from '../src/jwt/mint.ts';
-import { defaultHeader, presetById } from '../src/mint/presets.ts';
+import { defaultHeader, presetById, PRESETS } from '../src/mint/presets.ts';
+import { HEADER_DOCS, PAYLOAD_DOCS } from '../src/claims/glossary.ts';
 import { applyTrap, TRAPS, type EditorState } from '../src/traps/catalogue.ts';
 import { verifyToken } from '../src/verify/verify.ts';
 
@@ -84,5 +85,29 @@ describe('Traps', () => {
     const c = { ...(await ctx()), request: { clientId: 'rp', nonce: 'from-rp' } };
     const state = applyTrap(TRAPS.find((t) => t.id === 'expired')!, base(), c);
     expect(state.payload).toMatchObject({ aud: 'rp', nonce: 'from-rp' });
+  });
+});
+
+describe('Trap excerpts', () => {
+  it.each(TRAPS.map((t) => [t.name, t] as const))('%s shows lines its token has, and marks one as bad', async (_name, trap) => {
+    const state = applyTrap(trap, base(), { issuer, now, throwaway: await throwawayKeys() });
+    for (const line of trap.excerpt.lines) {
+      expect(line.key in state[line.part]).toBe(!line.missing);
+    }
+    expect([...trap.excerpt.lines, trap.excerpt.signature].some((line) => line?.bad)).toBe(true);
+  });
+});
+
+describe('key explanations', () => {
+  it('cover every header member and claim the Presets and Traps write', async () => {
+    const throwaway = await throwawayKeys();
+    for (const preset of PRESETS) {
+      for (const key of Object.keys(preset.claims({ issuer, now }))) expect(PAYLOAD_DOCS, key).toHaveProperty([key]);
+    }
+    for (const trap of TRAPS) {
+      const state = applyTrap(trap, base(), { issuer, now, throwaway });
+      for (const key of Object.keys(state.header)) expect(HEADER_DOCS, key).toHaveProperty([key]);
+      for (const key of Object.keys(state.payload)) expect(PAYLOAD_DOCS, key).toHaveProperty([key]);
+    }
   });
 });

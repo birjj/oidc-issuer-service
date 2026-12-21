@@ -8,7 +8,8 @@ A deliberately insecure OpenID Connect issuer for testing relying parties: write
 ## What it does
 
 - **Mint** (`/`): edit a header and a Claim Set as JSON, pick how the token is signed, and copy the token. It is re-signed on every edit. Presets give GitHub Actions, GitLab CI and Kubernetes-shaped claims, and a share link keeps the whole state in the URL fragment.
-- **Traps**: below the minting tool, a catalogue of eleven suggested tokens a careful relying party must reject (expired, `alg: none`, algorithm confusion, an embedded key…), each with what good and bad validators do.
+- **Traps** (`/traps`): a catalogue of eleven mistakes that are easy to make when validating ID tokens (accepting expired tokens, `alg: none`, algorithm confusion, an embedded key…). Each comes with a freshly minted token a careful relying party rejects, and what careful and vulnerable relying parties do.
+- **Every key explains itself**: click a dashed-underlined key such as `iat` or `kid`, in any editor or decoded token, for what it means and where it is defined.
 - **Authorization Requests** (`/authorize`): relying parties can log in against this issuer with the implicit flow (`response_type=id_token`, `response_mode` `fragment` or `form_post`). The page fills in `aud` from `client_id` and the request's `nonce`, and sends nothing back until you click. Any `redirect_uri` is accepted.
 - **Verify** (`/verify`): checks a token against this issuer's JWKS and names the Trap behind a rejection.
 
@@ -23,6 +24,7 @@ Signing happens in the browser with WebCrypto; there is no server.
 | `/private-jwks.json` | The matching private keys, so you can mint tokens with any JWT library |
 | `/authorize` | The authorization endpoint: implicit flow, GET only |
 | `/verify` | The Verifier |
+| `/traps` | The Traps catalogue |
 
 ## Development
 

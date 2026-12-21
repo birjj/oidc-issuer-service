@@ -7,7 +7,7 @@ import { throwawayKeys, type ThrowawayKeys } from '../jwt/keys.ts';
 import { mint, type Minted, type SigningMode } from '../jwt/mint.ts';
 import { defaultHeader, presetById, type Claims, type PresetId } from '../mint/presets.ts';
 import type { SharedState } from '../mint/share.ts';
-import { applyTrap, type EditorState, type Trap, type TrapContext } from '../traps/catalogue.ts';
+import type { EditorState } from '../traps/catalogue.ts';
 import { formatJson, parseObject } from './json.tsx';
 import { ISSUER, nowSeconds } from './common.tsx';
 
@@ -54,7 +54,6 @@ export interface Minter {
   setPayloadText: (text: string) => void;
   choose: (choice: SigningChoice) => Promise<void>;
   pickPreset: (id: PresetId) => void;
-  pickTrap: (trap: Trap) => Promise<void>;
 }
 
 const signingAlgOf = (header: Claims): SigningAlg => (header.alg === 'ES256' ? 'ES256' : 'RS256');
@@ -123,7 +122,8 @@ export function useMinter(initial: SharedState, request?: RequestValues): Minter
   const [payloadText, setPayloadTextState] = useState(initial.payload);
   const [signing, setSigning] = useState<SigningMode>(initial.signing);
   const [activePreset, setActivePreset] = useState<PresetId | undefined>();
-  const [activeTrap, setActiveTrap] = useState<string>();
+  // Opened from a Trap on /traps: say so until the Author edits.
+  const [activeTrap, setActiveTrap] = useState<string | undefined>(initial.trap);
   const [result, setResult] = useState<MintResult>({ ok: 'pending' });
 
   // Start making the throwaway keys early; RSA key generation takes a moment.
@@ -202,23 +202,6 @@ export function useMinter(initial: SharedState, request?: RequestValues): Minter
     [request, setState],
   );
 
-  const pickTrap = useCallback(
-    async (trap: Trap) => {
-      const throwaway = await throwawayKeys();
-      const base: EditorState =
-        header.ok && payload.ok ? { header: header.value, payload: payload.value, signing } : initialState(request);
-      const ctx: TrapContext = {
-        issuer: ISSUER,
-        now: nowSeconds(),
-        throwaway,
-        request: request && { clientId: request.clientId, nonce: request.nonce },
-      };
-      setState(applyTrap(trap, base, ctx));
-      setActiveTrap(trap.id);
-    },
-    [header, payload, signing, request, setState],
-  );
-
   return {
     headerText,
     payloadText,
@@ -229,11 +212,10 @@ export function useMinter(initial: SharedState, request?: RequestValues): Minter
     result,
     activePreset,
     activeTrap,
-    shared: { header: headerText, payload: payloadText, signing },
+    shared: { header: headerText, payload: payloadText, signing, trap: activeTrap },
     setHeaderText,
     setPayloadText,
     choose,
     pickPreset,
-    pickTrap,
   };
 }

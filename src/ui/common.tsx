@@ -6,6 +6,7 @@ import '../styles.css';
 import type { ComponentChildren } from 'preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { PATHS } from '../issuer/metadata.ts';
+import { KeyTipHost } from './keytip.tsx';
 
 export const ISSUER = __ISSUER__;
 export const ISSUER_HOST = new URL(ISSUER).host;
@@ -17,7 +18,7 @@ export function Rich({ text }: { text: string }) {
   return <>{parts.map((part, i) => (i % 2 === 1 ? <code key={i}>{part}</code> : part))}</>;
 }
 
-type Page = 'mint' | 'verify' | 'authorize';
+type Page = 'mint' | 'verify' | 'authorize' | 'traps';
 
 export function SiteHeader({ page }: { page: Page }) {
   const link = (href: string, label: string, current: boolean) => (
@@ -33,7 +34,7 @@ export function SiteHeader({ page }: { page: Page }) {
       <nav>
         {link('/', 'Mint', page === 'mint')}
         {link('/verify', 'Verify', page === 'verify')}
-        {link('/#traps', 'Traps', false)}
+        {link(PATHS.traps, 'Traps', page === 'traps')}
         {link(SOURCE_URL, 'Source', false)}
       </nav>
     </header>
@@ -65,6 +66,7 @@ export function Shell({ page, children }: { page: Page; children: ComponentChild
       <SiteHeader page={page} />
       <main>{children}</main>
       <Footer />
+      <KeyTipHost />
     </div>
   );
 }

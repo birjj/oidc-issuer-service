@@ -4,6 +4,7 @@ import type { JWK } from 'jose';
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { PATHS } from '../issuer/metadata.ts';
+import { HEADER_DOCS, PAYLOAD_DOCS } from '../claims/glossary.ts';
 import { headerHints, payloadHints } from '../mint/hints.ts';
 import { trapById } from '../traps/catalogue.ts';
 import { verifyToken, type Check, type Verification } from '../verify/verify.ts';
@@ -27,7 +28,7 @@ function Verdict({ result }: { result: Verification }) {
           'Valid token'
         ) : trap ? (
           <>
-            Rejected: <a href={`/#trap-${trap.id}`}>{trap.name}</a>
+            Rejected: <a href={`${PATHS.traps}#${trap.id}`}>{trap.name}</a>
           </>
         ) : (
           `Rejected: ${failures} ${failures === 1 ? 'check' : 'checks'} failed`
@@ -47,7 +48,7 @@ function Verdict({ result }: { result: Verification }) {
                 {checkTrap && (
                   <>
                     {' '}
-                    <a href={`/#trap-${checkTrap.id}`}>Trap: {checkTrap.name}</a>
+                    <a href={`${PATHS.traps}#${checkTrap.id}`}>Trap: {checkTrap.name}</a>
                   </>
                 )}
               </span>
@@ -68,14 +69,18 @@ function Decoded({ result }: { result: Verification }) {
           <span class="dot" />
           Header
         </h3>
-        <pre class="code-block">{highlightJson(formatJson(result.header), headerHints(result.header))}</pre>
+        <pre class="code-block">{highlightJson(formatJson(result.header), { hints: headerHints(result.header), docs: HEADER_DOCS, interactive: true })}</pre>
       </section>
       <section class="part part-payload">
         <h3 class="part-label">
           <span class="dot" />
           Payload
         </h3>
-        <pre class="code-block">{highlightJson(formatJson(result.payload), payloadHints(result.payload, nowSeconds()))}</pre>
+        <pre class="code-block">{highlightJson(formatJson(result.payload), {
+            hints: payloadHints(result.payload, nowSeconds()),
+            docs: PAYLOAD_DOCS,
+            interactive: true,
+          })}</pre>
       </section>
     </section>
   );

@@ -85,9 +85,12 @@ describe.skipIf(!playwright)('in a browser', () => {
     });
   });
 
-  it('lets a Trap through to the relying party, which rejects it', async () => {
-    const { current, nonce, state } = await authorize('fragment', async (page) => {
-      await page.locator('#trap-expired').getByRole('button', { name: 'Use this trap' }).click();
+  it('lets an edited token through to the relying party, which rejects it', async () => {
+    const { current, nonce, state } = await authorize('fragment', async (page: Page) => {
+      const payload = JSON.parse(await page.locator('#payload').inputValue());
+      payload.exp = payload.iat - 60;
+      await page.locator('#payload').fill(JSON.stringify(payload, null, 2));
+      await page.waitForFunction(() => document.querySelector('[data-testid=token]')?.textContent?.length);
       await page.getByRole('button', { name: 'Mint and return to rp.example' }).click();
     });
     await expect(client.implicitAuthentication(config, current, nonce, { expectedState: state })).rejects.toMatchObject({
@@ -124,11 +127,42 @@ describe.skipIf(!playwright)('in a browser', () => {
     await page.waitForURL(/\/verify#token=/);
     await page.getByText('Valid token').waitFor();
 
-    await page.goto(site.issuer);
-    await page.locator('#trap-alg-none').getByRole('button', { name: 'Use this trap' }).click();
-    await page.waitForFunction(() => document.querySelector('[data-testid=token]')?.textContent?.endsWith('.'));
-    await page.getByRole('link', { name: 'Verify this token' }).click();
+    await page.close();
+  });
+
+  it('shows every Trap with a token the Verifier rejects, naming that Trap', async () => {
+    const page = await browser.newPage();
+    await page.goto(`${site.issuer}/traps`);
+    await expect(page.getByRole('article').count()).resolves.toBe(11);
+    await page.locator('#alg-none').getByRole('link', { name: 'Verify' }).click();
     await page.getByRole('heading', { name: 'Rejected: alg: none' }).waitFor();
+
+    await page.goto(`${site.issuer}/traps#expired`);
+    await page.locator('#expired').getByRole('link', { name: 'Edit in Mint' }).click();
+    await page.getByText('From the Trap Expired').waitFor();
+    const token = await page.getByTestId('token').textContent();
+    await expect(jwtVerify(token!, createRemoteJWKSet(new URL(`${site.issuer}/.well-known/jwks.json`)))).rejects.toMatchObject({
+      claim: 'exp',
+    });
+    await page.close();
+  });
+
+  it('explains keys when they are clicked', async () => {
+    const page = await browser.newPage();
+    await page.goto(`${site.issuer}/traps`);
+    await page.locator('#expired').getByRole('button', { name: '"exp"' }).click();
+    await page.getByTestId('keytip').getByText('Expiration time').waitFor();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('keytip').isVisible()).resolves.toBe(false);
+
+    // In an editor, a click that lands on a key opens it too.
+    await page.goto(site.issuer);
+    const key = page.locator('.editor-highlight [data-key="iat"]');
+    const box = await key.boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await page.getByTestId('keytip').getByText('Issued at').waitFor();
+    await page.keyboard.type('x');
+    await expect(page.getByTestId('keytip').isVisible()).resolves.toBe(false);
     await page.close();
   });
 

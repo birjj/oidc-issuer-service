@@ -17,10 +17,10 @@ export function issuerPlugin(): Plugin {
   let issuer = '';
   let outDir = 'dist';
 
-  // Netlify serves /authorize and /verify from their .html files (netlify.toml).
+  // Netlify serves /authorize, /verify and /traps from their .html files (netlify.toml).
   const rewritePages: Connect.NextHandleFunction = (req, _res, next) => {
     const [path, query] = (req.url ?? '').split('?');
-    if (path === PATHS.authorize || path === PATHS.verify) req.url = `${path}.html` + (query ? `?${query}` : '');
+    if (path === PATHS.authorize || path === PATHS.verify || path === PATHS.traps) req.url = `${path}.html` + (query ? `?${query}` : '');
     next();
   };
 
