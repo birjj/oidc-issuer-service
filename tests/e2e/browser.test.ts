@@ -155,8 +155,17 @@ describe.skipIf(!playwright)('in a browser', () => {
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('keytip').isVisible()).resolves.toBe(false);
 
+    // A press outside closes it at once, without waiting for the release.
+    await page.locator('#expired').getByRole('button', { name: '"exp"' }).click();
+    await page.getByTestId('keytip').waitFor();
+    await page.mouse.move(4, 4);
+    await page.mouse.down();
+    await expect(page.getByTestId('keytip').isVisible()).resolves.toBe(false);
+    await page.mouse.up();
+
     // In an editor, a click that lands on a key opens it too, and leaves the caret where it was.
     await page.goto(site.issuer);
+    await expect(page.getByRole('button', { name: 'Minimal' }).getAttribute('aria-pressed')).resolves.toBe('true');
     const caret = () => page.locator('#payload').evaluate((el: HTMLTextAreaElement) => el.selectionStart);
     await page.locator('#payload').focus();
     await page.locator('#payload').evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(1, 1));

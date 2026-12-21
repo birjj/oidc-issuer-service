@@ -5,13 +5,13 @@ The agreed design for the site, from five rounds of mockups on the design canvas
 ## Rules
 
 1. **One tool per page.** Mint, `/authorize` and `/verify` are tools; the Traps catalogue is a page of its own, `/traps`. Mint and `/authorize` use the full width (max 1120 px); `/verify` and `/traps` are a single centered column (max 820 px).
-2. **Input and output are separate boxes, side by side.** One card holds the inputs (Presets, Header, Payload, Signature); the token is shown in its own card to the right, with a small arrow between them, and stays in view while the inputs scroll. Below 900 px they stack, token below. Both cards look the same: being separate is enough.
+2. **Input and output are separate boxes, side by side.** One card holds the inputs (Presets, Header, Payload, Signature); the token is shown in its own card to the right and stays in view while the inputs scroll. Below 900 px they stack, token below. Both cards look the same: being separate is enough.
 3. **The input follows the token's structure.** Header and Payload are JSON editors. Signature is UI, not JSON: a "Signed with" key picker. The computed signature appears only in the token.
 4. **Each part has a colour.** Header amber, Payload blue, Signature green, in the section labels, the JSON values and the token segments, including the token typed or pasted into `/verify`. The token card has a small legend.
 5. **Blue means do or follow; red means danger.** Red is only for the warning, the lines that make a Trap's token bad, and what a vulnerable relying party does.
 6. **The token is always live.** There is no Mint button: the token is re-signed on every edit. The primary button (Copy token, or Mint and return on `/authorize`) always comes last.
 7. **Say less.** The title is just "Mint an OIDC token", with no subheader. No labels that explain the obvious (claim counts, "every field can be edited"). No line numbers in the editors. Small grey hints next to claims are fine where they help: a readable time next to `iat`/`exp`, and "from client_id" or "from the request" on `/authorize`.
-8. **Keys explain themselves.** Every top-level header member and claim with a known meaning has a dashed underline under its name (not its quotes). Clicking it (pointer cursor; in an editor it does not move the caret) opens a small popover: the key, what it stands for, one or two plain sentences, and where it is defined. Escape, a click elsewhere, typing, or scrolling the key out of view closes it; otherwise it follows the key. Keys the site doesn't know are left plain. The copy lives in `src/claims/glossary.ts`.
+8. **Keys explain themselves.** Every top-level header member and claim with a known meaning has a dashed underline under its name (not its quotes). Clicking it (pointer cursor; in an editor it does not move the caret) opens a small popover: the key, what it stands for, one or two plain sentences, and where it is defined. Escape, pressing anywhere else (it closes on the press, not the release), typing, or scrolling the key out of view closes it; otherwise it follows the key. Keys the site doesn't know are left plain. The copy lives in `src/claims/glossary.ts`.
 
 ## Tokens
 
@@ -26,8 +26,8 @@ The agreed design for the site, from five rounds of mockups on the design canvas
 - **`/` (Mint):**
   1. Header bar: wordmark and nav (Mint, Verify, Traps).
   2. The title, then the one-line warning.
-  3. Left, the input card: Preset pills (Minimal, GitHub Actions, GitLab CI, Kubernetes service account), then Header, Payload and Signature.
-  4. The arrow, then on the right the token card: the coloured token with its legend, and the actions (Verify this token, Copy share link, Copy token).
+  3. Left, the input card: Preset pills (Minimal, GitHub Actions, GitLab CI, Kubernetes service account; Minimal is selected on a fresh page), then Header, Payload and Signature.
+  4. On the right, the token card: the coloured token with its legend, and the actions (Verify this token, Copy share link, Copy token).
   5. Footer links: Discovery document, JWKS, Private keys, Source.
 - **`/authorize`:** the same input and token cards. Above the inputs are three facts about the request: where it returns to, the response type and mode, and `state`. `aud` and `nonce` are filled in from the request and marked. The actions are "Deny and return an error", Copy token, and "Mint and return to <host>".
 - **`/verify`:** verifies this Issuer's tokens only, and names the Trap behind a rejection. Built in the same language without a mockup: a token box, then a verdict card ("Valid token" in green, or "Rejected: <Trap>" in red with the Trap linked) listing each check (algorithm, key, signature, issuer, expiry, not before; audience and nonce are shown but left to the relying party), then the decoded header and payload. "Verify this token" on the Mint page opens it with `#token=`.

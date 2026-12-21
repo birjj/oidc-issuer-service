@@ -1,5 +1,6 @@
-// The minting tool: the input card, the arrow, and the token card.
+// The minting tool: the input card and the token card.
 import type { ComponentChildren } from 'preact';
+import { useMemo } from 'preact/hooks';
 import { headerHints, payloadHints } from '../mint/hints.ts';
 import { PRESETS } from '../mint/presets.ts';
 import { HEADER_DOCS, PAYLOAD_DOCS } from '../claims/glossary.ts';
@@ -10,7 +11,13 @@ import { JsonEditor } from './editor.tsx';
 import { SIGNING_CHOICES, type Minter, type RequestValues, type SigningChoice } from './minter.ts';
 
 export function InputCard({ minter, request, before }: { minter: Minter; request?: RequestValues; before?: ComponentChildren }) {
-  const now = nowSeconds();
+  // Hints change only with the JSON they describe, so an editor whose text
+  // did not change is not redrawn.
+  const header = useMemo(() => (minter.header.ok ? headerHints(minter.header.value) : undefined), [minter.header]);
+  const payload = useMemo(
+    () => (minter.payload.ok ? payloadHints(minter.payload.value, nowSeconds(), request) : undefined),
+    [minter.payload, request],
+  );
   const trap = minter.activeTrap ? trapById(minter.activeTrap) : undefined;
   return (
     <section class="card input-card" id="tool" aria-label="Token inputs">
@@ -40,7 +47,7 @@ export function InputCard({ minter, request, before }: { minter: Minter; request
         value={minter.headerText}
         onInput={minter.setHeaderText}
         docs={HEADER_DOCS}
-        hints={minter.header.ok ? headerHints(minter.header.value) : undefined}
+        hints={header}
         error={minter.header.ok ? undefined : minter.header.error}
       />
       <JsonEditor
@@ -50,7 +57,7 @@ export function InputCard({ minter, request, before }: { minter: Minter; request
         value={minter.payloadText}
         onInput={minter.setPayloadText}
         docs={PAYLOAD_DOCS}
-        hints={minter.payload.ok ? payloadHints(minter.payload.value, now, request) : undefined}
+        hints={payload}
         error={minter.payload.ok ? undefined : minter.payload.error}
       />
       <section class="part part-signature">
@@ -75,16 +82,6 @@ export function InputCard({ minter, request, before }: { minter: Minter; request
         </div>
       </section>
     </section>
-  );
-}
-
-export function Arrow() {
-  return (
-    <div class="arrow" aria-hidden="true">
-      <svg width="16" height="20" viewBox="0 0 16 20" fill="none">
-        <path d="M8 1v17M2 12l6 6 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-    </div>
   );
 }
 

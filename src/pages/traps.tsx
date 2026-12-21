@@ -4,7 +4,7 @@ import { render, type ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { HEADER_DOCS, PAYLOAD_DOCS } from '../claims/glossary.ts';
 import { PATHS } from '../issuer/metadata.ts';
-import { throwawayKeys } from '../jwt/keys.ts';
+import { throwawayKeys, type ThrowawayKeys } from '../jwt/keys.ts';
 import { mint, type Minted } from '../jwt/mint.ts';
 import { formatRelative, headerHints } from '../mint/hints.ts';
 import { encodeShare } from '../mint/share.ts';
@@ -171,19 +171,32 @@ function TrapsPage() {
   const [examples, setExamples] = useState<Record<string, Example>>({});
 
   useEffect(() => {
-    void (async () => {
-      const ctx = { issuer: ISSUER, now, throwaway: await throwawayKeys() };
-      const base = initialState();
+    const base = initialState();
+    const mintAll = async (traps: Trap[], throwaway: ThrowawayKeys) => {
+      const ctx = { issuer: ISSUER, now, throwaway };
       const entries = await Promise.all(
-        TRAPS.map(async (trap) => {
+        traps.map(async (trap) => {
           const state = applyTrap(trap, base, ctx);
           return [trap.id, { state, minted: await mint(state.header, state.payload, state.signing) }] as const;
         }),
       );
-      setExamples(Object.fromEntries(entries));
-      // The cards exist now, so a link to one of them can land.
+      setExamples((examples) => ({ ...examples, ...Object.fromEntries(entries) }));
+    };
+    // Making the throwaway key takes a moment; the Traps that don't use it
+    // need not wait for it. (They never read it, so a stand-in will do.)
+    void mintAll(
+      TRAPS.filter((trap) => !trap.usesThrowawayKey),
+      {} as ThrowawayKeys,
+    ).then(() => {
+      // The tokens are in, so a link to one of the cards can land.
       if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
-    })();
+    });
+    void throwawayKeys().then((keys) =>
+      mintAll(
+        TRAPS.filter((trap) => trap.usesThrowawayKey),
+        keys,
+      ),
+    );
   }, [now]);
 
   return (

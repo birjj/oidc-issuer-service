@@ -3,7 +3,7 @@
 // library is the reference, jose must reject it too.
 import { createLocalJWKSet, jwtVerify } from 'jose';
 import { describe, expect, it } from 'vitest';
-import { issuerPublicJwks, throwawayKeys } from '../src/jwt/keys.ts';
+import { issuerPublicJwks, throwawayKeys, type ThrowawayKeys } from '../src/jwt/keys.ts';
 import { mint } from '../src/jwt/mint.ts';
 import { defaultHeader, presetById, PRESETS } from '../src/mint/presets.ts';
 import { HEADER_DOCS, PAYLOAD_DOCS } from '../src/claims/glossary.ts';
@@ -96,6 +96,20 @@ describe('Trap excerpts', () => {
     }
     expect([...trap.excerpt.lines, trap.excerpt.signature].some((line) => line?.bad)).toBe(true);
   });
+
+  // /traps mints these without waiting for the throwaway key.
+  it.each(TRAPS.filter((trap) => !trap.usesThrowawayKey).map((trap) => [trap.id, trap] as const))(
+    '%s does not need the throwaway key unless it says so',
+    (_id, trap) => {
+      const missing = new Proxy({} as ThrowawayKeys, {
+        get: () => {
+          throw new Error('read the throwaway key');
+        },
+      });
+      const state = applyTrap(trap, base(), { issuer, now, throwaway: missing });
+      expect(state.signing.kind).not.toBe('throwaway');
+    },
+  );
 });
 
 describe('key explanations', () => {

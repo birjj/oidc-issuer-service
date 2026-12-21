@@ -1,6 +1,6 @@
 // The explanation of a JSON key, shown in a popover next to it. One popover
 // serves the whole page: it uses the browser's popover top layer, so it is
-// never clipped by a scrolling box. It closes on Escape or a click outside,
+// never clipped by a scrolling box. It closes on Escape or a press outside,
 // and follows its key when the page scrolls.
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -15,12 +15,12 @@ interface OpenTip {
 type Listener = (tip: OpenTip | undefined) => void;
 const listeners = new Set<Listener>();
 
-// A click on the key whose tip is open first closes it (light dismiss on
-// pointerdown), then reaches the key: that click should not reopen it.
-let lastClosed: { anchor: Element; at: number } | undefined;
+// A click on the key whose tip is open first closes it (on pointerdown),
+// then reaches the key: that click should not reopen it.
+let lastClosed: Element | undefined;
 
 export function openKeyTip(key: string, doc: KeyDoc, anchor: Element) {
-  if (lastClosed && lastClosed.anchor === anchor && performance.now() - lastClosed.at < 400) return;
+  if (lastClosed === anchor) return;
   for (const listener of listeners) listener({ key, doc, anchor });
 }
 
@@ -41,22 +41,28 @@ export function KeyTipHost() {
     return () => void listeners.delete(setTip);
   }, []);
 
-  // Keep state in step when the browser closes the popover itself (Escape,
-  // or a click outside). This must happen on beforetoggle, which fires at
-  // once: the toggle event comes later, after a click on another key has
-  // already opened its tip, and would close that again.
+  // The popover is manual: the browser's own light dismiss waits for the
+  // pointer to come back up, which feels slow. Close on the press instead.
   const current = useRef<OpenTip>(undefined);
   current.current = tip;
   useEffect(() => {
     const el = ref.current!;
-    const onBeforeToggle = (event: Event) => {
-      if ((event as ToggleEvent).newState !== 'closed') return;
-      if (current.current) lastClosed = { anchor: current.current.anchor, at: performance.now() };
-      current.current = undefined;
-      setTip(undefined);
+    const onPointerDown = (event: PointerEvent) => {
+      const open = current.current;
+      lastClosed = undefined;
+      if (!open || el.contains(event.target as Node)) return;
+      if (open.anchor.contains(event.target as Node)) lastClosed = open.anchor;
+      closeKeyTip();
     };
-    el.addEventListener('beforetoggle', onBeforeToggle);
-    return () => el.removeEventListener('beforetoggle', onBeforeToggle);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && current.current) closeKeyTip();
+    };
+    document.addEventListener('pointerdown', onPointerDown, true);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, []);
 
   useLayoutEffect(() => {
@@ -97,7 +103,7 @@ export function KeyTipHost() {
   }, [tip]);
 
   return (
-    <div ref={ref} popover="auto" class="keytip" role="dialog" aria-labelledby="keytip-title" data-testid="keytip">
+    <div ref={ref} popover="manual" class="keytip" role="dialog" aria-labelledby="keytip-title" data-testid="keytip">
       {tip && (
         <>
           <p class="keytip-title" id="keytip-title">

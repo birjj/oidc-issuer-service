@@ -1,5 +1,6 @@
 // A JSON editor: a transparent textarea over a highlighted copy of its text,
 // so the browser does the editing and we only do the colours.
+import { Component } from 'preact';
 import type { KeyDoc } from '../claims/glossary.ts';
 import type { Hints } from '../mint/hints.ts';
 import { highlightJson } from './json.tsx';
@@ -19,7 +20,19 @@ interface Props {
   error?: string;
 }
 
-export function JsonEditor({ id, label, part, value, onInput, hints, docs = {}, error }: Props) {
+/** Redrawn only when its props change, so typing in one editor leaves the other alone. */
+export class JsonEditor extends Component<Props> {
+  shouldComponentUpdate(next: Props) {
+    const keys = new Set([...Object.keys(this.props), ...Object.keys(next)]) as Set<keyof Props>;
+    return [...keys].some((key) => this.props[key] !== next[key]);
+  }
+
+  render(props: Props) {
+    return <Editor {...props} />;
+  }
+}
+
+function Editor({ id, label, part, value, onInput, hints, docs = {}, error }: Props) {
   // A trailing newline needs something after it to take up a line.
   const shown = value.endsWith('\n') ? `${value} ` : value;
   return (

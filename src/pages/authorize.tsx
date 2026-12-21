@@ -15,7 +15,7 @@ import { defaultHeader } from '../mint/presets.ts';
 import { ISSUER, nowSeconds, Shell, useCopy, Warning } from '../ui/common.tsx';
 import { formatJson } from '../ui/json.tsx';
 import { useMinter, type RequestValues } from '../ui/minter.ts';
-import { Arrow, InputCard, TokenCard } from '../ui/tool.tsx';
+import { InputCard, TokenCard } from '../ui/tool.tsx';
 
 const hostOf = (uri: string) => new URL(uri).host;
 
@@ -77,7 +77,6 @@ function RequestPage({ request }: { request: AuthorizationRequest }) {
       <Warning />
       <div class="tool">
         <InputCard minter={minter} request={values} before={<Facts target={request} responseType="id_token" />} />
-        <Arrow />
         <TokenCard
           minter={minter}
           actions={

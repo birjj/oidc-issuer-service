@@ -78,7 +78,8 @@ function applyChoice(
   header: Claims,
   payload: Claims | undefined,
   signing: SigningMode,
-  throwaway: ThrowawayKeys,
+  /** Given for the throwaway choices, which need them. */
+  throwaway: ThrowawayKeys | undefined,
 ): { header: Claims; signing: SigningMode } {
   const { jwk: _jwk, ...withoutJwk } = header;
   switch (choice) {
@@ -90,7 +91,7 @@ function applyChoice(
     case 'throwaway-RS256':
     case 'throwaway-ES256': {
       const alg = choice.slice(10) as SigningAlg;
-      return { header: { ...withoutJwk, alg, kid: throwaway[alg].kid }, signing: { kind: 'throwaway' } };
+      return { header: { ...withoutJwk, alg, kid: throwaway![alg].kid }, signing: { kind: 'throwaway' } };
     }
     case 'hmac':
       return { header: { ...withoutJwk, alg: 'HS256', kid: header.kid ?? kidFor('RS256') }, signing: { kind: 'hmac-public-key' } };
@@ -117,21 +118,28 @@ export function initialState(request?: RequestValues, preset: PresetId = 'minima
   };
 }
 
-export function useMinter(initial: SharedState, request?: RequestValues): Minter {
+/** `preset` marks the Preset the initial state was made from, if any. */
+export function useMinter(initial: SharedState, request?: RequestValues, preset?: PresetId): Minter {
   const [headerText, setHeaderTextState] = useState(initial.header);
   const [payloadText, setPayloadTextState] = useState(initial.payload);
   const [signing, setSigning] = useState<SigningMode>(initial.signing);
-  const [activePreset, setActivePreset] = useState<PresetId | undefined>();
+  const [activePreset, setActivePreset] = useState<PresetId | undefined>(preset);
   // Opened from a Trap on /traps: say so until the Author edits.
   const [activeTrap, setActiveTrap] = useState<string | undefined>(initial.trap);
   const [result, setResult] = useState<MintResult>({ ok: 'pending' });
 
-  // Start making the throwaway keys early; RSA key generation takes a moment.
   // Throwaway keys live only in this browser, so a share link that used one
   // names the sender's key: point the header at this browser's key instead.
+  // Otherwise make them once the page is idle, so picking one is instant;
+  // RSA key generation takes a moment.
   useEffect(() => {
+    if (initial.signing.kind !== 'throwaway') {
+      const warm = () => void throwawayKeys();
+      if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 2000 });
+      else setTimeout(warm, 500);
+      return;
+    }
     void throwawayKeys().then((keys) => {
-      if (initial.signing.kind !== 'throwaway') return;
       const parsed = parseObject(initial.header, 'The header');
       if (!parsed.ok || typeof parsed.value.kid !== 'string' || !parsed.value.kid.startsWith('throwaway-')) return;
       const key = keys[signingAlgOf(parsed.value)];
@@ -179,7 +187,8 @@ export function useMinter(initial: SharedState, request?: RequestValues): Minter
   const choose = useCallback(
     async (choice: SigningChoice) => {
       setActiveTrap(undefined);
-      const throwaway = await throwawayKeys();
+      // Only wait for the throwaway keys if this choice uses one.
+      const throwaway = choice.startsWith('throwaway-') ? await throwawayKeys() : undefined;
       const next = applyChoice(
         choice,
         header.ok ? header.value : defaultHeader(),

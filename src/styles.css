@@ -59,7 +59,8 @@ main.narrow { max-width: 820px; margin: 0 auto; }
    token stays in view while the editors scroll. */
 .tool {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
   align-items: start;
 }
 .tool .token-card { position: sticky; top: 16px; }
@@ -268,10 +269,8 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; letter-spacing:
   font-size: 13px;
 }
 
-/* The arrow and the token card */
+/* The token card */
 
-.arrow { display: flex; justify-content: center; margin-top: 72px; color: #a0a6b1; }
-.tool .arrow svg { transform: rotate(-90deg); }
 
 .token-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
 .token-head h2 { margin: 0; font-size: 15px; }
@@ -465,8 +464,6 @@ button.j-key:hover .doc-mark { text-decoration-color: var(--ink); }
 @media (max-width: 900px) {
   .tool { grid-template-columns: minmax(0, 1fr); }
   .tool .token-card { position: static; }
-  .arrow { margin: 14px 0 -2px; }
-  .tool .arrow svg { transform: none; }
 }
 
 @media (max-width: 640px) {

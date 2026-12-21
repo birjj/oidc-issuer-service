@@ -51,6 +51,8 @@ export interface Trap {
   good: string;
   bad: string;
   excerpt: Excerpt;
+  /** Signed with a throwaway key. Making one takes a moment, so only these Traps wait for it. */
+  usesThrowawayKey?: true;
   /** Rewrites a clean state so the Token has this one flaw. */
   apply: (state: EditorState, ctx: TrapContext) => EditorState;
 }
@@ -225,6 +227,7 @@ export const TRAPS: Trap[] = [
       lines: [{ part: 'header', key: 'kid', bad: true, hint: 'not in the JWKS' }],
       signature: { text: 'RS256 with a key made in your browser' },
     },
+    usesThrowawayKey: true,
     apply: (s, { throwaway }) => ({
       ...s,
       header: { alg: 'RS256', typ: 'JWT', kid: throwaway.RS256.kid },
@@ -247,6 +250,7 @@ export const TRAPS: Trap[] = [
       ],
       signature: { text: 'RS256 with that embedded key' },
     },
+    usesThrowawayKey: true,
     apply: (s, { throwaway }) => ({
       ...s,
       header: { alg: 'RS256', typ: 'JWT', kid: throwaway.RS256.kid, jwk: throwaway.RS256.publicJwk },
