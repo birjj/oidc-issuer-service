@@ -1,7 +1,10 @@
 // A JSON editor: a transparent textarea over a highlighted copy of its text,
 // so the browser does the editing and we only do the colours.
+import { useRef } from 'preact/hooks';
+import type { KeyDoc } from '../claims/glossary.ts';
 import type { Hints } from '../mint/hints.ts';
 import { highlightJson } from './json.tsx';
+import { closeKeyTip, openKeyTipAtCaret } from './keytip.tsx';
 
 export type Part = 'header' | 'payload' | 'signature';
 
@@ -12,10 +15,13 @@ interface Props {
   value: string;
   onInput: (value: string) => void;
   hints?: Hints;
+  /** Explanations for top-level keys, opened by clicking a key. */
+  docs?: Record<string, KeyDoc>;
   error?: string;
 }
 
-export function JsonEditor({ id, label, part, value, onInput, hints, error }: Props) {
+export function JsonEditor({ id, label, part, value, onInput, hints, docs = {}, error }: Props) {
+  const highlight = useRef<HTMLPreElement>(null);
   // A trailing newline needs something after it to take up a line.
   const shown = value.endsWith('\n') ? `${value} ` : value;
   return (
@@ -26,8 +32,8 @@ export function JsonEditor({ id, label, part, value, onInput, hints, error }: Pr
       </label>
       <div class={`editor${error ? ' has-error' : ''}`}>
         <div class="editor-inner">
-          <pre class="editor-highlight" aria-hidden="true">
-            {highlightJson(shown, hints)}
+          <pre class="editor-highlight" aria-hidden="true" ref={highlight}>
+            {highlightJson(shown, { hints, docs })}
           </pre>
           <textarea
             id={id}
@@ -38,7 +44,11 @@ export function JsonEditor({ id, label, part, value, onInput, hints, error }: Pr
             wrap="off"
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${id}-error` : undefined}
-            onInput={(event) => onInput(event.currentTarget.value)}
+            onInput={(event) => {
+              closeKeyTip();
+              onInput(event.currentTarget.value);
+            }}
+            onClick={(event) => openKeyTipAtCaret(event.currentTarget, highlight.current!, docs)}
             onKeyDown={indentOnTab}
           />
         </div>

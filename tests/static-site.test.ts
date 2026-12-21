@@ -40,7 +40,7 @@ describe('the built static site', () => {
     },
   );
 
-  it.each(['/', '/authorize?client_id=x&response_type=id_token', '/verify'])('serves the page %s', async (path) => {
+  it.each(['/', '/authorize?client_id=x&response_type=id_token', '/verify', '/traps'])('serves the page %s', async (path) => {
     const res = await fetch(issuer + path);
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toMatch(/^text\/html/);

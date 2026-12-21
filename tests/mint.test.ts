@@ -80,6 +80,11 @@ describe('share links', () => {
     expect(decodeShare(hash)).toEqual(state);
   });
 
+  it('carry the Trap a state came from', () => {
+    const state = { header: '{}', payload: '{}', signing: { kind: 'none' as const }, trap: 'alg-none' };
+    expect(decodeShare(encodeShare(state))).toEqual(state);
+  });
+
   it('ignore other fragments', () => {
     expect(decodeShare('#token=abc')).toBeUndefined();
     expect(decodeShare('#s=not-json')).toBeUndefined();

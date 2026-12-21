@@ -7,12 +7,14 @@ export interface SharedState {
   header: string;
   payload: string;
   signing: SigningMode;
+  /** The Trap this state came from, when opened from /traps. */
+  trap?: string;
 }
 
 const PREFIX = '#s=';
 
 export function encodeShare(state: SharedState): string {
-  return PREFIX + encodeText(JSON.stringify({ v: 1, h: state.header, p: state.payload, s: state.signing }));
+  return PREFIX + encodeText(JSON.stringify({ v: 1, h: state.header, p: state.payload, s: state.signing, t: state.trap }));
 }
 
 export function decodeShare(hash: string): SharedState | undefined {
@@ -22,7 +24,9 @@ export function decodeShare(hash: string): SharedState | undefined {
     if (data?.v !== 1 || typeof data.h !== 'string' || typeof data.p !== 'string' || typeof data.s?.kind !== 'string') {
       return undefined;
     }
-    return { header: data.h, payload: data.p, signing: data.s };
+    const state: SharedState = { header: data.h, payload: data.p, signing: data.s };
+    if (typeof data.t === 'string') state.trap = data.t;
+    return state;
   } catch {
     return undefined;
   }

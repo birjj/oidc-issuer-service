@@ -1,14 +1,27 @@
-// JSON syntax highlighting for the editors and the Verifier. Keys are ink,
-// values take the colour of the token part they belong to, and top-level
-// keys can carry a small grey hint at the end of their line.
+// JSON syntax highlighting for the editors, the Verifier and the Traps.
+// Keys are ink, values take the colour of the token part they belong to,
+// and top-level keys can carry a small grey hint at the end of their line.
+// Top-level keys with an explanation get a dashed underline: in read-only
+// JSON they are buttons that open it; in an editor they carry their offset
+// in the text, so a click in the textarea above can find them.
 import type { ComponentChildren } from 'preact';
+import type { KeyDoc } from '../claims/glossary.ts';
 import type { Hints } from '../mint/hints.ts';
+import { openKeyTip } from './keytip.tsx';
 
 const TOKEN = /("(?:[^"\\]|\\.)*"?)(\s*:)?|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b(true|false|null)\b|([{}[\],])/g;
 
-export function highlightJson(text: string, hints: Hints = {}): ComponentChildren[] {
+export interface HighlightOptions {
+  hints?: Hints;
+  docs?: Record<string, KeyDoc>;
+  /** Keys are buttons (read-only JSON) rather than marked spans (an editor). */
+  interactive?: boolean;
+}
+
+export function highlightJson(text: string, { hints = {}, docs = {}, interactive = false }: HighlightOptions = {}): ComponentChildren[] {
   const out: ComponentChildren[] = [];
   let depth = 0;
+  let lineStart = 0;
 
   text.split('\n').forEach((line, index) => {
     if (index > 0) out.push('\n');
@@ -20,14 +33,38 @@ export function highlightJson(text: string, hints: Hints = {}): ComponentChildre
       if (match.index > last) out.push(line.slice(last, match.index));
       last = match.index + whole.length;
       if (string !== undefined && colon !== undefined) {
+        let key: string | undefined;
         if (depthAtStart === 1 && depth === 1 && topLevelKey === undefined) {
           try {
-            topLevelKey = JSON.parse(string) as string;
+            key = topLevelKey = JSON.parse(string) as string;
           } catch {
             /* an unfinished key */
           }
         }
-        out.push(<span class="j-key">{string}</span>, colon);
+        const doc = key !== undefined && Object.hasOwn(docs, key) ? docs[key] : undefined;
+        if (doc && interactive) {
+          out.push(
+            <button
+              type="button"
+              class="j-key has-doc"
+              aria-haspopup="dialog"
+              onClick={(event) => openKeyTip(key!, doc, event.currentTarget)}
+            >
+              <DocKey raw={string} />
+            </button>,
+            colon,
+          );
+        } else if (doc) {
+          const start = lineStart + match.index;
+          out.push(
+            <span class="j-key has-doc" data-key={key} data-start={start} data-end={start + string.length}>
+              <DocKey raw={string} />
+            </span>,
+            colon,
+          );
+        } else {
+          out.push(<span class="j-key">{string}</span>, colon);
+        }
       } else if (string !== undefined) {
         out.push(<span class="j-value">{string}</span>);
       } else if (number !== undefined || literal !== undefined) {
@@ -41,9 +78,19 @@ export function highlightJson(text: string, hints: Hints = {}): ComponentChildre
     if (last < line.length) out.push(line.slice(last));
     const hint = topLevelKey !== undefined ? hints[topLevelKey] : undefined;
     if (hint) out.push(<span class="j-hint">{hint}</span>);
+    lineStart += line.length + 1;
   });
 
   return out;
+}
+
+/** A key with an explanation: the dashed underline goes under the name, not its quotes. */
+function DocKey({ raw }: { raw: string }) {
+  return (
+    <>
+      "<span class="doc-mark">{raw.slice(1, -1)}</span>"
+    </>
+  );
 }
 
 export const formatJson = (value: unknown) => JSON.stringify(value, null, 2);

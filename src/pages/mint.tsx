@@ -5,7 +5,7 @@ import { decodeShare, encodeShare, type SharedState } from '../mint/share.ts';
 import { ISSUER, Shell, useCopy, Warning } from '../ui/common.tsx';
 import { formatJson } from '../ui/json.tsx';
 import { initialState, useMinter } from '../ui/minter.ts';
-import { Arrow, InputCard, TokenCard, trapAndScroll, TrapsCatalogue } from '../ui/tool.tsx';
+import { Arrow, InputCard, TokenCard } from '../ui/tool.tsx';
 
 function initial(): SharedState {
   const shared = decodeShare(location.hash);
@@ -53,7 +53,6 @@ function MintPage() {
           </>
         }
       />
-      <TrapsCatalogue onUse={trapAndScroll(minter)} />
     </Shell>
   );
 }

@@ -19,3 +19,9 @@
   from = "/verify"
   to = "/verify.html"
   status = 200
+
+# The Traps catalogue.
+[[redirects]]
+  from = "/traps"
+  to = "/traps.html"
+  status = 200

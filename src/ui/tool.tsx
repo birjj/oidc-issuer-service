@@ -2,7 +2,9 @@
 import type { ComponentChildren } from 'preact';
 import { headerHints, payloadHints } from '../mint/hints.ts';
 import { PRESETS } from '../mint/presets.ts';
-import { TRAPS, trapById, type Trap } from '../traps/catalogue.ts';
+import { HEADER_DOCS, PAYLOAD_DOCS } from '../claims/glossary.ts';
+import { PATHS } from '../issuer/metadata.ts';
+import { trapById } from '../traps/catalogue.ts';
 import { nowSeconds, Rich } from './common.tsx';
 import { JsonEditor } from './editor.tsx';
 import { SIGNING_CHOICES, type Minter, type RequestValues, type SigningChoice } from './minter.ts';
@@ -28,7 +30,7 @@ export function InputCard({ minter, request, before }: { minter: Minter; request
       </div>
       {trap && (
         <p class="trap-in-use" role="status">
-          Using the Trap <a href={`#trap-${trap.id}`}>{trap.name}</a>: <Rich text={trap.description} />
+          From the Trap <a href={`${PATHS.traps}#${trap.id}`}>{trap.name}</a>: <Rich text={trap.description} />
         </p>
       )}
       <JsonEditor
@@ -37,6 +39,7 @@ export function InputCard({ minter, request, before }: { minter: Minter; request
         part="header"
         value={minter.headerText}
         onInput={minter.setHeaderText}
+        docs={HEADER_DOCS}
         hints={minter.header.ok ? headerHints(minter.header.value) : undefined}
         error={minter.header.ok ? undefined : minter.header.error}
       />
@@ -46,6 +49,7 @@ export function InputCard({ minter, request, before }: { minter: Minter; request
         part="payload"
         value={minter.payloadText}
         onInput={minter.setPayloadText}
+        docs={PAYLOAD_DOCS}
         hints={minter.payload.ok ? payloadHints(minter.payload.value, now, request) : undefined}
         error={minter.payload.ok ? undefined : minter.payload.error}
       />
@@ -125,61 +129,4 @@ export function TokenCard({ minter, actions }: { minter: Minter; actions: Compon
       <div class="actions">{actions}</div>
     </section>
   );
-}
-
-export function TrapsCatalogue({ onUse }: { onUse: (trap: Trap) => void }) {
-  const groups = [
-    { id: 'claims', title: 'Claims' },
-    { id: 'signature', title: 'Signature' },
-  ] as const;
-  const hash = typeof location === 'undefined' ? '' : location.hash;
-  return (
-    <section class="traps" id="traps" aria-labelledby="traps-title">
-      <h2 id="traps-title">Traps</h2>
-      <div class="card traps-card">
-        {groups.map((group) => (
-          <div class="trap-group" role="group" aria-label={group.title}>
-            <h3>{group.title}</h3>
-            <dl>
-              {TRAPS.filter((t) => t.group === group.id).map((trap) => (
-                <div class="trap" id={`trap-${trap.id}`}>
-                  <dt>{trap.name}</dt>
-                  <dd>
-                    <p class="trap-description">
-                      <Rich text={trap.description} />
-                    </p>
-                    <details open={hash === `#trap-${trap.id}`}>
-                      <summary>More detail</summary>
-                      <p>
-                        <Rich text={trap.explanation} />
-                      </p>
-                      <h4>What good looks like</h4>
-                      <p>
-                        <Rich text={trap.good} />
-                      </p>
-                      <h4 class="bad">What bad looks like</h4>
-                      <p class="bad">
-                        <Rich text={trap.bad} />
-                      </p>
-                    </details>
-                    <button type="button" class="button small" onClick={() => onUse(trap)}>
-                      Use this trap
-                    </button>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/** Uses a Trap and brings the tool back into view. */
-export function trapAndScroll(minter: Minter) {
-  return (trap: Trap) => {
-    void minter.pickTrap(trap);
-    document.getElementById('tool')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
 }
