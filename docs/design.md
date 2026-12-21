@@ -1,0 +1,145 @@
+# Design
+
+The agreed design for the site, from five rounds of mockups on the design canvas (https://claude.ai/artifact/YZZoSgKTNEpNwFm3taV2dr). The canvas shows the Mint page and `/authorize`; this file records the decisions so they outlive it.
+
+## Rules
+
+1. **One tool, then a catalogue.** The page is a single centered column (max 820 px). The tool comes first, the Traps catalogue after it.
+2. **Input and output are separate boxes.** One card holds the inputs (Presets, Header, Payload, Signature); the token is shown in its own card below, with a small arrow between them. Both cards look the same: being separate is enough.
+3. **The input follows the token's structure.** Header and Payload are JSON editors. Signature is UI, not JSON: a "Signed with" key picker. The computed signature appears only in the token.
+4. **Each part has a colour.** Header amber, Payload blue, Signature green, in the section labels, the JSON values and the token segments. The token card has a small legend.
+5. **Blue means do or follow; red means danger.** Red is only for the warning and the "what bad looks like" parts of Traps.
+6. **The token is always live.** There is no Mint button: the token is re-signed on every edit. The primary button (Copy token, or Mint and return on `/authorize`) always comes last.
+7. **Say less.** The title is just "Mint an OIDC token", with no subheader. No labels that explain the obvious (claim counts, "every field can be edited"). No line numbers in the editors. Small grey hints next to claims are fine where they help: a readable time next to `iat`/`exp`, and "from client_id" or "from the request" on `/authorize`.
+
+## Tokens
+
+- **Type:** Inter for UI and prose, JetBrains Mono for anything that ends up in a token.
+- **Neutrals:** ink `#0F1115`, text `#2B2F36`, muted `#636B78`, page `#F6F7F9`, card `#FFFFFF`, lines `#E3E6EB` / `#DADDE3`.
+- **Accent:** `#3355E0`. Danger `#C9302C` (ink `#A3221D`, tint `#FDF3F2`, line `#F0C5C2`).
+- **Parts:** Header `#A14E00` (dot `#D97706`), Payload `#2453D6`, Signature `#047857` (dot `#059669`).
+- **Shape:** card radius 16, box 10, control 9, pill fully round. Controls 28–40 px tall.
+
+## Pages
+
+- **`/` (Mint):**
+  1. Header bar: wordmark and nav (Mint, Verify, Traps, Source).
+  2. The title, then the one-line warning.
+  3. Input card: Preset pills (Minimal, GitHub Actions, GitLab CI, Kubernetes service account), then Header, Payload and Signature.
+  4. The arrow, then the token card: the coloured token with its legend, and the actions (Verify this token, Copy share link, Copy token).
+  5. The Traps catalogue.
+  6. Footer links: Discovery document, JWKS, Private keys.
+- **`/authorize`:** the same input and token cards. Above the inputs are three facts about the request: where it returns to, the response type and mode, and `state`. `aud` and `nonce` are filled in from the request and marked. The actions are "Deny and return an error", Copy token, and "Mint and return to <host>".
+- **`/verify`:** verifies this Issuer's tokens only, and names the Trap behind a rejection. Not designed yet.
+- **Traps:** a catalogue section on the Mint page, not a page of its own. "Traps" in the nav jumps to it.
+
+## Traps catalogue
+
+Traps sit in one card, grouped into Claims and Signature. Each is a row of a data list:
+- **Left:** the Trap's name.
+- **Right:** a one-line description, then a collapsible "More detail", then a "Use this trap" button.
+
+"More detail" holds a plain explanation, then "What good looks like" and "What bad looks like" (the latter in red). Using a Trap writes its values into the editors.
+
+### Claims
+
+#### Expired
+
+`exp` is an hour in the past.
+
+Every ID token carries an expiry time (`exp`, in seconds since 1970). Expiry limits the damage when a token leaks: a stolen token stops working soon after.
+
+- **What good looks like:** Rejects the token. A small allowance for clock skew (a minute or two) is fine; an hour is not.
+- **What bad looks like:** Accepts it, because it never checks `exp` or allows a huge leeway. A token that leaked last week still works.
+
+#### Not yet valid
+
+`nbf` and `iat` are an hour in the future.
+
+`nbf` (“not before”) says when a token becomes valid, and `iat` when it was issued. A token from the future means the token or the issuer’s clock is wrong.
+
+- **What good looks like:** Rejects it until `nbf` has passed, allowing a little clock skew.
+- **What bad looks like:** Checks only `exp`, so tokens are accepted before they were meant to be used.
+
+#### No expiry
+
+The token has no `exp` claim.
+
+OpenID Connect requires `exp` in every ID token. Without it, nothing limits how long the token can be used.
+
+- **What good looks like:** Rejects it as malformed.
+- **What bad looks like:** Treats a missing `exp` as “no limit” and accepts the token forever. Some libraries only check `exp` when it is present.
+
+#### Wrong audience
+
+`aud` names a different service.
+
+`aud` says who the token is for. One issuer serves many relying parties, and a token minted for one must not open another.
+
+- **What good looks like:** Requires its own client ID in `aud` and rejects everything else.
+- **What bad looks like:** Never checks `aud`, so any token from this issuer works, including one meant for a different app.
+
+#### Lookalike issuer
+
+`iss` is `https://oidc.jfagerberg.me/`, with a trailing slash.
+
+`iss` names the issuer, and a relying party should compare it character for character with the issuer it trusts. A near miss is a different issuer.
+
+- **What good looks like:** Compares `iss` exactly and rejects the token.
+- **What bad looks like:** Normalises URLs, checks only a prefix, or skips `iss` because the signature verified.
+
+#### Nonce mismatch
+
+`nonce` differs from the one sent in the Authorization Request.
+
+In a browser login the relying party sends a random `nonce` and expects it back in the ID token. That ties the token to this login, so a token captured from another login cannot be replayed.
+
+- **What good looks like:** Rejects tokens whose `nonce` does not match the one it stored for this login.
+- **What bad looks like:** Ignores `nonce`, so anyone holding a valid ID token from another login can sign in with it.
+
+### Signature
+
+#### Tampered payload
+
+A claim was changed after the token was signed.
+
+The signature covers the header and the payload. Change one character and the signature no longer matches. This is the most basic check there is.
+
+- **What good looks like:** Verifies the signature and rejects the token.
+- **What bad looks like:** Reads the claims without verifying the token, for example by calling a decode function instead of verify.
+
+#### alg: none
+
+The header says `"alg": "none"` and the signature is empty.
+
+The JWT spec defines an “unsecured” algorithm, `none`, with no signature at all. It has no place in OpenID Connect: ID tokens are always signed.
+
+- **What good looks like:** Rejects it. Only the algorithms it expects (here RS256 or ES256) are allowed.
+- **What bad looks like:** Honours `none` from the header and accepts a token anyone could have written.
+
+#### Algorithm confusion
+
+Signed with HS256, using this issuer’s public key as the HMAC secret.
+
+RS256 signs with a private key and verifies with a public one. HS256 uses one shared secret for both. If a validator lets the token choose the algorithm, it may check an HS256 signature using the RSA public key as the secret, and that key is public.
+
+- **What good looks like:** Decides the algorithm from its own configuration or the key’s type, never from the token, and rejects the token.
+- **What bad looks like:** Trusts `alg` from the header, so anyone who downloads the public key can forge tokens. This was CVE-2015-9235 in jsonwebtoken.
+
+#### Unknown key
+
+Signed with a throwaway key whose `kid` is not in the JWKS.
+
+`kid` tells the validator which of the issuer’s published keys (the JWKS) to use. A key that is not in the JWKS is not the issuer’s.
+
+- **What good looks like:** Looks up `kid` in the JWKS, finds nothing (after at most one refresh), and rejects the token.
+- **What bad looks like:** Skips verification when no key matches, or fetches the key from wherever the token points.
+
+#### Embedded key
+
+The header carries its own public key (`jwk`) and is signed with it.
+
+The JWS spec lets a header carry a public key. Verifying with that key only proves the token was signed by whoever wrote it.
+
+- **What good looks like:** Ignores keys inside the token and uses only the issuer’s JWKS.
+- **What bad looks like:** Verifies with the embedded key, so anyone can sign anything. This was CVE-2018-0114 in node-jose.

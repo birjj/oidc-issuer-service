@@ -13,8 +13,8 @@ The person writing a **Claim Set** and asking for it to be signed. Nobody is aut
 _Avoid_: User, account
 
 **Claim Set**:
-The JSON payload an **Author** writes, including standard claims such as `sub`, `aud` and `exp`. Every claim can be overridden.
-_Avoid_: Payload, profile
+The claims an **Author** writes, including standard ones such as `sub`, `aud` and `exp`. It becomes the payload of the **Token**; "payload" names that part of the JWT, not the Author's work. Every claim can be overridden.
+_Avoid_: Profile
 
 **Minting**:
 Signing a **Claim Set** with an **Issuer**'s key to produce a **Token**.
