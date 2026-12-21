@@ -5,8 +5,8 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { calculateJwkThumbprint, exportJWK, generateKeyPair } from 'jose';
-import type { IssuerJwk, IssuerJwks, SigningAlg } from '../src/issuer/keys.ts';
+import { exportJWK, generateKeyPair } from 'jose';
+import { kidFor, type IssuerJwk, type IssuerJwks, type SigningAlg } from '../src/issuer/keys.ts';
 
 const target = resolve(dirname(fileURLToPath(import.meta.url)), '../keys/private-jwks.json');
 
@@ -18,8 +18,7 @@ if (existsSync(target) && !process.argv.includes('--force')) {
 async function makeKey(alg: SigningAlg): Promise<IssuerJwk> {
   const { privateKey } = await generateKeyPair(alg, { extractable: true, modulusLength: 2048 });
   const jwk = await exportJWK(privateKey);
-  const kid = await calculateJwkThumbprint(jwk, 'sha256');
-  return { ...jwk, kid, alg, use: 'sig' };
+  return { ...jwk, kid: kidFor(alg), alg, use: 'sig' };
 }
 
 const jwks: IssuerJwks = { keys: [await makeKey('RS256'), await makeKey('ES256')] };
