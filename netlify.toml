@@ -13,3 +13,9 @@
   from = "/authorize"
   to = "/authorize.html"
   status = 200
+
+# The Verifier.
+[[redirects]]
+  from = "/verify"
+  to = "/verify.html"
+  status = 200

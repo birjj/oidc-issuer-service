@@ -5,6 +5,15 @@ A deliberately insecure OpenID Connect issuer for testing relying parties: write
 > [!WARNING]
 > **Anyone can mint tokens for this issuer.** Its private keys are committed to this repository and published on the site. Never trust it in a real account, cloud role or production system. See [ADR 0001](docs/adr/0001-shared-issuer-with-published-private-key.md) for why.
 
+## What it does
+
+- **Mint** (`/`): edit a header and a Claim Set as JSON, pick how the token is signed, and copy the token. It is re-signed on every edit. Presets give GitHub Actions, GitLab CI and Kubernetes-shaped claims, and a share link keeps the whole state in the URL fragment.
+- **Traps**: below the minting tool, a catalogue of eleven suggested tokens a careful relying party must reject (expired, `alg: none`, algorithm confusion, an embedded key…), each with what good and bad validators do.
+- **Authorization Requests** (`/authorize`): relying parties can log in against this issuer with the implicit flow (`response_type=id_token`, `response_mode` `fragment` or `form_post`). The page fills in `aud` from `client_id` and the request's `nonce`, and sends nothing back until you click. Any `redirect_uri` is accepted.
+- **Verify** (`/verify`): checks a token against this issuer's JWKS and names the Trap behind a rejection.
+
+Signing happens in the browser with WebCrypto; there is no server.
+
 ## What it serves
 
 | Path | What |
@@ -12,7 +21,8 @@ A deliberately insecure OpenID Connect issuer for testing relying parties: write
 | `/.well-known/openid-configuration` | OpenID Provider metadata (implicit flow only, so no token endpoint) |
 | `/.well-known/jwks.json` | The public keys: one RS256 key and one ES256 key, named `jfagerberg-rs256` and `jfagerberg-es256` |
 | `/private-jwks.json` | The matching private keys, so you can mint tokens with any JWT library |
-| `/authorize` | The authorization endpoint (minting UI still to come) |
+| `/authorize` | The authorization endpoint: implicit flow, GET only |
+| `/verify` | The Verifier |
 
 ## Development
 
@@ -20,9 +30,12 @@ A deliberately insecure OpenID Connect issuer for testing relying parties: write
 npm install
 npm run dev        # http://localhost:5173 is the issuer
 npm test           # unit tests, plus a build served the way Netlify serves it
+npm run test:e2e   # browser tests: a real implicit-flow login checked by openid-client
 npm run typecheck
 npm run build      # writes dist/
 ```
+
+The browser tests need Playwright with Chromium, which is not a dependency: they use the copy in `node_modules` if there is one, then `PLAYWRIGHT_MODULE` (a folder containing `node_modules/playwright`), then `/opt/node-tools`, and are skipped when none is found.
 
 ## Issuer URL
 

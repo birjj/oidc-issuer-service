@@ -1,38 +1,21 @@
 // Builds the real site and serves it like Netlify would, then checks it from
 // a relying party's point of view: openid-client discovery, the JWKS, and a
 // token minted with the published private keys.
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
 import { createRemoteJWKSet, importJWK, jwtVerify, SignJWT, type JWK } from 'jose';
 import * as client from 'openid-client';
-import { build } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { startNetlifyLikeServer } from './support/netlify-like-server.ts';
+import { buildAndServeSite, type Site } from './support/site.ts';
 
-const root = resolve(import.meta.dirname, '..');
-let outDir = '';
-let server: Awaited<ReturnType<typeof startNetlifyLikeServer>>;
+let site: Site;
 let issuer = '';
 
 beforeAll(async () => {
-  outDir = mkdtempSync(join(tmpdir(), 'oidc-issuer-dist-'));
-  server = await startNetlifyLikeServer({ root: () => outDir, netlifyToml: join(root, 'netlify.toml') });
-  issuer = server.origin;
-
-  const previous = process.env.ISSUER;
-  process.env.ISSUER = issuer;
-  try {
-    await build({ root, logLevel: 'silent', build: { outDir, emptyOutDir: true } });
-  } finally {
-    if (previous === undefined) delete process.env.ISSUER;
-    else process.env.ISSUER = previous;
-  }
+  site = await buildAndServeSite();
+  issuer = site.issuer;
 }, 60_000);
 
 afterAll(async () => {
-  await server?.close();
-  if (outDir) rmSync(outDir, { recursive: true, force: true });
+  await site?.close();
 });
 
 describe('the built static site', () => {
@@ -57,10 +40,11 @@ describe('the built static site', () => {
     },
   );
 
-  it('serves the authorization endpoint', async () => {
-    const res = await fetch(`${issuer}/authorize?client_id=x&response_type=id_token`);
+  it.each(['/', '/authorize?client_id=x&response_type=id_token', '/verify'])('serves the page %s', async (path) => {
+    const res = await fetch(issuer + path);
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toMatch(/^text\/html/);
+    expect(await res.text()).toContain('<div id="app">');
   });
 
   it('mints tokens with the published private keys that verify against the served JWKS', async () => {
