@@ -1,0 +1,80 @@
+// A tiny static server that behaves like Netlify for what the Issuer relies
+// on: it applies `_headers` and the rewrites in `netlify.toml`, and like
+// Netlify it falls back to application/octet-stream for files without a
+// known extension. That way the tests exercise the real deploy config.
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { extname, join, normalize } from 'node:path';
+
+const MIME: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+};
+
+function parseHeaders(file: string): Map<string, [string, string][]> {
+  const rules = new Map<string, [string, string][]>();
+  if (!existsSync(file)) return rules;
+  let current: [string, string][] | undefined;
+  for (const line of readFileSync(file, 'utf8').split('\n')) {
+    if (!line.trim() || line.trim().startsWith('#')) continue;
+    if (/^\s/.test(line)) {
+      const i = line.indexOf(':');
+      current?.push([line.slice(0, i).trim(), line.slice(i + 1).trim()]);
+    } else {
+      current = [];
+      rules.set(line.trim(), current);
+    }
+  }
+  return rules;
+}
+
+function parseRewrites(file: string): Map<string, string> {
+  const rewrites = new Map<string, string>();
+  const toml = readFileSync(file, 'utf8');
+  for (const block of toml.split('[[redirects]]').slice(1)) {
+    const from = /from\s*=\s*"([^"]+)"/.exec(block)?.[1];
+    const to = /to\s*=\s*"([^"]+)"/.exec(block)?.[1];
+    const status = /status\s*=\s*(\d+)/.exec(block)?.[1];
+    if (from && to && status === '200') rewrites.set(from, to);
+  }
+  return rewrites;
+}
+
+export async function startNetlifyLikeServer(opts: {
+  root: () => string;
+  netlifyToml: string;
+}): Promise<{ origin: string; close: () => Promise<void> }> {
+  const rewrites = parseRewrites(opts.netlifyToml);
+
+  const server: Server = createServer((req, res) => {
+    const root = opts.root();
+    const headerRules = parseHeaders(join(root, '_headers'));
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    const path = rewrites.get(url.pathname) ?? url.pathname;
+    let file = normalize(join(root, decodeURIComponent(path)));
+    if (!file.startsWith(root)) {
+      res.writeHead(400).end();
+      return;
+    }
+    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+    if (!existsSync(file)) {
+      res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found');
+      return;
+    }
+    res.setHeader('Content-Type', MIME[extname(file)] ?? 'application/octet-stream');
+    for (const [name, value] of headerRules.get(url.pathname) ?? []) res.setHeader(name, value);
+    res.end(readFileSync(file));
+  });
+
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address() as AddressInfo;
+  return {
+    origin: `http://127.0.0.1:${port}`,
+    close: () => new Promise((resolve) => server.close(() => resolve())),
+  };
+}
