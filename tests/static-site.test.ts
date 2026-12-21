@@ -43,7 +43,7 @@ describe('the built static site', () => {
   // Each page is drawn at build time: what doesn't depend on the URL is in the HTML.
   it.each([
     ['/', '<h1>Mint an OIDC token</h1>'],
-    ['/authorize?client_id=x&response_type=id_token', '<nav aria-label="Main">'],
+    ['/authorize?client_id=x&response_type=id_token', '<nav>'],
     ['/verify', '<h1>Verify an OIDC token</h1>'],
     ['/bad-tokens', 'Algorithm confusion'],
   ])('serves the page %s', async (path, drawn) => {

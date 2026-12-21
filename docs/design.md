@@ -24,7 +24,7 @@ The agreed design for the site, from five rounds of mockups on the design canvas
 ## Pages
 
 - **`/` (Mint):**
-  1. Header bar: a white bar across the whole page that stays at the top while scrolling, with the wordmark (three dots in the part colours, then the host) and the nav (Mint, Verify, Bad tokens). Every link has a grey background on hover, and the current one always has it. Below 440 px only the dots are shown.
+  1. Header bar: wordmark and nav (Mint, Verify, Bad tokens).
   2. The title, then the one-line warning.
   3. Left, the input card: Preset pills (Minimal, GitHub Actions, GitLab CI, Kubernetes service account; Minimal is selected on a fresh page), then Header, Payload and Signature.
   4. On the right, the token card: the coloured token with its legend, and the actions (Verify this token, Copy share link, Copy token).

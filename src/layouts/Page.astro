@@ -42,18 +42,13 @@ const nav: [string, string, Page][] = [
     {[inter, mono400, mono500].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
   </head>
   <body>
-    <header class="site-header">
-      <div class="site-header-inner">
-        <a class="brand" href="/" aria-label={ISSUER_HOST}>
-          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="brand-name">{ISSUER_HOST}</span>
-        </a>
-        <nav aria-label="Main">
+    <div class="shell">
+      <header class="site-header">
+        <a class="brand" href="/">{ISSUER_HOST}</a>
+        <nav>
           {nav.map(([href, label, id]) => <a href={href} aria-current={id === page ? 'page' : undefined}>{label}</a>)}
         </nav>
-      </div>
-    </header>
-    <div class="shell">
+      </header>
       <main class={wide ? 'wide' : 'narrow'}>
         <slot />
       </main>
