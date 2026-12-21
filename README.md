@@ -10,7 +10,7 @@ A deliberately insecure OpenID Connect issuer for testing relying parties: write
 | Path | What |
 |---|---|
 | `/.well-known/openid-configuration` | OpenID Provider metadata (implicit flow only, so no token endpoint) |
-| `/.well-known/jwks.json` | The public keys: one RS256 key and one ES256 key, with `kid` set to the key's RFC 7638 thumbprint |
+| `/.well-known/jwks.json` | The public keys: one RS256 key and one ES256 key, named `jfagerberg-rs256` and `jfagerberg-es256` |
 | `/private-jwks.json` | The matching private keys, so you can mint tokens with any JWT library |
 | `/authorize` | The authorization endpoint (minting UI still to come) |
 

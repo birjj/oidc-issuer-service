@@ -1,7 +1,7 @@
-import { calculateJwkThumbprint, createLocalJWKSet, importJWK, jwtVerify, SignJWT } from 'jose';
+import { createLocalJWKSet, importJWK, jwtVerify, SignJWT } from 'jose';
 import { describe, expect, it } from 'vitest';
 import privateJwks from '../keys/private-jwks.json' with { type: 'json' };
-import { SIGNING_ALGS, keyForAlg, type IssuerJwks } from '../src/issuer/keys.ts';
+import { SIGNING_ALGS, keyForAlg, kidFor, type IssuerJwks } from '../src/issuer/keys.ts';
 import { discoveryDocument, issuerFiles, PATHS, publicJwks } from '../src/issuer/metadata.ts';
 
 const jwks = privateJwks as IssuerJwks;
@@ -47,8 +47,9 @@ describe('keys', () => {
     expect(jwks.keys.map((k) => k.alg).sort()).toEqual([...SIGNING_ALGS].sort());
   });
 
-  it('uses RFC 7638 thumbprints as kid', async () => {
-    for (const key of jwks.keys) expect(key.kid).toBe(await calculateJwkThumbprint(key, 'sha256'));
+  it('names each key jfagerberg-<alg>', () => {
+    expect(jwks.keys.map((k) => k.kid).sort()).toEqual(['jfagerberg-es256', 'jfagerberg-rs256']);
+    for (const key of jwks.keys) expect(key.kid).toBe(kidFor(key.alg));
   });
 
   it('publishes no private key material in the JWKS', () => {

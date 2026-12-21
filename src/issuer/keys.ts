@@ -4,6 +4,14 @@ import type { JWK } from 'jose';
 export const SIGNING_ALGS = ['RS256', 'ES256'] as const;
 export type SigningAlg = (typeof SIGNING_ALGS)[number];
 
+/**
+ * The kid of the Issuer's key for an algorithm. Readable and tied to this
+ * service rather than computed, e.g. "jfagerberg-rs256".
+ */
+export function kidFor(alg: SigningAlg): string {
+  return `jfagerberg-${alg.toLowerCase()}`;
+}
+
 /** One of the Issuer's keys, private members included. */
 export type IssuerJwk = JWK & { kid: string; alg: SigningAlg; use: 'sig' };
 

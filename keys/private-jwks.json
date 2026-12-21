@@ -10,7 +10,7 @@
       "dp": "HWvB4Bixl-vDC_XlWgGVU-l6Nk559jl4escPS6kYmsifgezy7WnjCcY-SYTfk-2TXsFc6bXQqaD3v1papjKslEucRwmJklcTasDIiTD7uVSs987m6XVS6iSxfoFu6eZ9VaIumWGbPmKmR_QDMvDhUATX5lq1Uj49OxG8YA06j6E",
       "dq": "X0Si5qsSlWTZeQ7H7TOcmVor999UmBKfB8tSWlUUcss2FWALuT7w2Lli0cCsTkAbzddhEj9KyeIoUq1SdhEVgsWfKU9D1Thljta8lE7W7rUyTbOcQ3t8qqknG5vQH4fmSrr0Va6Yy6ZDz5FT4Wa7zRj9eQyxLvtKE31HvyyDMCM",
       "qi": "XmA1RZoTTk7R1WYotXny_cvo_DX_Xx0yyU7OnNbS90udQQWvlRfEMLIEFxXwxA98HS5E222_Zzn6CKU45Z8jUDtAw20H6e8gxelj98YuAQv_BnlHjW5LQe3ek4jCVsTXeme0xOOf99K8W-CSoRiNfXRob63cGKTenz5zamOIjkw",
-      "kid": "d4EcN0IO3PRRFCpgXKkojRbls8nQSzTyD5OJv77Ofrg",
+      "kid": "jfagerberg-rs256",
       "alg": "RS256",
       "use": "sig"
     },
@@ -20,7 +20,7 @@
       "y": "XSOCJKcUvkj2xkTptirpO8fLx3pUHMNHugatJ6vYit8",
       "crv": "P-256",
       "d": "H5JF9_PbTc1L_1va7CkWyS6hlXPZ_lewjk8qpCRa7Gw",
-      "kid": "V1OVYqKta9Lsi1QxgVI9nXK11DDNd5s1DyC41HVTAzg",
+      "kid": "jfagerberg-es256",
       "alg": "ES256",
       "use": "sig"
     }
