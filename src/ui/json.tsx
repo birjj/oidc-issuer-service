@@ -109,10 +109,10 @@ export function parseObject(text: string, what: string): Parsed {
   try {
     value = JSON.parse(text);
   } catch (error) {
-    return { ok: false, error: `${what} is not valid JSON: ${(error as Error).message}` };
+    return { ok: false, error: `${what} isn’t valid JSON: ${(error as Error).message}` };
   }
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return { ok: false, error: `${what} must be a JSON object.` };
+    return { ok: false, error: `${what} has to be a JSON object.` };
   }
   return { ok: true, value: value as Record<string, unknown> };
 }

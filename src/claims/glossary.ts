@@ -23,22 +23,22 @@ const KUBERNETES = {
 export const HEADER_DOCS: Record<string, KeyDoc> = {
   alg: {
     name: 'Algorithm',
-    text: 'How the token is signed. This issuer signs with RS256 or ES256. A relying party should decide which algorithms it accepts, not take them from the token.',
+    text: 'How the token is signed. This issuer uses RS256 or ES256. The relying party should decide for itself which algorithms it accepts, instead of trusting what the token says.',
     source: RFC7515('4.1.1'),
   },
   typ: {
     name: 'Type',
-    text: 'What kind of object this is: `JWT` here. Few relying parties check it.',
+    text: 'What kind of object this is, which is `JWT` here. Few relying parties actually check it.',
     source: RFC7515('4.1.9'),
   },
   kid: {
     name: 'Key ID',
-    text: 'Which of the issuer’s keys signed the token. The relying party looks it up in the issuer’s JWKS.',
+    text: 'Which of the issuer’s keys the token was signed with. The relying party uses it to find the right key in the issuer’s JWKS.',
     source: RFC7515('4.1.4'),
   },
   jwk: {
     name: 'JSON Web Key',
-    text: 'A public key carried inside the token. A relying party must never verify with it, only with keys from the issuer’s JWKS.',
+    text: 'A public key included in the token itself. Anyone can put their own key here, so a relying party must only verify with keys from the issuer’s JWKS.',
     source: RFC7515('4.1.3'),
   },
 };
@@ -46,27 +46,27 @@ export const HEADER_DOCS: Record<string, KeyDoc> = {
 export const PAYLOAD_DOCS: Record<string, KeyDoc> = {
   iss: {
     name: 'Issuer',
-    text: 'Who issued the token: the issuer’s URL. A relying party compares it exactly with the issuer it trusts.',
+    text: 'The URL of whoever issued the token. The relying party should check that it’s exactly the same as the issuer it trusts.',
     source: RFC7519('4.1.1'),
   },
   sub: {
     name: 'Subject',
-    text: 'Who or what the token is about, such as a user or a CI job. Unique within the issuer.',
+    text: 'Who or what the token is about, e.g. a user or a CI job. It’s unique within the issuer.',
     source: RFC7519('4.1.2'),
   },
   aud: {
     name: 'Audience',
-    text: 'Who the token is for: the relying party’s client ID, or a list of them. A relying party rejects tokens meant for someone else.',
+    text: 'Who the token is meant for. This is the relying party’s client ID, or a list of them. Tokens that are meant for someone else should be rejected.',
     source: RFC7519('4.1.3'),
   },
   exp: {
     name: 'Expiration time',
-    text: 'The token is not valid after this time, in seconds since 1 January 1970 (UTC). Required in ID tokens.',
+    text: 'When the token stops being valid, in seconds since 1 January 1970 (UTC). Required in ID tokens.',
     source: RFC7519('4.1.4'),
   },
   nbf: {
     name: 'Not before',
-    text: 'The token is not valid before this time, in seconds since 1 January 1970 (UTC).',
+    text: 'When the token starts being valid, in seconds since 1 January 1970 (UTC).',
     source: RFC7519('4.1.5'),
   },
   iat: {
@@ -76,51 +76,51 @@ export const PAYLOAD_DOCS: Record<string, KeyDoc> = {
   },
   jti: {
     name: 'JWT ID',
-    text: 'A unique ID for this token, so a relying party can refuse to accept the same token twice.',
+    text: 'A unique ID for this token. Relying parties can use it to avoid accepting the same token twice.',
     source: RFC7519('4.1.7'),
   },
   nonce: {
     name: 'Nonce',
-    text: 'A random value the relying party sent in its Authorization Request. It must come back unchanged, which ties the token to that login.',
+    text: 'A random value that the relying party sent in its Authorization Request. It has to come back unchanged, which ties the token to that specific login.',
     source: OIDC('IDToken', 'OpenID Connect Core §2'),
   },
   auth_time: {
     name: 'Authentication time',
-    text: 'When the user actually logged in, in seconds since 1970. Sent when the request asks for `max_age`.',
+    text: 'When the user actually logged in, in seconds since 1970. It’s included if the request sets `max_age`.',
     source: OIDC('IDToken', 'OpenID Connect Core §2'),
   },
   azp: {
     name: 'Authorized party',
-    text: 'The client ID the token was issued to, when `aud` lists several.',
+    text: 'The client ID that the token was issued to. Mostly relevant when `aud` contains more than one.',
     source: OIDC('IDToken', 'OpenID Connect Core §2'),
   },
   name: { name: 'Full name', text: 'The user’s full name, for display.', source: OIDC('StandardClaims', 'OpenID Connect Core §5.1') },
   preferred_username: {
     name: 'Preferred username',
-    text: 'The name the user likes to be called by. Not unique, and not a safe identifier: use `sub` for that.',
+    text: 'What the user would like to be called. It isn’t necessarily unique, so use `sub` if you need to identify them.',
     source: OIDC('StandardClaims', 'OpenID Connect Core §5.1'),
   },
   email: {
     name: 'Email',
-    text: 'The user’s email address. Not a safe identifier on its own: check `email_verified`, and use `sub` to tell users apart.',
+    text: 'The user’s email address. Check `email_verified` before trusting it, and use `sub` if you need to tell users apart.',
     source: OIDC('StandardClaims', 'OpenID Connect Core §5.1'),
   },
   email_verified: {
     name: 'Email verified',
-    text: 'Whether the issuer has checked that the user controls `email`.',
+    text: 'Whether the issuer has checked that the user actually controls `email`.',
     source: OIDC('StandardClaims', 'OpenID Connect Core §5.1'),
   },
 
   // Claims from the Presets.
   repository: { name: 'Repository', text: 'GitHub Actions: the repository the workflow ran in.', source: GITHUB },
-  repository_owner: { name: 'Repository owner', text: 'GitHub Actions: the user or organisation that owns the repository.', source: GITHUB },
-  ref: { name: 'Ref', text: 'The git ref the job ran for, such as a branch or tag.', source: GITHUB },
+  repository_owner: { name: 'Repository owner', text: 'GitHub Actions: the user or organization that owns the repository.', source: GITHUB },
+  ref: { name: 'Ref', text: 'The git ref that the job ran for, e.g. a branch or tag.', source: GITHUB },
   ref_type: { name: 'Ref type', text: 'Whether `ref` is a branch or a tag.', source: GITHUB },
-  event_name: { name: 'Event name', text: 'GitHub Actions: the event that started the workflow, such as `push`.', source: GITHUB },
+  event_name: { name: 'Event name', text: 'GitHub Actions: the event that started the workflow, e.g. `push`.', source: GITHUB },
   workflow: { name: 'Workflow', text: 'GitHub Actions: the name of the workflow.', source: GITHUB },
   job_workflow_ref: {
     name: 'Job workflow ref',
-    text: 'GitHub Actions: the workflow file the job ran, with its ref. Useful for trusting one reusable workflow.',
+    text: 'GitHub Actions: the workflow file that the job ran, including its ref. Useful if you only want to trust a specific reusable workflow.',
     source: GITHUB,
   },
   runner_environment: {
@@ -132,7 +132,7 @@ export const PAYLOAD_DOCS: Record<string, KeyDoc> = {
   project_path: { name: 'Project path', text: 'GitLab CI: the project the pipeline ran in.', source: GITLAB },
   user_login: { name: 'User login', text: 'GitLab CI: the user who started the job.', source: GITLAB },
   pipeline_id: { name: 'Pipeline ID', text: 'GitLab CI: the pipeline the job belongs to.', source: GITLAB },
-  pipeline_source: { name: 'Pipeline source', text: 'GitLab CI: what started the pipeline, such as `push`.', source: GITLAB },
+  pipeline_source: { name: 'Pipeline source', text: 'GitLab CI: what started the pipeline, e.g. `push`.', source: GITLAB },
   job_id: { name: 'Job ID', text: 'GitLab CI: the job that asked for the token.', source: GITLAB },
   ref_protected: { name: 'Ref protected', text: 'GitLab CI: whether `ref` is a protected branch or tag.', source: GITLAB },
   'kubernetes.io': {

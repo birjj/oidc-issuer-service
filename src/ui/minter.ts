@@ -23,9 +23,9 @@ export type SigningChoice =
 export const SIGNING_CHOICES: { value: SigningChoice; label: string }[] = [
   { value: 'issuer-RS256', label: 'The issuer’s RS256 key' },
   { value: 'issuer-ES256', label: 'The issuer’s ES256 key' },
-  { value: 'throwaway-RS256', label: 'A throwaway RS256 key, not in the JWKS' },
-  { value: 'throwaway-ES256', label: 'A throwaway ES256 key, not in the JWKS' },
-  { value: 'hmac', label: 'HS256, keyed with the issuer’s public key' },
+  { value: 'throwaway-RS256', label: 'A throwaway RS256 key (not in the JWKS)' },
+  { value: 'throwaway-ES256', label: 'A throwaway ES256 key (not in the JWKS)' },
+  { value: 'hmac', label: 'HS256, with the issuer’s public key as the secret' },
   { value: 'tampered', label: 'The issuer’s key, before the payload was edited' },
   { value: 'none', label: 'Nothing (unsigned)' },
 ];

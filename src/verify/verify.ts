@@ -79,8 +79,8 @@ export async function verifyToken(token: string, options: VerifyOptions): Promis
       label: 'Format',
       detail:
         parts.length !== 3
-          ? `A JWT has three parts separated by dots; this has ${parts.length}.`
-          : `The ${header ? 'payload' : 'header'} is not base64url-encoded JSON.`,
+          ? `A JWT has three parts separated by dots, but this has ${parts.length}.`
+          : `The ${header ? 'payload' : 'header'} isn’t base64url-encoded JSON.`,
     });
     return { valid: false, checks };
   }
@@ -91,18 +91,18 @@ export async function verifyToken(token: string, options: VerifyOptions): Promis
   let signingAlg: 'RS256' | 'ES256' | undefined;
   if (isSigningAlg(alg)) {
     signingAlg = alg;
-    pass({ id: 'alg', label: 'Algorithm', detail: `${alg} is one of the issuer’s algorithms.` });
+    pass({ id: 'alg', label: 'Algorithm', detail: `${alg} is one of the algorithms this issuer uses.` });
   } else if (typeof alg === 'string' && alg.toLowerCase() === 'none') {
-    fail({ id: 'alg', label: 'Algorithm', detail: 'The token is unsigned (`alg: none`).', trap: 'alg-none' });
+    fail({ id: 'alg', label: 'Algorithm', detail: 'The token isn’t signed (`alg: none`).', trap: 'alg-none' });
   } else if (typeof alg === 'string' && /^HS/.test(alg)) {
     fail({
       id: 'alg',
       label: 'Algorithm',
-      detail: `${alg} is a shared-secret algorithm; this issuer only signs with RS256 and ES256.`,
+      detail: `${alg} uses a shared secret, but this issuer only signs with RS256 and ES256.`,
       trap: 'algorithm-confusion',
     });
   } else {
-    fail({ id: 'alg', label: 'Algorithm', detail: `${JSON.stringify(alg)} is not RS256 or ES256.` });
+    fail({ id: 'alg', label: 'Algorithm', detail: `${JSON.stringify(alg)} isn’t RS256 or ES256.` });
   }
 
   // Key: looked up in the Issuer's JWKS only. An embedded `jwk` is never used.
@@ -115,22 +115,22 @@ export async function verifyToken(token: string, options: VerifyOptions): Promis
       pass({
         id: 'key',
         label: 'Key',
-        detail: kid === undefined ? `No \`kid\`; used the issuer’s ${signingAlg} key.` : `\`${String(kid)}\` is in the JWKS.`,
+        detail: kid === undefined ? `There’s no \`kid\`, so this was checked with the issuer’s ${signingAlg} key.` : `\`${String(kid)}\` is in the JWKS.`,
       });
     } else if (candidates.length > 0) {
-      fail({ id: 'key', label: 'Key', detail: `\`${String(kid)}\` is the issuer’s ${candidates[0]!.alg} key, not a ${signingAlg} key.` });
+      fail({ id: 'key', label: 'Key', detail: `\`${String(kid)}\` is the issuer’s ${candidates[0]!.alg} key, but \`alg\` says ${signingAlg}.` });
     } else if (header.jwk !== undefined) {
       fail({
         id: 'key',
         label: 'Key',
-        detail: `\`${String(kid)}\` is not in the JWKS. The header carries its own key, which is never trusted.`,
+        detail: `\`${String(kid)}\` isn’t in the JWKS. The header includes its own key, but that should never be trusted.`,
         trap: 'embedded-key',
       });
     } else {
-      fail({ id: 'key', label: 'Key', detail: `\`${String(kid)}\` is not in the JWKS.`, trap: 'unknown-key' });
+      fail({ id: 'key', label: 'Key', detail: `\`${String(kid)}\` isn’t in the JWKS.`, trap: 'unknown-key' });
     }
   } else {
-    checks.push({ id: 'key', label: 'Key', status: 'skip', detail: 'Not looked up: the algorithm is not allowed.' });
+    checks.push({ id: 'key', label: 'Key', status: 'skip', detail: 'Not looked up, since the algorithm isn’t allowed.' });
   }
 
   // Signature.
@@ -141,12 +141,12 @@ export async function verifyToken(token: string, options: VerifyOptions): Promis
       fail({
         id: 'signature',
         label: 'Signature',
-        detail: 'Does not match: the header or payload was changed after signing, or another key signed it.',
+        detail: 'Doesn’t match. Either the header or payload was changed after signing, or it was signed with a different key.',
         trap: 'tampered-payload',
       });
     }
   } else {
-    checks.push({ id: 'signature', label: 'Signature', status: 'skip', detail: 'Not checked without a trusted key.' });
+    checks.push({ id: 'signature', label: 'Signature', status: 'skip', detail: 'Not checked, since there’s no trusted key to check it with.' });
   }
 
   // Issuer: compared exactly.
@@ -154,17 +154,17 @@ export async function verifyToken(token: string, options: VerifyOptions): Promis
   if (iss === issuer) {
     pass({ id: 'iss', label: 'Issuer', detail: `\`${issuer}\`` });
   } else if (typeof iss === 'string' && iss.replace(/\/+$/, '').toLowerCase() === issuer.toLowerCase()) {
-    fail({ id: 'iss', label: 'Issuer', detail: `\`${iss}\` is not exactly \`${issuer}\`.`, trap: 'lookalike-issuer' });
+    fail({ id: 'iss', label: 'Issuer', detail: `\`${iss}\` isn’t exactly \`${issuer}\`.`, trap: 'lookalike-issuer' });
   } else {
-    fail({ id: 'iss', label: 'Issuer', detail: `${iss === undefined ? 'Missing' : `\`${String(iss)}\``}; expected \`${issuer}\`.` });
+    fail({ id: 'iss', label: 'Issuer', detail: `${iss === undefined ? 'Missing' : `\`${String(iss)}\``}, but should be \`${issuer}\`.` });
   }
 
   // Expiry.
   const exp = payload.exp;
   if (exp === undefined) {
-    fail({ id: 'exp', label: 'Expiry', detail: 'No `exp` claim; ID tokens must have one.', trap: 'no-expiry' });
+    fail({ id: 'exp', label: 'Expiry', detail: 'There’s no `exp` claim, but ID tokens must have one.', trap: 'no-expiry' });
   } else if (typeof exp !== 'number') {
-    fail({ id: 'exp', label: 'Expiry', detail: '`exp` is not a number.' });
+    fail({ id: 'exp', label: 'Expiry', detail: '`exp` isn’t a number.' });
   } else if (exp + skew < now) {
     fail({ id: 'exp', label: 'Expiry', detail: `Expired ${describeTime(exp, now)}.`, trap: 'expired' });
   } else {
@@ -193,13 +193,13 @@ export async function verifyToken(token: string, options: VerifyOptions): Promis
     id: 'aud',
     label: 'Audience',
     status: 'info',
-    detail: `${payload.aud === undefined ? 'Missing' : `\`${JSON.stringify(payload.aud)}\``}. Not checked: only the relying party knows its client ID.`,
+    detail: `${payload.aud === undefined ? 'Missing' : `\`${JSON.stringify(payload.aud)}\``}. Not checked, since only the relying party knows its client ID.`,
   });
   checks.push({
     id: 'nonce',
     label: 'Nonce',
     status: 'info',
-    detail: `${payload.nonce === undefined ? 'None' : `\`${String(payload.nonce)}\``}. Not checked: only the relying party knows the nonce it sent.`,
+    detail: `${payload.nonce === undefined ? 'None' : `\`${String(payload.nonce)}\``}. Not checked, since only the relying party knows which nonce it sent.`,
   });
 
   const failed = checks.filter((c) => c.status === 'fail');
