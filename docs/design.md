@@ -29,8 +29,8 @@ The agreed design for the site, from five rounds of mockups on the design canvas
   4. The arrow, then the token card: the coloured token with its legend, and the actions (Verify this token, Copy share link, Copy token).
   5. The Traps catalogue.
   6. Footer links: Discovery document, JWKS, Private keys.
-- **`/authorize`:** the same input and token cards. Above the inputs are three facts about the request: where it returns to, the response type and mode, and `state`. `aud` and `nonce` are filled in from the request and marked. The actions are "Deny and return an error", Copy token, and "Mint and return to <host>".
-- **`/verify`:** verifies this Issuer's tokens only, and names the Trap behind a rejection. Not designed yet.
+- **`/authorize`:** the same input and token cards, and the same Traps catalogue below them. Above the inputs are three facts about the request: where it returns to, the response type and mode, and `state`. `aud` and `nonce` are filled in from the request and marked. The actions are "Deny and return an error", Copy token, and "Mint and return to <host>".
+- **`/verify`:** verifies this Issuer's tokens only, and names the Trap behind a rejection. Built in the same language without a mockup: a token box, then a verdict card ("Valid token" in green, or "Rejected: <Trap>" in red with the Trap linked) listing each check (algorithm, key, signature, issuer, expiry, not before; audience and nonce are shown but left to the relying party), then the decoded header and payload. "Verify this token" on the Mint page opens it with `#token=`.
 - **Traps:** a catalogue section on the Mint page, not a page of its own. "Traps" in the nav jumps to it.
 
 ## Traps catalogue
@@ -39,7 +39,7 @@ Traps sit in one card, grouped into Claims and Signature. Each is a row of a dat
 - **Left:** the Trap's name.
 - **Right:** a one-line description, then a collapsible "More detail", then a "Use this trap" button.
 
-"More detail" holds a plain explanation, then "What good looks like" and "What bad looks like" (the latter in red). Using a Trap writes its values into the editors.
+"More detail" holds a plain explanation, then "What good looks like" and "What bad looks like" (the latter in red). Using a Trap writes its values into the editors and scrolls back to them, where a short note names the Trap in use. Each Trap starts from a clean token (the Author's claims with correct `iss`, fresh times and the issuer's RS256 key), so Traps never pile up.
 
 ### Claims
 

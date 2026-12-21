@@ -1,0 +1,150 @@
+// The authorization endpoint. Shows the Authorization Request, lets the
+// Author mint a Token for it, and sends nothing back until they click.
+import { render } from 'preact';
+import { useMemo } from 'preact/hooks';
+import {
+  errorResponse,
+  parseAuthorizationRequest,
+  requestClaims,
+  sendResponse,
+  tokenResponse,
+  type AuthorizationRequest,
+  type ResponseTarget,
+} from '../authorize/request.ts';
+import { defaultHeader } from '../mint/presets.ts';
+import { ISSUER, nowSeconds, Shell, useCopy, Warning } from '../ui/common.tsx';
+import { formatJson } from '../ui/json.tsx';
+import { useMinter, type RequestValues } from '../ui/minter.ts';
+import { Arrow, InputCard, TokenCard, trapAndScroll, TrapsCatalogue } from '../ui/tool.tsx';
+
+const hostOf = (uri: string) => new URL(uri).host;
+
+function Facts({ target, responseType }: { target: ResponseTarget; responseType?: string }) {
+  const url = new URL(target.redirectUri);
+  return (
+    <dl class="facts">
+      <div>
+        <dt>Returns to</dt>
+        <dd>
+          <code>
+            {url.origin}
+            {url.pathname}
+          </code>
+        </dd>
+      </div>
+      <div>
+        <dt>Response</dt>
+        <dd>
+          {responseType && (
+            <>
+              <code>{responseType}</code> via{' '}
+            </>
+          )}
+          <code>{target.mode}</code>
+        </dd>
+      </div>
+      <div>
+        <dt>state</dt>
+        <dd>{target.state === undefined ? <span class="muted">none</span> : <code>{target.state}</code>}</dd>
+      </div>
+    </dl>
+  );
+}
+
+function RequestPage({ request }: { request: AuthorizationRequest }) {
+  const values: RequestValues = useMemo(() => {
+    const claims = requestClaims(request, ISSUER, nowSeconds());
+    return { clientId: request.clientId, nonce: request.nonce, extra: claims.auth_time ? { auth_time: claims.auth_time } : undefined };
+  }, [request]);
+  const start = useMemo(
+    () => ({
+      header: formatJson(defaultHeader()),
+      payload: formatJson(requestClaims(request, ISSUER, nowSeconds())),
+      signing: { kind: 'issuer' as const },
+    }),
+    [request],
+  );
+  const minter = useMinter(start, values);
+  const { copied, copy } = useCopy();
+  const token = minter.result.ok === true ? minter.result.minted.token : undefined;
+  const host = hostOf(request.redirectUri);
+
+  return (
+    <Shell page="authorize">
+      <h1>
+        Mint a token for <span class="client-id">{request.clientId}</span>
+      </h1>
+      <Warning />
+      <InputCard minter={minter} request={values} before={<Facts target={request} responseType="id_token" />} />
+      <Arrow />
+      <TokenCard
+        minter={minter}
+        actions={
+          <>
+            <button
+              type="button"
+              class="button"
+              onClick={() => sendResponse(errorResponse(request, 'access_denied', 'The Author denied the request.'))}
+            >
+              Deny and return an error
+            </button>
+            <button type="button" class="button" disabled={!token} onClick={() => token && copy('token', token)}>
+              {copied === 'token' ? 'Copied' : 'Copy token'}
+            </button>
+            <button
+              type="button"
+              class="button primary"
+              disabled={!token}
+              onClick={() => token && sendResponse(tokenResponse(request, token))}
+            >
+              Mint and return to {host}
+            </button>
+          </>
+        }
+      />
+      <TrapsCatalogue onUse={trapAndScroll(minter)} />
+    </Shell>
+  );
+}
+
+function ErrorPage({ target, clientId, error, description }: { target?: ResponseTarget; clientId?: string; error: string; description: string }) {
+  return (
+    <Shell page="authorize">
+      <h1>{target ? 'This request has a problem' : 'This request can’t be answered'}</h1>
+      <section class="card request-error">
+        {target && <Facts target={target} />}
+        <p>
+          <code class="error-code">{error}</code> {description}
+        </p>
+        {target ? (
+          <div class="actions">
+            <button type="button" class="button primary" onClick={() => sendResponse(errorResponse(target, error, description))}>
+              Return the error to {hostOf(target.redirectUri)}
+            </button>
+          </div>
+        ) : (
+          <p class="muted">Without a usable redirect_uri there is nowhere to send an answer.</p>
+        )}
+        {clientId && (
+          <p class="muted">
+            Client: <code>{clientId}</code>
+          </p>
+        )}
+      </section>
+    </Shell>
+  );
+}
+
+function AuthorizePage() {
+  const parsed = useMemo(() => parseAuthorizationRequest(new URLSearchParams(location.search)), []);
+  switch (parsed.kind) {
+    case 'ok':
+      return <RequestPage request={parsed.request} />;
+    case 'error':
+      return <ErrorPage {...parsed} />;
+    case 'fatal':
+      return <ErrorPage error={parsed.error} description={parsed.description} />;
+  }
+}
+
+render(<AuthorizePage />, document.getElementById('app')!);

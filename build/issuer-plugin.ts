@@ -17,9 +17,10 @@ export function issuerPlugin(): Plugin {
   let issuer = '';
   let outDir = 'dist';
 
-  const rewriteAuthorize: Connect.NextHandleFunction = (req, _res, next) => {
+  // Netlify serves /authorize and /verify from their .html files (netlify.toml).
+  const rewritePages: Connect.NextHandleFunction = (req, _res, next) => {
     const [path, query] = (req.url ?? '').split('?');
-    if (path === PATHS.authorize) req.url = '/authorize.html' + (query ? `?${query}` : '');
+    if (path === PATHS.authorize || path === PATHS.verify) req.url = `${path}.html` + (query ? `?${query}` : '');
     next();
   };
 
@@ -36,19 +37,29 @@ export function issuerPlugin(): Plugin {
   return {
     name: 'oidc-issuer',
 
+    config(config, { command }) {
+      const port = config.server?.port ?? 5173;
+      const fallback = `http://localhost:${port}`;
+      // In dev the issuer is wherever the dev server runs; Netlify's URL
+      // variables only apply to builds.
+      issuer =
+        command === 'serve' ? resolveIssuer({ ISSUER: process.env.ISSUER }, fallback) : resolveIssuer(process.env, fallback);
+      return {
+        define: { __ISSUER__: JSON.stringify(issuer) },
+        // The issuer URL names the port, so the server must not move to another one.
+        server: { strictPort: true },
+        preview: { strictPort: true },
+      };
+    },
+
     configResolved(config) {
       outDir = resolve(config.root, config.build.outDir);
-      const fallback = `http://localhost:${config.server.port ?? 5173}`;
-      issuer =
-        config.command === 'serve'
-          ? resolveIssuer({ ISSUER: process.env.ISSUER }, fallback)
-          : resolveIssuer(process.env, fallback);
     },
 
     configureServer(server) {
       const files = issuerFiles(issuer, jwks);
       server.middlewares.use(serveJson((file) => files[file]));
-      server.middlewares.use(rewriteAuthorize);
+      server.middlewares.use(rewritePages);
     },
 
     configurePreviewServer(server) {
@@ -56,7 +67,7 @@ export function issuerPlugin(): Plugin {
       server.middlewares.use(
         serveJson((file) => (served.has(file) ? readFileSync(resolve(outDir, file), 'utf8') : undefined)),
       );
-      server.middlewares.use(rewriteAuthorize);
+      server.middlewares.use(rewritePages);
     },
 
     generateBundle() {

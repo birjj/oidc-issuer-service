@@ -7,6 +7,7 @@ export const PATHS = {
   jwks: '/.well-known/jwks.json',
   privateJwks: '/private-jwks.json',
   authorize: '/authorize',
+  verify: '/verify',
 } as const;
 
 /**
@@ -25,7 +26,7 @@ export function discoveryDocument(issuer: string) {
     grant_types_supported: ['implicit'],
     subject_types_supported: ['public'],
     id_token_signing_alg_values_supported: [...SIGNING_ALGS],
-    scopes_supported: ['openid'],
+    scopes_supported: ['openid', 'profile', 'email'],
     claims_parameter_supported: false,
     request_parameter_supported: false,
     request_uri_parameter_supported: false,

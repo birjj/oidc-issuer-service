@@ -1,0 +1,207 @@
+// Verification of this Issuer's Tokens. Each check is reported on its own,
+// and a failed check names the Trap that would cause it.
+import type { JWK } from 'jose';
+import { decodeBytes, decodeText } from '../jwt/base64url.ts';
+import { ALGORITHMS, isSigningAlg } from '../jwt/keys.ts';
+import type { TrapId } from '../traps/catalogue.ts';
+
+export type CheckStatus = 'pass' | 'fail' | 'skip' | 'info';
+
+export interface Check {
+  id: 'format' | 'alg' | 'key' | 'signature' | 'iss' | 'exp' | 'nbf' | 'aud' | 'nonce';
+  label: string;
+  status: CheckStatus;
+  detail: string;
+  trap?: TrapId;
+}
+
+export interface Verification {
+  valid: boolean;
+  checks: Check[];
+  /** The Trap behind the first failure, if any. */
+  trap?: TrapId;
+  header?: Record<string, unknown>;
+  payload?: Record<string, unknown>;
+}
+
+export interface VerifyOptions {
+  issuer: string;
+  /** The Issuer's public JWKS. */
+  keys: JWK[];
+  /** Seconds since the epoch. */
+  now: number;
+  /** Allowed clock skew in seconds. */
+  skew?: number;
+}
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+function parsePart(part: string): Record<string, unknown> | undefined {
+  try {
+    const value = JSON.parse(decodeText(part));
+    return isObject(value) ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function describeTime(seconds: number, now: number): string {
+  const diff = Math.round((seconds - now) / 60);
+  if (diff === 0) return 'now';
+  return diff > 0 ? `in ${diff} min` : `${-diff} min ago`;
+}
+
+async function verifySignature(alg: 'RS256' | 'ES256', jwk: JWK, input: string, signature: string): Promise<boolean> {
+  let bytes: Uint8Array;
+  try {
+    bytes = decodeBytes(signature);
+  } catch {
+    return false;
+  }
+  const { kid: _kid, use: _use, alg: _alg, key_ops: _ops, ...material } = jwk;
+  const key = await crypto.subtle.importKey('jwk', material as JsonWebKey, ALGORITHMS[alg].import, false, ['verify']);
+  return crypto.subtle.verify(ALGORITHMS[alg].sign, key, bytes as Uint8Array<ArrayBuffer>, new TextEncoder().encode(input));
+}
+
+export async function verifyToken(token: string, options: VerifyOptions): Promise<Verification> {
+  const { issuer, keys, now, skew = 60 } = options;
+  const checks: Check[] = [];
+  const fail = (check: Omit<Check, 'status'>) => checks.push({ ...check, status: 'fail' });
+  const pass = (check: Omit<Check, 'status'>) => checks.push({ ...check, status: 'pass' });
+
+  const parts = token.trim().split('.');
+  const header = parts.length === 3 ? parsePart(parts[0]!) : undefined;
+  const payload = parts.length === 3 ? parsePart(parts[1]!) : undefined;
+  if (parts.length !== 3 || !header || !payload) {
+    fail({
+      id: 'format',
+      label: 'Format',
+      detail:
+        parts.length !== 3
+          ? `A JWT has three parts separated by dots; this has ${parts.length}.`
+          : `The ${header ? 'payload' : 'header'} is not base64url-encoded JSON.`,
+    });
+    return { valid: false, checks };
+  }
+  const [h, p, s] = parts as [string, string, string];
+
+  // Algorithm: only what this Issuer signs with, decided here and not by the token.
+  const alg = header.alg;
+  let signingAlg: 'RS256' | 'ES256' | undefined;
+  if (isSigningAlg(alg)) {
+    signingAlg = alg;
+    pass({ id: 'alg', label: 'Algorithm', detail: `${alg} is one of the issuer’s algorithms.` });
+  } else if (typeof alg === 'string' && alg.toLowerCase() === 'none') {
+    fail({ id: 'alg', label: 'Algorithm', detail: 'The token is unsigned (`alg: none`).', trap: 'alg-none' });
+  } else if (typeof alg === 'string' && /^HS/.test(alg)) {
+    fail({
+      id: 'alg',
+      label: 'Algorithm',
+      detail: `${alg} is a shared-secret algorithm; this issuer only signs with RS256 and ES256.`,
+      trap: 'algorithm-confusion',
+    });
+  } else {
+    fail({ id: 'alg', label: 'Algorithm', detail: `${JSON.stringify(alg)} is not RS256 or ES256.` });
+  }
+
+  // Key: looked up in the Issuer's JWKS only. An embedded `jwk` is never used.
+  let key: JWK | undefined;
+  if (signingAlg) {
+    const kid = header.kid;
+    const candidates = keys.filter((k) => (kid === undefined ? true : k.kid === kid));
+    key = candidates.find((k) => k.alg === signingAlg);
+    if (key) {
+      pass({
+        id: 'key',
+        label: 'Key',
+        detail: kid === undefined ? `No \`kid\`; used the issuer’s ${signingAlg} key.` : `\`${String(kid)}\` is in the JWKS.`,
+      });
+    } else if (candidates.length > 0) {
+      fail({ id: 'key', label: 'Key', detail: `\`${String(kid)}\` is the issuer’s ${candidates[0]!.alg} key, not a ${signingAlg} key.` });
+    } else if (header.jwk !== undefined) {
+      fail({
+        id: 'key',
+        label: 'Key',
+        detail: `\`${String(kid)}\` is not in the JWKS. The header carries its own key, which is never trusted.`,
+        trap: 'embedded-key',
+      });
+    } else {
+      fail({ id: 'key', label: 'Key', detail: `\`${String(kid)}\` is not in the JWKS.`, trap: 'unknown-key' });
+    }
+  } else {
+    checks.push({ id: 'key', label: 'Key', status: 'skip', detail: 'Not looked up: the algorithm is not allowed.' });
+  }
+
+  // Signature.
+  if (signingAlg && key) {
+    if (await verifySignature(signingAlg, key, `${h}.${p}`, s)) {
+      pass({ id: 'signature', label: 'Signature', detail: 'Matches the header and payload.' });
+    } else {
+      fail({
+        id: 'signature',
+        label: 'Signature',
+        detail: 'Does not match: the header or payload was changed after signing, or another key signed it.',
+        trap: 'tampered-payload',
+      });
+    }
+  } else {
+    checks.push({ id: 'signature', label: 'Signature', status: 'skip', detail: 'Not checked without a trusted key.' });
+  }
+
+  // Issuer: compared exactly.
+  const iss = payload.iss;
+  if (iss === issuer) {
+    pass({ id: 'iss', label: 'Issuer', detail: `\`${issuer}\`` });
+  } else if (typeof iss === 'string' && iss.replace(/\/+$/, '').toLowerCase() === issuer.toLowerCase()) {
+    fail({ id: 'iss', label: 'Issuer', detail: `\`${iss}\` is not exactly \`${issuer}\`.`, trap: 'lookalike-issuer' });
+  } else {
+    fail({ id: 'iss', label: 'Issuer', detail: `${iss === undefined ? 'Missing' : `\`${String(iss)}\``}; expected \`${issuer}\`.` });
+  }
+
+  // Expiry.
+  const exp = payload.exp;
+  if (exp === undefined) {
+    fail({ id: 'exp', label: 'Expiry', detail: 'No `exp` claim; ID tokens must have one.', trap: 'no-expiry' });
+  } else if (typeof exp !== 'number') {
+    fail({ id: 'exp', label: 'Expiry', detail: '`exp` is not a number.' });
+  } else if (exp + skew < now) {
+    fail({ id: 'exp', label: 'Expiry', detail: `Expired ${describeTime(exp, now)}.`, trap: 'expired' });
+  } else {
+    pass({ id: 'exp', label: 'Expiry', detail: `Expires ${describeTime(exp, now)}.` });
+  }
+
+  // Not before / issued at.
+  const future = (['nbf', 'iat'] as const).filter((claim) => typeof payload[claim] === 'number' && (payload[claim] as number) - skew > now);
+  const notNumbers = (['nbf', 'iat'] as const).filter((claim) => claim in payload && typeof payload[claim] !== 'number');
+  if (notNumbers.length > 0) {
+    fail({ id: 'nbf', label: 'Not before', detail: `${notNumbers.map((c) => `\`${c}\``).join(' and ')} must be a number.` });
+  } else if (future.length > 0) {
+    const first = payload[future[0]!] as number;
+    fail({
+      id: 'nbf',
+      label: 'Not before',
+      detail: `${future.map((c) => `\`${c}\``).join(' and ')} ${future.length > 1 ? 'are' : 'is'} ${describeTime(first, now)}.`,
+      trap: 'not-yet-valid',
+    });
+  } else {
+    pass({ id: 'nbf', label: 'Not before', detail: 'Already valid.' });
+  }
+
+  // Only the relying party can check these.
+  checks.push({
+    id: 'aud',
+    label: 'Audience',
+    status: 'info',
+    detail: `${payload.aud === undefined ? 'Missing' : `\`${JSON.stringify(payload.aud)}\``}. Not checked: only the relying party knows its client ID.`,
+  });
+  checks.push({
+    id: 'nonce',
+    label: 'Nonce',
+    status: 'info',
+    detail: `${payload.nonce === undefined ? 'None' : `\`${String(payload.nonce)}\``}. Not checked: only the relying party knows the nonce it sent.`,
+  });
+
+  const failed = checks.filter((c) => c.status === 'fail');
+  return { valid: failed.length === 0, checks, trap: failed.find((c) => c.trap)?.trap, header, payload };
+}
