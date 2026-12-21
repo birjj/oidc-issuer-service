@@ -114,7 +114,7 @@ export default function Verifier() {
       .then((res) => (res.ok ? (res.json() as Promise<{ keys: JWK[] }>) : Promise.reject(new Error(`HTTP ${res.status}`))))
       .then(
         (jwks) => setKeys(jwks.keys),
-        (error: Error) => setKeys({ error: `Could not load the JWKS: ${error.message}` }),
+        (error: Error) => setKeys({ error: `Couldn’t load the JWKS: ${error.message}` }),
       );
   }, []);
 
@@ -150,7 +150,7 @@ export default function Verifier() {
           />
         </div>
         <p class="muted small">
-          Checked against <a href={PATHS.jwks}>this issuer’s JWKS</a>, as a careful relying party would.
+          Checked against <a href={PATHS.jwks}>this issuer’s JWKS</a>, the same way a careful relying party would do it.
         </p>
       </section>
       {keys && !Array.isArray(keys) && (

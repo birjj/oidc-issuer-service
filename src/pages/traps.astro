@@ -8,8 +8,8 @@ import { TRAPS } from '../traps/catalogue.ts';
 import { nowSeconds, Rich } from '../ui/common.tsx';
 
 const GROUPS = [
-  { id: 'claims', title: 'Claims', lead: 'Signed properly by this issuer, but one claim is wrong.' },
-  { id: 'signature', title: 'Signature', lead: 'The claims are fine, but the signature can’t be trusted.' },
+  { id: 'claims', title: 'Claims', lead: 'These are signed correctly by this issuer, but one of the claims is wrong.' },
+  { id: 'signature', title: 'Signature', lead: 'The claims look fine here, but the signature can’t be trusted.' },
 ] as const;
 
 const now = nowSeconds();
@@ -19,8 +19,8 @@ const examples = new Map(await Promise.all(TRAPS.map(async (trap) => [trap.id, a
 <Page title="Traps" page="traps">
   <h1>Traps</h1>
   <p class="lead">
-    Mistakes that are easy to make when validating ID tokens. Each comes with a token, minted when you open the page, that
-    a careful relying party rejects.
+    Mistakes that are easy to make when validating ID tokens. Each one comes with a token that your relying party
+    should reject, freshly minted when you opened the page.
   </p>
   {
     GROUPS.map((group) => (

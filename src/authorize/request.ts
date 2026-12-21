@@ -40,20 +40,20 @@ export function parseAuthorizationRequest(params: URLSearchParams): ParsedReques
   };
 
   const clientId = get('client_id');
-  if (!clientId) return { kind: 'fatal', error: 'invalid_request', description: 'The request has no client_id.' };
+  if (!clientId) return { kind: 'fatal', error: 'invalid_request', description: 'The request is missing a client_id.' };
 
   const redirectUri = get('redirect_uri');
-  if (!redirectUri) return { kind: 'fatal', error: 'invalid_request', description: 'The request has no redirect_uri.' };
+  if (!redirectUri) return { kind: 'fatal', error: 'invalid_request', description: 'The request is missing a redirect_uri.' };
   let url: URL;
   try {
     url = new URL(redirectUri);
   } catch {
-    return { kind: 'fatal', error: 'invalid_request', description: `redirect_uri is not an absolute URL: ${redirectUri}` };
+    return { kind: 'fatal', error: 'invalid_request', description: `redirect_uri has to be an absolute URL, but was: ${redirectUri}` };
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') {
-    return { kind: 'fatal', error: 'invalid_request', description: `redirect_uri must be http or https, not ${url.protocol}` };
+    return { kind: 'fatal', error: 'invalid_request', description: `redirect_uri has to be http or https, not ${url.protocol}` };
   }
-  if (url.hash) return { kind: 'fatal', error: 'invalid_request', description: 'redirect_uri must not contain a fragment.' };
+  if (url.hash) return { kind: 'fatal', error: 'invalid_request', description: "redirect_uri can't contain a fragment." };
 
   const state = get('state');
   const responseType = get('response_type');
@@ -65,31 +65,31 @@ export function parseAuthorizationRequest(params: URLSearchParams): ParsedReques
   const target: ResponseTarget = { redirectUri, mode: errorMode, state };
   const error = (code: string, description: string): ParsedRequest => ({ kind: 'error', target, clientId, error: code, description });
 
-  if (params.has('request')) return error('request_not_supported', 'This issuer does not support request objects.');
-  if (params.has('request_uri')) return error('request_uri_not_supported', 'This issuer does not support request_uri.');
-  if (!responseType) return error('invalid_request', 'The request has no response_type.');
+  if (params.has('request')) return error('request_not_supported', "This issuer doesn't support request objects.");
+  if (params.has('request_uri')) return error('request_uri_not_supported', "This issuer doesn't support request_uri.");
+  if (!responseType) return error('invalid_request', 'The request is missing a response_type.');
   if (responseType !== 'id_token') {
     return error(
       'unsupported_response_type',
-      `This issuer only supports the implicit flow with response_type=id_token, not ${responseType}.`,
+      `This issuer only supports the implicit flow (response_type=id_token), not ${responseType}.`,
     );
   }
   if (requestedMode !== undefined && requestedMode !== 'fragment' && requestedMode !== 'form_post') {
-    return error('invalid_request', `response_mode ${requestedMode} is not allowed with response_type=id_token; use fragment or form_post.`);
+    return error('invalid_request', `response_mode ${requestedMode} can't be used with response_type=id_token. Use fragment or form_post instead.`);
   }
   const scopes = (get('scope') ?? '').split(' ').filter(Boolean);
-  if (!scopes.includes('openid')) return error('invalid_scope', 'The scope must include openid.');
+  if (!scopes.includes('openid')) return error('invalid_scope', 'The scope has to include openid.');
   const nonce = get('nonce');
   if (!nonce) return error('invalid_request', 'The implicit flow requires a nonce.');
   if ((get('prompt') ?? '').split(' ').includes('none')) {
-    return error('interaction_required', 'This issuer always asks the Author to mint a token, so prompt=none cannot succeed.');
+    return error('interaction_required', "This issuer always needs someone to mint the token by hand, so prompt=none can't work.");
   }
 
   const maxAgeText = get('max_age');
   let maxAge: number | undefined;
   if (maxAgeText !== undefined) {
     maxAge = Number(maxAgeText);
-    if (!Number.isInteger(maxAge) || maxAge < 0) return error('invalid_request', 'max_age must be a non-negative integer.');
+    if (!Number.isInteger(maxAge) || maxAge < 0) return error('invalid_request', 'max_age has to be a non-negative integer.');
   }
 
   return {

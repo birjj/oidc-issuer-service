@@ -87,7 +87,7 @@ function RequestPage({ request }: { request: AuthorizationRequest }) {
               <button
                 type="button"
                 class="button"
-                onClick={() => sendResponse(errorResponse(request, 'access_denied', 'The Author denied the request.'))}
+                onClick={() => sendResponse(errorResponse(request, 'access_denied', 'The request was denied on the issuer page.'))}
               >
                 Deny and return an error
               </button>
@@ -113,7 +113,7 @@ function RequestPage({ request }: { request: AuthorizationRequest }) {
 function ErrorPage({ target, clientId, error, description }: { target?: ResponseTarget; clientId?: string; error: string; description: string }) {
   return (
     <>
-      <h1>{target ? 'This request has a problem' : 'This request can’t be answered'}</h1>
+      <h1>{target ? 'There’s a problem with this request' : 'This request can’t be answered'}</h1>
       <section class="card request-error">
         {target && <Facts target={target} />}
         <p>
@@ -126,7 +126,7 @@ function ErrorPage({ target, clientId, error, description }: { target?: Response
             </button>
           </div>
         ) : (
-          <p class="muted">Without a usable redirect_uri there is nowhere to send an answer.</p>
+          <p class="muted">Without a usable redirect_uri there’s nowhere to send the answer.</p>
         )}
         {clientId && (
           <p class="muted">

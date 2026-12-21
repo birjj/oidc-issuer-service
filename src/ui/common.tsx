@@ -14,8 +14,8 @@ export function Rich({ text }: { text: string }) {
 export function Warning() {
   return (
     <p class="warning" role="note">
-      <strong>Anyone can mint tokens for this issuer.</strong> Its private keys are public, so never trust it in a real
-      account, cloud role or production system.
+      <strong>Anyone can mint tokens for this issuer.</strong> Its private keys are public (on purpose), so never trust it in
+      a real account, cloud role or production system.
     </p>
   );
 }

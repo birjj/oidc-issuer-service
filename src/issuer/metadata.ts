@@ -44,8 +44,8 @@ export function publicJwks(jwks: IssuerJwks): { keys: JWK[] } {
 export function publishedPrivateJwks(issuer: string, jwks: IssuerJwks) {
   return {
     warning:
-      `These are the private signing keys of ${issuer}. They are public on purpose: ` +
-      'anyone can mint tokens for this issuer, so never trust it in a real system.',
+      `These are the private signing keys of ${issuer}. They are public on purpose, ` +
+      'so that anyone can mint tokens for this issuer. Never trust it in a real system.',
     keys: jwks.keys,
   };
 }

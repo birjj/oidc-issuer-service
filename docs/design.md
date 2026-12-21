@@ -36,8 +36,8 @@ The agreed design for the site, from five rounds of mockups on the design canvas
 ## Traps catalogue
 
 `/traps` is a catalogue of mistakes that are easy to make when validating ID tokens. It has no index: after the title and a one-line intro come two groups, each a heading with a one-line lead:
-- **Claims:** "Signed properly by this issuer, but one claim is wrong."
-- **Signature:** "The claims are fine, but the signature can’t be trusted."
+- **Claims:** "These are signed correctly by this issuer, but one of the claims is wrong."
+- **Signature:** "The claims look fine here, but the signature can’t be trusted."
 
 Each Trap is a card:
 1. The name and its one-line description.
@@ -54,55 +54,55 @@ Every token is minted when the page opens, from the Minimal Preset with fresh ti
 
 `exp` is an hour in the past.
 
-Every ID token carries an expiry time (`exp`, in seconds since 1970). Expiry limits the damage when a token leaks: a stolen token stops working soon after.
+`exp` is when the token expires, in seconds since 1970. It’s there to limit the damage if a token leaks, since a stolen token stops working once that time has passed.
 
-- **What good looks like:** Rejects the token. A small allowance for clock skew (a minute or two) is fine; an hour is not.
-- **What bad looks like:** Accepts it, because it never checks `exp` or allows a huge leeway. A token that leaked last week still works.
+- **What good looks like:** Rejects the token. Allowing a minute or two for clock skew is fine, but an hour is too much.
+- **What bad looks like:** Accepts it, either because it never checks `exp` or because it allows way too much leeway. A token that leaked last week might still work.
 
 #### Not yet valid
 
 `nbf` and `iat` are an hour in the future.
 
-`nbf` (“not before”) says when a token becomes valid, and `iat` when it was issued. A token from the future means the token or the issuer’s clock is wrong.
+`nbf` (“not before”) is when the token becomes valid, and `iat` is when it was issued. If those are in the future, then either the token or somebody’s clock is wrong.
 
-- **What good looks like:** Rejects it until `nbf` has passed, allowing a little clock skew.
-- **What bad looks like:** Checks only `exp`, so tokens are accepted before they were meant to be used.
+- **What good looks like:** Rejects it until `nbf` has passed (give or take a little clock skew).
+- **What bad looks like:** Only checks `exp`, and therefore accepts tokens before they were meant to be used.
 
 #### No expiry
 
 The token has no `exp` claim.
 
-OpenID Connect requires `exp` in every ID token. Without it, nothing limits how long the token can be used.
+OpenID Connect requires `exp` in every ID token, since there’s otherwise no limit to how long the token can be used.
 
-- **What good looks like:** Rejects it as malformed.
-- **What bad looks like:** Treats a missing `exp` as “no limit” and accepts the token forever. Some libraries only check `exp` when it is present.
+- **What good looks like:** Rejects it, since a required claim is missing.
+- **What bad looks like:** Treats a missing `exp` as “no limit” and accepts the token forever. Watch out for this one, since some libraries only check `exp` if it’s there.
 
 #### Wrong audience
 
 `aud` names a different service.
 
-`aud` says who the token is for. One issuer serves many relying parties, and a token minted for one must not open another.
+`aud` is who the token is meant for. The same issuer can serve many relying parties, and a token minted for one of them shouldn’t give access to the others.
 
-- **What good looks like:** Requires its own client ID in `aud` and rejects everything else.
-- **What bad looks like:** Never checks `aud`, so any token from this issuer works, including one meant for a different app.
+- **What good looks like:** Requires its own client ID to be in `aud`, and rejects everything else.
+- **What bad looks like:** Never checks `aud`, so any token from this issuer will do (even one that was meant for a completely different app).
 
 #### Lookalike issuer
 
-`iss` is `https://oidc.jfagerberg.me/`: this issuer’s URL with a trailing slash.
+`iss` is `https://oidc.jfagerberg.me/`, which is this issuer’s URL with a trailing slash.
 
-A relying party is set up to trust one issuer, given as a URL: the one it fetches `/.well-known/openid-configuration` from, which that document’s `issuer` must repeat exactly. Every token’s `iss` must equal that URL character for character. Here that is `https://oidc.jfagerberg.me`, so `https://oidc.jfagerberg.me/` is a different issuer, even though it looks the same.
+A relying party is configured to trust a specific issuer URL, which is also where it fetches `/.well-known/openid-configuration` from (and the `issuer` in that document has to match it). The `iss` of every token must then be the same URL, character for character. Here that’s `https://oidc.jfagerberg.me`, so even though `https://oidc.jfagerberg.me/` looks like the same thing, it counts as a different issuer.
 
-- **What good looks like:** Compares `iss` with the issuer URL it trusts as an exact string, and rejects the token.
-- **What bad looks like:** Normalises URLs, checks only a prefix, or skips `iss` because the signature verified.
+- **What good looks like:** Compares `iss` to the issuer URL it trusts as an exact string, and rejects the token.
+- **What bad looks like:** Normalizes the URLs first, only checks the prefix, or skips `iss` entirely because the signature was valid.
 
 #### Nonce mismatch
 
-`nonce` differs from the one sent in the Authorization Request.
+`nonce` isn’t the one that was sent in the Authorization Request.
 
-In a browser login the relying party sends a random `nonce` and expects it back in the ID token. That ties the token to this login, so a token captured from another login cannot be replayed.
+When logging in through the browser, the relying party sends a random `nonce` and expects to get the same one back in the ID token. This ties the token to that specific login, so a token captured from another login can’t be replayed.
 
-- **What good looks like:** Rejects tokens whose `nonce` does not match the one it stored for this login.
-- **What bad looks like:** Ignores `nonce`, so anyone holding a valid ID token from another login can sign in with it.
+- **What good looks like:** Rejects the token if its `nonce` doesn’t match the one it stored for this login.
+- **What bad looks like:** Ignores `nonce`, so anyone who gets hold of a valid ID token from another login can sign in with it.
 
 ### Signature
 
@@ -110,43 +110,43 @@ In a browser login the relying party sends a random `nonce` and expects it back 
 
 A claim was changed after the token was signed.
 
-The signature covers the header and the payload. Change one character and the signature no longer matches. This is the most basic check there is.
+The signature covers both the header and the payload, so it stops matching if even a single character is changed. This is the most basic check there is.
 
-- **What good looks like:** Verifies the signature and rejects the token.
-- **What bad looks like:** Reads the claims without verifying the token, for example by calling a decode function instead of verify.
+- **What good looks like:** Verifies the signature, and rejects the token because it doesn’t match.
+- **What bad looks like:** Reads the claims without ever verifying the token, e.g. by calling a library’s decode function instead of its verify function.
 
 #### alg: none
 
 The header says `"alg": "none"` and the signature is empty.
 
-The JWT spec defines an “unsecured” algorithm, `none`, with no signature at all. It has no place in OpenID Connect: ID tokens are always signed.
+The JWT spec defines an “unsecured” algorithm called `none`, which means that there’s no signature at all. OpenID Connect only allows it in one narrow case (the code flow, and only if the client explicitly asked for it when registering), so you almost certainly don’t want to accept it.
 
-- **What good looks like:** Rejects it. Only the algorithms it expects (here RS256 or ES256) are allowed.
-- **What bad looks like:** Honours `none` from the header and accepts a token anyone could have written.
+- **What good looks like:** Rejects it, since it only allows the algorithms it expects (here RS256 or ES256).
+- **What bad looks like:** Sees `none` in the header and skips the signature check, so it accepts a token that anyone could have written.
 
 #### Algorithm confusion
 
 Signed with HS256, using this issuer’s public key as the HMAC secret.
 
-RS256 signs with a private key and verifies with a public one. HS256 uses one shared secret for both. If a validator lets the token choose the algorithm, it may check an HS256 signature using the RSA public key as the secret, and that key is public.
+RS256 signs with a private key and verifies with a public one, while HS256 uses the same secret for both. If the relying party lets the token choose the algorithm, it can be tricked into checking an HS256 signature with the RSA public key as the secret - and everybody has access to the public key.
 
-- **What good looks like:** Decides the algorithm from its own configuration or the key’s type, never from the token, and rejects the token.
-- **What bad looks like:** Trusts `alg` from the header, so anyone who downloads the public key can forge tokens. This was CVE-2015-9235 in jsonwebtoken.
+- **What good looks like:** Picks the algorithm based on its own configuration or the type of the key (never based on the token), and rejects the token.
+- **What bad looks like:** Trusts `alg` from the header, so anyone who downloads the public key can forge tokens. This happened to jsonwebtoken in CVE-2015-9235.
 
 #### Unknown key
 
-Signed with a throwaway key whose `kid` is not in the JWKS.
+Signed with a throwaway key whose `kid` isn’t in the JWKS.
 
-`kid` tells the validator which of the issuer’s published keys (the JWKS) to use. A key that is not in the JWKS is not the issuer’s.
+`kid` tells the relying party which of the issuer’s published keys (the JWKS) to verify with. If the key isn’t in there, then it isn’t one of the issuer’s.
 
-- **What good looks like:** Looks up `kid` in the JWKS, finds nothing (after at most one refresh), and rejects the token.
-- **What bad looks like:** Skips verification when no key matches, or fetches the key from wherever the token points.
+- **What good looks like:** Looks for `kid` in the JWKS, doesn’t find it (even after refreshing the JWKS, at most once), and rejects the token.
+- **What bad looks like:** Skips verification when it can’t find the key, or fetches the key from wherever the token tells it to.
 
 #### Embedded key
 
-The header carries its own public key (`jwk`) and is signed with it.
+The header includes its own public key (`jwk`), and the token is signed with the matching private key.
 
-The JWS spec lets a header carry a public key. Verifying with that key only proves the token was signed by whoever wrote it.
+The JWS spec allows the header to include a public key. Verifying with that key doesn’t tell you much though, since it only proves that the token was signed by whoever wrote it.
 
-- **What good looks like:** Ignores keys inside the token and uses only the issuer’s JWKS.
-- **What bad looks like:** Verifies with the embedded key, so anyone can sign anything. This was CVE-2018-0114 in node-jose.
+- **What good looks like:** Ignores any keys inside the token, and only uses the ones in the issuer’s JWKS.
+- **What bad looks like:** Verifies with the embedded key, so anyone can sign whatever they want. This happened to node-jose in CVE-2018-0114.

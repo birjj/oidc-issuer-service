@@ -91,9 +91,9 @@ export const TRAPS: Trap[] = [
     name: 'Expired',
     description: '`exp` is an hour in the past.',
     explanation:
-      'Every ID token carries an expiry time (`exp`, in seconds since 1970). Expiry limits the damage when a token leaks: a stolen token stops working soon after.',
-    good: 'Rejects the token. A small allowance for clock skew (a minute or two) is fine; an hour is not.',
-    bad: 'Accepts it, because it never checks `exp` or allows a huge leeway. A token that leaked last week still works.',
+      '`exp` is when the token expires, in seconds since 1970. It’s there to limit the damage if a token leaks, since a stolen token stops working once that time has passed.',
+    good: 'Rejects the token. Allowing a minute or two for clock skew is fine, but an hour is too much.',
+    bad: 'Accepts it, either because it never checks `exp` or because it allows way too much leeway. A token that leaked last week might still work.',
     excerpt: { lines: [{ part: 'payload', key: 'iat' }, { part: 'payload', key: 'exp', bad: true }] },
     apply: (s, { now }) => {
       const changes: Claims = { iat: now - 2 * HOUR, exp: now - HOUR };
@@ -107,9 +107,9 @@ export const TRAPS: Trap[] = [
     name: 'Not yet valid',
     description: '`nbf` and `iat` are an hour in the future.',
     explanation:
-      '`nbf` (“not before”) says when a token becomes valid, and `iat` when it was issued. A token from the future means the token or the issuer’s clock is wrong.',
-    good: 'Rejects it until `nbf` has passed, allowing a little clock skew.',
-    bad: 'Checks only `exp`, so tokens are accepted before they were meant to be used.',
+      '`nbf` (“not before”) is when the token becomes valid, and `iat` is when it was issued. If those are in the future, then either the token or somebody’s clock is wrong.',
+    good: 'Rejects it until `nbf` has passed (give or take a little clock skew).',
+    bad: 'Only checks `exp`, and therefore accepts tokens before they were meant to be used.',
     excerpt: { lines: [{ part: 'payload', key: 'iat', bad: true }, { part: 'payload', key: 'nbf', bad: true }, { part: 'payload', key: 'exp' }] },
     apply: (s, { now }) => withPayload(s, { iat: now + HOUR, nbf: now + HOUR, exp: now + 2 * HOUR }),
   },
@@ -119,9 +119,9 @@ export const TRAPS: Trap[] = [
     name: 'No expiry',
     description: 'The token has no `exp` claim.',
     explanation:
-      'OpenID Connect requires `exp` in every ID token. Without it, nothing limits how long the token can be used.',
-    good: 'Rejects it as malformed.',
-    bad: 'Treats a missing `exp` as “no limit” and accepts the token forever. Some libraries only check `exp` when it is present.',
+      'OpenID Connect requires `exp` in every ID token, since there’s otherwise no limit to how long the token can be used.',
+    good: 'Rejects it, since a required claim is missing.',
+    bad: 'Treats a missing `exp` as “no limit” and accepts the token forever. Watch out for this one, since some libraries only check `exp` if it’s there.',
     excerpt: { lines: [{ part: 'payload', key: 'iat' }, { part: 'payload', key: 'exp', bad: true, missing: true, hint: 'required in every ID token' }] },
     apply: (s) => {
       const { exp: _exp, ...payload } = s.payload;
@@ -134,9 +134,9 @@ export const TRAPS: Trap[] = [
     name: 'Wrong audience',
     description: '`aud` names a different service.',
     explanation:
-      '`aud` says who the token is for. One issuer serves many relying parties, and a token minted for one must not open another.',
-    good: 'Requires its own client ID in `aud` and rejects everything else.',
-    bad: 'Never checks `aud`, so any token from this issuer works, including one meant for a different app.',
+      '`aud` is who the token is meant for. The same issuer can serve many relying parties, and a token minted for one of them shouldn’t give access to the others.',
+    good: 'Requires its own client ID to be in `aud`, and rejects everything else.',
+    bad: 'Never checks `aud`, so any token from this issuer will do (even one that was meant for a completely different app).',
     excerpt: { lines: [{ part: 'payload', key: 'aud', bad: true, hint: 'not your client ID' }] },
     apply: (s) => withPayload(s, { aud: 'https://another-service.example' }),
   },
@@ -144,11 +144,11 @@ export const TRAPS: Trap[] = [
     id: 'lookalike-issuer',
     group: 'claims',
     name: 'Lookalike issuer',
-    description: '`iss` is `{issuer}/`: this issuer’s URL with a trailing slash.',
+    description: '`iss` is `{issuer}/`, which is this issuer’s URL with a trailing slash.',
     explanation:
-      'A relying party is set up to trust one issuer, given as a URL: the one it fetches `/.well-known/openid-configuration` from, which that document’s `issuer` must repeat exactly. Every token’s `iss` must equal that URL character for character. Here that is `{issuer}`, so `{issuer}/` is a different issuer, even though it looks the same.',
-    good: 'Compares `iss` with the issuer URL it trusts as an exact string, and rejects the token.',
-    bad: 'Normalises URLs, checks only a prefix, or skips `iss` because the signature verified.',
+      'A relying party is configured to trust a specific issuer URL, which is also where it fetches `/.well-known/openid-configuration` from (and the `issuer` in that document has to match it). The `iss` of every token must then be the same URL, character for character. Here that’s `{issuer}`, so even though `{issuer}/` looks like the same thing, it counts as a different issuer.',
+    good: 'Compares `iss` to the issuer URL it trusts as an exact string, and rejects the token.',
+    bad: 'Normalizes the URLs first, only checks the prefix, or skips `iss` entirely because the signature was valid.',
     excerpt: { lines: [{ part: 'payload', key: 'iss', bad: true, hint: 'trailing slash' }] },
     apply: (s, { issuer }) => withPayload(s, { iss: `${issuer}/` }),
   },
@@ -156,11 +156,11 @@ export const TRAPS: Trap[] = [
     id: 'nonce-mismatch',
     group: 'claims',
     name: 'Nonce mismatch',
-    description: '`nonce` differs from the one sent in the Authorization Request.',
+    description: '`nonce` isn’t the one that was sent in the Authorization Request.',
     explanation:
-      'In a browser login the relying party sends a random `nonce` and expects it back in the ID token. That ties the token to this login, so a token captured from another login cannot be replayed.',
-    good: 'Rejects tokens whose `nonce` does not match the one it stored for this login.',
-    bad: 'Ignores `nonce`, so anyone holding a valid ID token from another login can sign in with it.',
+      'When logging in through the browser, the relying party sends a random `nonce` and expects to get the same one back in the ID token. This ties the token to that specific login, so a token captured from another login can’t be replayed.',
+    good: 'Rejects the token if its `nonce` doesn’t match the one it stored for this login.',
+    bad: 'Ignores `nonce`, so anyone who gets hold of a valid ID token from another login can sign in with it.',
     excerpt: { lines: [{ part: 'payload', key: 'nonce', bad: true, hint: 'not the nonce you sent' }] },
     apply: (s) => withPayload(s, { nonce: randomNonce() }),
   },
@@ -170,9 +170,9 @@ export const TRAPS: Trap[] = [
     name: 'Tampered payload',
     description: 'A claim was changed after the token was signed.',
     explanation:
-      'The signature covers the header and the payload. Change one character and the signature no longer matches. This is the most basic check there is.',
-    good: 'Verifies the signature and rejects the token.',
-    bad: 'Reads the claims without verifying the token, for example by calling a decode function instead of verify.',
+      'The signature covers both the header and the payload, so it stops matching if even a single character is changed. This is the most basic check there is.',
+    good: 'Verifies the signature, and rejects the token because it doesn’t match.',
+    bad: 'Reads the claims without ever verifying the token, e.g. by calling a library’s decode function instead of its verify function.',
     excerpt: {
       lines: [{ part: 'payload', key: 'sub', bad: true }],
       signature: { text: 'RS256 with the issuer’s key, over the original payload' },
@@ -189,9 +189,9 @@ export const TRAPS: Trap[] = [
     name: 'alg: none',
     description: 'The header says `"alg": "none"` and the signature is empty.',
     explanation:
-      'The JWT spec defines an “unsecured” algorithm, `none`, with no signature at all. It has no place in OpenID Connect: ID tokens are always signed.',
-    good: 'Rejects it. Only the algorithms it expects (here RS256 or ES256) are allowed.',
-    bad: 'Honours `none` from the header and accepts a token anyone could have written.',
+      'The JWT spec defines an “unsecured” algorithm called `none`, which means that there’s no signature at all. OpenID Connect only allows it in one narrow case (the code flow, and only if the client explicitly asked for it when registering), so you almost certainly don’t want to accept it.',
+    good: 'Rejects it, since it only allows the algorithms it expects (here RS256 or ES256).',
+    bad: 'Sees `none` in the header and skips the signature check, so it accepts a token that anyone could have written.',
     excerpt: { lines: [{ part: 'header', key: 'alg', bad: true }], signature: { text: '(empty)', bad: true } },
     apply: (s) => ({ ...s, header: { alg: 'none', typ: 'JWT' }, signing: { kind: 'none' } }),
   },
@@ -201,9 +201,9 @@ export const TRAPS: Trap[] = [
     name: 'Algorithm confusion',
     description: 'Signed with HS256, using this issuer’s public key as the HMAC secret.',
     explanation:
-      'RS256 signs with a private key and verifies with a public one. HS256 uses one shared secret for both. If a validator lets the token choose the algorithm, it may check an HS256 signature using the RSA public key as the secret, and that key is public.',
-    good: 'Decides the algorithm from its own configuration or the key’s type, never from the token, and rejects the token.',
-    bad: 'Trusts `alg` from the header, so anyone who downloads the public key can forge tokens. This was CVE-2015-9235 in jsonwebtoken.',
+      'RS256 signs with a private key and verifies with a public one, while HS256 uses the same secret for both. If the relying party lets the token choose the algorithm, it can be tricked into checking an HS256 signature with the RSA public key as the secret - and everybody has access to the public key.',
+    good: 'Picks the algorithm based on its own configuration or the type of the key (never based on the token), and rejects the token.',
+    bad: 'Trusts `alg` from the header, so anyone who downloads the public key can forge tokens. This happened to jsonwebtoken in CVE-2015-9235.',
     excerpt: {
       lines: [{ part: 'header', key: 'alg', bad: true }, { part: 'header', key: 'kid' }],
       signature: { text: 'HMAC-SHA256, keyed with the issuer’s public key (PEM)', bad: true },
@@ -218,11 +218,11 @@ export const TRAPS: Trap[] = [
     id: 'unknown-key',
     group: 'signature',
     name: 'Unknown key',
-    description: 'Signed with a throwaway key whose `kid` is not in the JWKS.',
+    description: 'Signed with a throwaway key whose `kid` isn’t in the JWKS.',
     explanation:
-      '`kid` tells the validator which of the issuer’s published keys (the JWKS) to use. A key that is not in the JWKS is not the issuer’s.',
-    good: 'Looks up `kid` in the JWKS, finds nothing (after at most one refresh), and rejects the token.',
-    bad: 'Skips verification when no key matches, or fetches the key from wherever the token points.',
+      '`kid` tells the relying party which of the issuer’s published keys (the JWKS) to verify with. If the key isn’t in there, then it isn’t one of the issuer’s.',
+    good: 'Looks for `kid` in the JWKS, doesn’t find it (even after refreshing the JWKS, at most once), and rejects the token.',
+    bad: 'Skips verification when it can’t find the key, or fetches the key from wherever the token tells it to.',
     excerpt: {
       lines: [{ part: 'header', key: 'kid', bad: true, hint: 'not in the JWKS' }],
       signature: { text: 'RS256 with a key made in your browser' },
@@ -238,17 +238,17 @@ export const TRAPS: Trap[] = [
     id: 'embedded-key',
     group: 'signature',
     name: 'Embedded key',
-    description: 'The header carries its own public key (`jwk`) and is signed with it.',
+    description: 'The header includes its own public key (`jwk`), and the token is signed with the matching private key.',
     explanation:
-      'The JWS spec lets a header carry a public key. Verifying with that key only proves the token was signed by whoever wrote it.',
-    good: 'Ignores keys inside the token and uses only the issuer’s JWKS.',
-    bad: 'Verifies with the embedded key, so anyone can sign anything. This was CVE-2018-0114 in node-jose.',
+      'The JWS spec allows the header to include a public key. Verifying with that key doesn’t tell you much though, since it only proves that the token was signed by whoever wrote it.',
+    good: 'Ignores any keys inside the token, and only uses the ones in the issuer’s JWKS.',
+    bad: 'Verifies with the embedded key, so anyone can sign whatever they want. This happened to node-jose in CVE-2018-0114.',
     excerpt: {
       lines: [
         { part: 'header', key: 'kid', hint: 'not in the JWKS' },
         { part: 'header', key: 'jwk', bad: true, hint: 'the token’s own public key' },
       ],
-      signature: { text: 'RS256 with that embedded key' },
+      signature: { text: 'RS256 with the private key that matches jwk' },
     },
     usesThrowawayKey: true,
     apply: (s, { throwaway }) => ({
