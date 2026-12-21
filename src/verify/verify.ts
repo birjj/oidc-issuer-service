@@ -1,9 +1,9 @@
 // Verification of this Issuer's Tokens. Each check is reported on its own,
-// and a failed check names the Trap that would cause it.
+// and a failed check names the Bad Token that would cause it.
 import type { JWK } from 'jose';
 import { decodeBytes, decodeText } from '../jwt/base64url.ts';
 import { ALGORITHMS, isSigningAlg } from '../jwt/keys.ts';
-import type { TrapId } from '../traps/catalogue.ts';
+import type { BadTokenId } from '../bad-tokens/catalogue.ts';
 
 export type CheckStatus = 'pass' | 'fail' | 'skip' | 'info';
 
@@ -12,14 +12,14 @@ export interface Check {
   label: string;
   status: CheckStatus;
   detail: string;
-  trap?: TrapId;
+  badToken?: BadTokenId;
 }
 
 export interface Verification {
   valid: boolean;
   checks: Check[];
-  /** The Trap behind the first failure, if any. */
-  trap?: TrapId;
+  /** The Bad Token behind the first failure, if any. */
+  badToken?: BadTokenId;
   header?: Record<string, unknown>;
   payload?: Record<string, unknown>;
 }
@@ -93,13 +93,13 @@ export async function verifyToken(token: string, options: VerifyOptions): Promis
     signingAlg = alg;
     pass({ id: 'alg', label: 'Algorithm', detail: `${alg} is one of the algorithms this issuer uses.` });
   } else if (typeof alg === 'string' && alg.toLowerCase() === 'none') {
-    fail({ id: 'alg', label: 'Algorithm', detail: 'The token isn’t signed (`alg: none`).', trap: 'alg-none' });
+    fail({ id: 'alg', label: 'Algorithm', detail: 'The token isn’t signed (`alg: none`).', badToken: 'alg-none' });
   } else if (typeof alg === 'string' && /^HS/.test(alg)) {
     fail({
       id: 'alg',
       label: 'Algorithm',
       detail: `${alg} uses a shared secret, but this issuer only signs with RS256 and ES256.`,
-      trap: 'algorithm-confusion',
+      badToken: 'algorithm-confusion',
     });
   } else {
     fail({ id: 'alg', label: 'Algorithm', detail: `${JSON.stringify(alg)} isn’t RS256 or ES256.` });
@@ -124,10 +124,10 @@ export async function verifyToken(token: string, options: VerifyOptions): Promis
         id: 'key',
         label: 'Key',
         detail: `\`${String(kid)}\` isn’t in the JWKS. The header includes its own key, but that should never be trusted.`,
-        trap: 'embedded-key',
+        badToken: 'embedded-key',
       });
     } else {
-      fail({ id: 'key', label: 'Key', detail: `\`${String(kid)}\` isn’t in the JWKS.`, trap: 'unknown-key' });
+      fail({ id: 'key', label: 'Key', detail: `\`${String(kid)}\` isn’t in the JWKS.`, badToken: 'unknown-key' });
     }
   } else {
     checks.push({ id: 'key', label: 'Key', status: 'skip', detail: 'Not looked up, since the algorithm isn’t allowed.' });
@@ -142,7 +142,7 @@ export async function verifyToken(token: string, options: VerifyOptions): Promis
         id: 'signature',
         label: 'Signature',
         detail: 'Doesn’t match. Either the header or payload was changed after signing, or it was signed with a different key.',
-        trap: 'tampered-payload',
+        badToken: 'tampered-payload',
       });
     }
   } else {
@@ -154,7 +154,7 @@ export async function verifyToken(token: string, options: VerifyOptions): Promis
   if (iss === issuer) {
     pass({ id: 'iss', label: 'Issuer', detail: `\`${issuer}\`` });
   } else if (typeof iss === 'string' && iss.replace(/\/+$/, '').toLowerCase() === issuer.toLowerCase()) {
-    fail({ id: 'iss', label: 'Issuer', detail: `\`${iss}\` isn’t exactly \`${issuer}\`.`, trap: 'lookalike-issuer' });
+    fail({ id: 'iss', label: 'Issuer', detail: `\`${iss}\` isn’t exactly \`${issuer}\`.`, badToken: 'lookalike-issuer' });
   } else {
     fail({ id: 'iss', label: 'Issuer', detail: `${iss === undefined ? 'Missing' : `\`${String(iss)}\``}, but should be \`${issuer}\`.` });
   }
@@ -162,11 +162,11 @@ export async function verifyToken(token: string, options: VerifyOptions): Promis
   // Expiry.
   const exp = payload.exp;
   if (exp === undefined) {
-    fail({ id: 'exp', label: 'Expiry', detail: 'There’s no `exp` claim, but ID tokens must have one.', trap: 'no-expiry' });
+    fail({ id: 'exp', label: 'Expiry', detail: 'There’s no `exp` claim, but ID tokens must have one.', badToken: 'no-expiry' });
   } else if (typeof exp !== 'number') {
     fail({ id: 'exp', label: 'Expiry', detail: '`exp` isn’t a number.' });
   } else if (exp + skew < now) {
-    fail({ id: 'exp', label: 'Expiry', detail: `Expired ${describeTime(exp, now)}.`, trap: 'expired' });
+    fail({ id: 'exp', label: 'Expiry', detail: `Expired ${describeTime(exp, now)}.`, badToken: 'expired' });
   } else {
     pass({ id: 'exp', label: 'Expiry', detail: `Expires ${describeTime(exp, now)}.` });
   }
@@ -182,7 +182,7 @@ export async function verifyToken(token: string, options: VerifyOptions): Promis
       id: 'nbf',
       label: 'Not before',
       detail: `${future.map((c) => `\`${c}\``).join(' and ')} ${future.length > 1 ? 'are' : 'is'} ${describeTime(first, now)}.`,
-      trap: 'not-yet-valid',
+      badToken: 'not-yet-valid',
     });
   } else {
     pass({ id: 'nbf', label: 'Not before', detail: 'Already valid.' });
@@ -203,5 +203,5 @@ export async function verifyToken(token: string, options: VerifyOptions): Promis
   });
 
   const failed = checks.filter((c) => c.status === 'fail');
-  return { valid: failed.length === 0, checks, trap: failed.find((c) => c.trap)?.trap, header, payload };
+  return { valid: failed.length === 0, checks, badToken: failed.find((c) => c.badToken)?.badToken, header, payload };
 }

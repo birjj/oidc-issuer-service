@@ -22,8 +22,14 @@
   to = "/verify.html"
   status = 200
 
-# The Traps catalogue.
+# The Bad Tokens catalogue.
+[[redirects]]
+  from = "/bad-tokens"
+  to = "/bad-tokens.html"
+  status = 200
+
+# Its old address. Browsers keep the #fragment, so links to one entry still work.
 [[redirects]]
   from = "/traps"
-  to = "/traps.html"
-  status = 200
+  to = "/bad-tokens"
+  status = 301

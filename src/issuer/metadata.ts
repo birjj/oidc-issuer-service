@@ -8,7 +8,7 @@ export const PATHS = {
   privateJwks: '/private-jwks.json',
   authorize: '/authorize',
   verify: '/verify',
-  traps: '/traps',
+  badTokens: '/bad-tokens',
 } as const;
 
 /**

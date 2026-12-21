@@ -7,7 +7,7 @@ import { throwawayKeys, type ThrowawayKeys } from '../jwt/keys.ts';
 import { mint, type Minted, type SigningMode } from '../jwt/mint.ts';
 import { defaultHeader, presetById, type Claims, type PresetId } from '../mint/presets.ts';
 import type { SharedState } from '../mint/share.ts';
-import type { EditorState } from '../traps/catalogue.ts';
+import type { EditorState } from '../bad-tokens/catalogue.ts';
 import { formatJson, parseObject } from './json.tsx';
 import { ISSUER, nowSeconds } from './common.tsx';
 
@@ -48,7 +48,7 @@ export interface Minter {
   payload: ReturnType<typeof parseObject>;
   result: MintResult;
   activePreset?: PresetId;
-  activeTrap?: string;
+  activeBadToken?: string;
   /** The time the hints are relative to. */
   now: number;
   shared: SharedState;
@@ -142,8 +142,8 @@ export function useMinter(start: MinterStart, request?: RequestValues): Minter {
   const [signing, setSigning] = useState<SigningMode>(start.shared.signing);
   const [now, setNow] = useState(start.now);
   const [activePreset, setActivePreset] = useState<PresetId | undefined>(start.preset);
-  // Opened from a Trap on /traps: say so until the Author edits.
-  const [activeTrap, setActiveTrap] = useState<string | undefined>(start.shared.trap);
+  // Opened from a Bad Token on /bad-tokens: say so until the Author edits.
+  const [activeBadToken, setActiveBadToken] = useState<string | undefined>(start.shared.badToken);
   const [result, setResult] = useState<MintResult>(start.minted ? { ok: true, minted: start.minted } : { ok: 'pending' });
 
   // Throwaway keys live only in this browser, so a share link that used one
@@ -177,7 +177,7 @@ export function useMinter(start: MinterStart, request?: RequestValues): Minter {
       setSigning(next.shared.signing);
       setNow(next.now);
       setActivePreset(next.preset);
-      setActiveTrap(next.shared.trap);
+      setActiveBadToken(next.shared.badToken);
       adoptThrowawayKey(next.shared);
     },
     [adoptThrowawayKey],
@@ -215,19 +215,19 @@ export function useMinter(start: MinterStart, request?: RequestValues): Minter {
 
   const setHeaderText = useCallback((text: string) => {
     setHeaderTextState(text);
-    setActiveTrap(undefined);
+    setActiveBadToken(undefined);
   }, []);
 
   const setPayloadText = useCallback((text: string) => {
     setPayloadTextState(text);
     setNow(nowSeconds());
     setActivePreset(undefined);
-    setActiveTrap(undefined);
+    setActiveBadToken(undefined);
   }, []);
 
   const choose = useCallback(
     async (choice: SigningChoice) => {
-      setActiveTrap(undefined);
+      setActiveBadToken(undefined);
       // Only wait for the throwaway keys if this choice uses one.
       const throwaway = choice.startsWith('throwaway-') ? await throwawayKeys() : undefined;
       const next = applyChoice(
@@ -249,7 +249,7 @@ export function useMinter(start: MinterStart, request?: RequestValues): Minter {
       setState(initialState(request, id, time));
       setNow(time);
       setActivePreset(id);
-      setActiveTrap(undefined);
+      setActiveBadToken(undefined);
     },
     [request, setState],
   );
@@ -263,9 +263,9 @@ export function useMinter(start: MinterStart, request?: RequestValues): Minter {
     payload,
     result,
     activePreset,
-    activeTrap,
+    activeBadToken,
     now,
-    shared: { header: headerText, payload: payloadText, signing, trap: activeTrap },
+    shared: { header: headerText, payload: payloadText, signing, badToken: activeBadToken },
     setHeaderText,
     setPayloadText,
     choose,

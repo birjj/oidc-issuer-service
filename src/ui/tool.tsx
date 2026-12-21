@@ -4,7 +4,7 @@ import { useMemo } from 'preact/hooks';
 import { headerHints, payloadHints } from '../mint/hints.ts';
 import { PRESETS } from '../mint/presets.ts';
 import { PATHS } from '../issuer/metadata.ts';
-import { trapById } from '../traps/catalogue.ts';
+import { badTokenById } from '../bad-tokens/catalogue.ts';
 import { Rich } from './common.tsx';
 import { JsonEditor } from './editor.tsx';
 import { SIGNING_CHOICES, type Minter, type RequestValues, type SigningChoice } from './minter.ts';
@@ -17,7 +17,7 @@ export function InputCard({ minter, request, before }: { minter: Minter; request
     () => (minter.payload.ok ? payloadHints(minter.payload.value, minter.now, request) : undefined),
     [minter.payload, minter.now, request],
   );
-  const trap = minter.activeTrap ? trapById(minter.activeTrap) : undefined;
+  const badToken = minter.activeBadToken ? badTokenById(minter.activeBadToken) : undefined;
   return (
     <section class="card input-card" id="tool" aria-label="Token inputs">
       {before}
@@ -34,9 +34,9 @@ export function InputCard({ minter, request, before }: { minter: Minter; request
           </button>
         ))}
       </div>
-      {trap && (
-        <p class="trap-in-use" role="status">
-          From the Trap <a href={`${PATHS.traps}#${trap.id}`}>{trap.name}</a>: <Rich text={trap.description} />
+      {badToken && (
+        <p class="bad-token-in-use" role="status">
+          Bad token: <a href={`${PATHS.badTokens}#${badToken.id}`}>{badToken.name}</a>. <Rich text={badToken.description} />
         </p>
       )}
       <JsonEditor

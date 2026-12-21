@@ -4,11 +4,11 @@ The agreed design for the site, from five rounds of mockups on the design canvas
 
 ## Rules
 
-1. **One tool per page.** Mint, `/authorize` and `/verify` are tools; the Traps catalogue is a page of its own, `/traps`. Mint and `/authorize` use the full width (max 1120 px); `/verify` and `/traps` are a single centered column (max 820 px).
+1. **One tool per page.** Mint, `/authorize` and `/verify` are tools; the Bad Tokens catalogue is a page of its own, `/bad-tokens`. Mint and `/authorize` use the full width (max 1120 px); `/verify` and `/bad-tokens` are a single centered column (max 820 px).
 2. **Input and output are separate boxes, side by side.** One card holds the inputs (Presets, Header, Payload, Signature); the token is shown in its own card to the right and stays in view while the inputs scroll. Below 900 px they stack, token below. Both cards look the same: being separate is enough.
 3. **The input follows the token's structure.** Header and Payload are JSON editors. Signature is UI, not JSON: a "Signed with" key picker. The computed signature appears only in the token.
 4. **Each part has a colour.** Header amber, Payload blue, Signature green, in the section labels, the JSON values and the token segments, including the token typed or pasted into `/verify`. The token card has a small legend.
-5. **Blue means do or follow; red means danger.** Red is only for the warning, the lines that make a Trap's token bad, and what a vulnerable relying party does.
+5. **Blue means do or follow; red means danger.** Red is only for the warning, the lines that make a Bad Token bad, and what a vulnerable relying party does.
 6. **The token is always live.** There is no Mint button: the token is re-signed on every edit. The primary button (Copy token, or Mint and return on `/authorize`) always comes last.
 7. **Say less.** The title is just "Mint an OIDC token", with no subheader. No labels that explain the obvious (claim counts, "every field can be edited"). No line numbers in the editors. Small grey hints next to claims are fine where they help: a readable time next to `iat`/`exp`, and "from client_id" or "from the request" on `/authorize`.
 8. **Keys explain themselves.** Every top-level header member and claim with a known meaning has a dashed underline under its name (not its quotes). Clicking it (pointer cursor; in an editor it does not move the caret) opens a small popover: the key, what it stands for, one or two plain sentences, and where it is defined. Escape, pressing anywhere else (it closes on the press, not the release), typing, or scrolling the key out of view closes it; otherwise it follows the key. Keys the site doesn't know are left plain. The copy lives in `src/claims/glossary.ts`.
@@ -24,29 +24,29 @@ The agreed design for the site, from five rounds of mockups on the design canvas
 ## Pages
 
 - **`/` (Mint):**
-  1. Header bar: wordmark and nav (Mint, Verify, Traps).
+  1. Header bar: wordmark and nav (Mint, Verify, Bad tokens).
   2. The title, then the one-line warning.
   3. Left, the input card: Preset pills (Minimal, GitHub Actions, GitLab CI, Kubernetes service account; Minimal is selected on a fresh page), then Header, Payload and Signature.
   4. On the right, the token card: the coloured token with its legend, and the actions (Verify this token, Copy share link, Copy token).
   5. Footer links: Discovery document, JWKS, Private keys, Source.
 - **`/authorize`:** the same input and token cards. Above the inputs are three facts about the request: where it returns to, the response type and mode, and `state`. `aud` and `nonce` are filled in from the request and marked. The actions are "Deny and return an error", Copy token, and "Mint and return to <host>".
-- **`/verify`:** verifies this Issuer's tokens only, and names the Trap behind a rejection. Built in the same language without a mockup: a token box, then a verdict card ("Valid token" in green, or "Rejected: <Trap>" in red with the Trap linked) listing each check (algorithm, key, signature, issuer, expiry, not before; audience and nonce are shown but left to the relying party), then the decoded header and payload. "Verify this token" on the Mint page opens it with `#token=`.
-- **`/traps`:** the Traps catalogue, below. Neither Mint nor `/authorize` has a Trap picker: "Edit" on a Trap opens Mint with its token, and a short note there names the Trap until the Author edits.
+- **`/verify`:** verifies this Issuer's tokens only, and names the Bad Token behind a rejection. Built in the same language without a mockup: a token box, then a verdict card ("Valid token" in green, or "Rejected: <Bad Token>" in red with the Bad Token linked) listing each check (algorithm, key, signature, issuer, expiry, not before; audience and nonce are shown but left to the relying party), then the decoded header and payload. "Verify this token" on the Mint page opens it with `#token=`.
+- **`/bad-tokens`:** the Bad Tokens catalogue, below. Neither Mint nor `/authorize` has a Bad Token picker: "Edit" on a Bad Token opens Mint with its token, and a short note there names the Bad Token until the Author edits.
 
-## Traps catalogue
+## Bad Tokens catalogue
 
-`/traps` is a catalogue of mistakes that are easy to make when validating ID tokens. It has no index: after the title and a one-line intro come two groups, each a heading with a one-line lead:
+`/bad-tokens` is a catalogue of tokens that a relying party should reject, each with a mistake that is easy to miss. The old URL, `/traps`, redirects there. It has no index: after the title (with no subheader, like the other pages) come two groups, each a heading with a one-line lead:
 - **Claims:** "These are signed correctly by this issuer, but one of the claims is wrong."
 - **Signature:** "The claims look fine here, but the signature can’t be trusted."
 
-Each Trap is a card:
+Each Bad Token is a card:
 1. The name and its one-line description.
 2. An excerpt of just the lines that make the token bad, under small part labels (Header, Payload, Signature). Bad lines have a red tint and a red left rule; each line can carry a grey hint ("expired 60 min ago", "not in the JWKS", `signed as "test-subject"`).
 3. Its actions: Verify, Edit (opens it in Mint), and Copy token. The token itself is not shown.
 4. The plain explanation.
 5. "A careful relying party" and "A vulnerable one" side by side (stacked on a phone), the latter in red.
 
-Every token is minted when the page opens, from the Minimal Preset with fresh times, so it is always current. Each Trap starts from a clean token (correct `iss`, fresh times, the issuer's RS256 key), so it shows one flaw only. `/traps#<id>` links to a Trap; the Verifier links there when it names one.
+Every token is minted when the page opens, from the Minimal Preset with fresh times, so it is always current. Each Bad Token starts from a clean token (correct `iss`, fresh times, the issuer's RS256 key), so it shows one flaw only. `/bad-tokens#<id>` links to a Bad Token; the Verifier links there when it names one.
 
 ### Claims
 

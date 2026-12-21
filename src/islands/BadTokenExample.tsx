@@ -1,4 +1,4 @@
-// A Trap's example on /traps: the lines of its token that make it bad, and
+// A Bad Token's example on /bad-tokens: the lines that make it bad, and
 // the token itself to verify, edit or copy. The page is drawn at build time
 // with a token minted then; in the browser each example is minted again, so
 // its times are current.
@@ -10,7 +10,7 @@ import { throwawayKeys, type ThrowawayKeys } from '../jwt/keys.ts';
 import { mint, type Minted } from '../jwt/mint.ts';
 import { formatRelative, headerHints } from '../mint/hints.ts';
 import { encodeShare } from '../mint/share.ts';
-import { applyTrap, trapById, type EditorState, type ExcerptLine, type Trap } from '../traps/catalogue.ts';
+import { applyBadToken, badTokenById, type EditorState, type ExcerptLine, type BadToken } from '../bad-tokens/catalogue.ts';
 import { ISSUER, nowSeconds, useCopy } from '../ui/common.tsx';
 import { formatJson } from '../ui/json.tsx';
 import { initialState } from '../ui/minter.ts';
@@ -22,12 +22,12 @@ export interface Example {
   now: number;
 }
 
-/** Mints a Trap's example token, from the Minimal Preset with fresh times. */
-export async function mintExample(trap: Trap, now = nowSeconds()): Promise<Example> {
-  // Making the throwaway key takes a moment; the Traps that don't use it
+/** Mints a Bad Token's example token, from the Minimal Preset with fresh times. */
+export async function mintExample(badToken: BadToken, now = nowSeconds()): Promise<Example> {
+  // Making the throwaway key takes a moment; the Bad Tokens that don't use it
   // need not wait for it. (They never read it, so a stand-in will do.)
-  const throwaway = trap.usesThrowawayKey ? await throwawayKeys() : ({} as ThrowawayKeys);
-  const state = applyTrap(trap, initialState(undefined, 'minimal', now), { issuer: ISSUER, now, throwaway });
+  const throwaway = badToken.usesThrowawayKey ? await throwawayKeys() : ({} as ThrowawayKeys);
+  const state = applyBadToken(badToken, initialState(undefined, 'minimal', now), { issuer: ISSUER, now, throwaway });
   return { state, minted: await mint(state.header, state.payload, state.signing), now };
 }
 
@@ -58,7 +58,7 @@ function hintFor(line: ExcerptLine, state: EditorState, now: number): string | u
   return undefined;
 }
 
-function Excerpt({ trap, state, now }: { trap: Trap; state: EditorState; now: number }) {
+function Excerpt({ badToken, state, now }: { badToken: BadToken; state: EditorState; now: number }) {
   const rows: ComponentChildren[] = [];
   let lastPart: string | undefined;
   const partLabel = (part: keyof typeof PART_NAMES) => {
@@ -72,7 +72,7 @@ function Excerpt({ trap, state, now }: { trap: Trap; state: EditorState; now: nu
     );
   };
 
-  for (const line of trap.excerpt.lines) {
+  for (const line of badToken.excerpt.lines) {
     partLabel(line.part);
     const docs = line.part === 'header' ? HEADER_DOCS : PAYLOAD_DOCS;
     const doc = docs[line.key];
@@ -99,7 +99,7 @@ function Excerpt({ trap, state, now }: { trap: Trap; state: EditorState; now: nu
     );
   }
 
-  const signature = trap.excerpt.signature;
+  const signature = badToken.excerpt.signature;
   if (signature) {
     partLabel('signature');
     rows.push(
@@ -112,12 +112,12 @@ function Excerpt({ trap, state, now }: { trap: Trap; state: EditorState; now: nu
   return <div class="excerpt">{rows}</div>;
 }
 
-export default function TrapExample({ id, example: built }: { id: string; example: Example }) {
-  const trap = trapById(id)!;
+export default function BadTokenExample({ id, example: built }: { id: string; example: Example }) {
+  const badToken = badTokenById(id)!;
   const [example, setExample] = useState(built);
   const { copied, copy } = useCopy();
   useEffect(() => {
-    void mintExample(trap).then(setExample);
+    void mintExample(badToken).then(setExample);
   }, []);
 
   const { state, minted } = example;
@@ -125,13 +125,13 @@ export default function TrapExample({ id, example: built }: { id: string; exampl
     header: formatJson(state.header),
     payload: formatJson(state.payload),
     signing: state.signing,
-    trap: trap.id,
+    badToken: badToken.id,
   })}`;
 
   return (
     <>
-      <Excerpt trap={trap} state={state} now={example.now} />
-      <div class="trap-actions">
+      <Excerpt badToken={badToken} state={state} now={example.now} />
+      <div class="bad-token-actions">
         <a class="text-button" href={`${PATHS.verify}#token=${minted.token}`}>
           Verify
         </a>

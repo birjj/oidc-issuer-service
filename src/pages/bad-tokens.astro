@@ -1,10 +1,10 @@
 ---
-// The Traps: a catalogue of mistakes relying parties make when validating
+// The Bad Tokens: a catalogue of mistakes relying parties make when validating
 // ID tokens. The catalogue is drawn at build time; each example token is an
 // island that mints itself again in the browser.
-import TrapExample, { mintExample } from '../islands/TrapExample.tsx';
+import BadTokenExample, { mintExample } from '../islands/BadTokenExample.tsx';
 import Page from '../layouts/Page.astro';
-import { TRAPS } from '../traps/catalogue.ts';
+import { BAD_TOKENS } from '../bad-tokens/catalogue.ts';
 import { nowSeconds, Rich } from '../ui/common.tsx';
 
 const GROUPS = [
@@ -13,31 +13,27 @@ const GROUPS = [
 ] as const;
 
 const now = nowSeconds();
-const examples = new Map(await Promise.all(TRAPS.map(async (trap) => [trap.id, await mintExample(trap, now)] as const)));
+const examples = new Map(await Promise.all(BAD_TOKENS.map(async (badToken) => [badToken.id, await mintExample(badToken, now)] as const)));
 ---
 
-<Page title="Traps" page="traps">
-  <h1>Traps</h1>
-  <p class="lead">
-    Mistakes that are easy to make when validating ID tokens. Each one comes with a token that your relying party
-    should reject, freshly minted when you opened the page.
-  </p>
+<Page title="Bad tokens" page="bad-tokens">
+  <h1>Bad tokens</h1>
   {
     GROUPS.map((group) => (
-      <section class="trap-group" aria-labelledby={`group-${group.id}`}>
+      <section class="bad-token-group" aria-labelledby={`group-${group.id}`}>
         <h2 id={`group-${group.id}`}>{group.title}</h2>
         <p class="group-lead">{group.lead}</p>
-        {TRAPS.filter((trap) => trap.group === group.id).map((trap) => (
-          <article class="card trap-card" id={trap.id} aria-labelledby={`${trap.id}-name`}>
+        {BAD_TOKENS.filter((badToken) => badToken.group === group.id).map((badToken) => (
+          <article class="card bad-token-card" id={badToken.id} aria-labelledby={`${badToken.id}-name`}>
             <header>
-              <h3 id={`${trap.id}-name`}>{trap.name}</h3>
-              <p class="trap-description">
-                <Rich text={trap.description} />
+              <h3 id={`${badToken.id}-name`}>{badToken.name}</h3>
+              <p class="bad-token-description">
+                <Rich text={badToken.description} />
               </p>
             </header>
-            <TrapExample client:load id={trap.id} example={examples.get(trap.id)!} />
-            <p class="trap-explanation">
-              <Rich text={trap.explanation} />
+            <BadTokenExample client:load id={badToken.id} example={examples.get(badToken.id)!} />
+            <p class="bad-token-explanation">
+              <Rich text={badToken.explanation} />
             </p>
             <div class="good-bad">
               <div class="good">
@@ -45,7 +41,7 @@ const examples = new Map(await Promise.all(TRAPS.map(async (trap) => [trap.id, a
                   <span aria-hidden="true">✓</span> A careful relying party
                 </h4>
                 <p>
-                  <Rich text={trap.good} />
+                  <Rich text={badToken.good} />
                 </p>
               </div>
               <div class="bad">
@@ -53,7 +49,7 @@ const examples = new Map(await Promise.all(TRAPS.map(async (trap) => [trap.id, a
                   <span aria-hidden="true">✕</span> A vulnerable one
                 </h4>
                 <p>
-                  <Rich text={trap.bad} />
+                  <Rich text={badToken.bad} />
                 </p>
               </div>
             </div>

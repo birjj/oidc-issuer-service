@@ -1,4 +1,4 @@
-// JSON syntax highlighting for the editors, the Verifier and the Traps.
+// JSON syntax highlighting for the editors, the Verifier and the Bad Tokens.
 // Keys are ink, values take the colour of the token part they belong to,
 // and top-level keys can carry a small grey hint at the end of their line.
 // Top-level keys with an explanation get a dashed underline: in read-only

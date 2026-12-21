@@ -35,12 +35,12 @@ _Avoid_: Validation, debugging
 A **Relying Party** sending a browser to the **Issuer** to get a **Token** back. The **Author** writes the **Claim Set**, and the minted **Token** is returned to the **Relying Party**.
 _Avoid_: Login, sign-in
 
-**Trap**:
-A suggested **Token** variant that a correct **Relying Party** must reject, such as an expired **Token** or one signed with `alg: none`. Each Trap comes with why it matters and how a vulnerable validator would fall for it. Missing one would be bad. The Traps are listed on their own page, `/traps`.
-_Avoid_: Fault, probe, negative case, attack
+**Bad Token**:
+A suggested **Token** variant that a correct **Relying Party** must reject, such as an expired **Token** or one signed with `alg: none`. Each one comes with why it matters and how a vulnerable validator would fall for it. Missing one would be bad. The Bad Tokens are listed on their own page, `/bad-tokens`.
+_Avoid_: Trap, fault, probe, negative case, attack
 
 **Preset**:
-A starter **Claim Set** shaped like a well-known workload token (for example a CI job's token). It only fills in the editor and never changes who the **Issuer** is. Unlike a **Trap**, a Preset produces a valid **Token**.
+A starter **Claim Set** shaped like a well-known workload token (for example a CI job's token). It only fills in the editor and never changes who the **Issuer** is. Unlike a **Bad Token**, a Preset produces a valid **Token**.
 _Avoid_: Template, profile
 
 **Subject**:

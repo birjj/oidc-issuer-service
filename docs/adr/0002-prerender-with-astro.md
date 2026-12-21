@@ -1,10 +1,10 @@
 # Pages are prerendered with Astro; the tools are Preact islands
 
-Every page is drawn at build time by Astro, so its text, the Traps catalogue and the tools' layout arrive in the HTML and show before any JavaScript runs. Only the parts that change are hydrated as Preact islands: the Mint tool, each Trap's example, the Verifier, and `/authorize`. A token depends on the time it is minted, so the build draws each tool with a token minted at build time, and the island replaces it with a fresh one as soon as it runs. The build-time token is never meant to be used. `/authorize` is the exception: everything on it comes from the request's query string, so it is drawn in the browser only (`client:only`).
+Every page is drawn at build time by Astro, so its text, the Bad Tokens catalogue and the tools' layout arrive in the HTML and show before any JavaScript runs. Only the parts that change are hydrated as Preact islands: the Mint tool, each Bad Token's example, the Verifier, and `/authorize`. A token depends on the time it is minted, so the build draws each tool with a token minted at build time, and the island replaces it with a fresh one as soon as it runs. The build-time token is never meant to be used. `/authorize` is the exception: everything on it comes from the request's query string, so it is drawn in the browser only (`client:only`).
 
 ## Considered Options
 
-- **A Vite single-page app per page** (what the site was first). Simple, but every page was blank until its script ran, and the Traps catalogue appeared only once all eleven tokens were minted.
+- **A Vite single-page app per page** (what the site was first). Simple, but every page was blank until its script ran, and the Bad Tokens catalogue appeared only once all eleven tokens were minted.
 - **Islands drawn in the browser only** (`client:only` everywhere). Avoids build-time tokens, but the tools, which fill most of the Mint page, would still appear late and shift the layout.
 
 ## Consequences

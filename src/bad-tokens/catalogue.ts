@@ -1,4 +1,4 @@
-// The Traps: suggested values for testing a relying party's validation.
+// The Bad Tokens: suggested values for testing a relying party's validation.
 // Copy is from docs/design.md. In the copy, `backticks` mark code and
 // {issuer} is replaced with this Issuer's URL.
 import { kidFor } from '../issuer/keys.ts';
@@ -12,7 +12,7 @@ export interface EditorState {
   signing: SigningMode;
 }
 
-export interface TrapContext {
+export interface BadTokenContext {
   issuer: string;
   /** Seconds since the epoch. */
   now: number;
@@ -21,9 +21,9 @@ export interface TrapContext {
   request?: { clientId: string; nonce: string };
 }
 
-export type TrapGroup = 'claims' | 'signature';
+export type BadTokenGroup = 'claims' | 'signature';
 
-/** One line of a Trap's excerpt: a header member or claim of its token. */
+/** One line of a Bad Token's excerpt: a header member or claim. */
 export interface ExcerptLine {
   part: 'header' | 'payload';
   key: string;
@@ -35,26 +35,26 @@ export interface ExcerptLine {
   missing?: boolean;
 }
 
-/** The few lines of a Trap's token that show what is wrong with it. */
+/** The few lines of a Bad Token that show what is wrong with it. */
 export interface Excerpt {
   lines: ExcerptLine[];
   /** How the token is signed, when that matters. */
   signature?: { text: string; bad?: boolean };
 }
 
-export interface Trap {
+export interface BadToken {
   id: string;
-  group: TrapGroup;
+  group: BadTokenGroup;
   name: string;
   description: string;
   explanation: string;
   good: string;
   bad: string;
   excerpt: Excerpt;
-  /** Signed with a throwaway key. Making one takes a moment, so only these Traps wait for it. */
+  /** Signed with a throwaway key. Making one takes a moment, so only these Bad Tokens wait for it. */
   usesThrowawayKey?: true;
   /** Rewrites a clean state so the Token has this one flaw. */
-  apply: (state: EditorState, ctx: TrapContext) => EditorState;
+  apply: (state: EditorState, ctx: BadTokenContext) => EditorState;
 }
 
 const HOUR = 3600;
@@ -64,12 +64,12 @@ function randomNonce(): string {
 }
 
 /**
- * The state a Trap starts from: the Author's own claims, but signed properly
+ * The state a Bad Token starts from: the Author's own claims, but signed properly
  * with the issuer's RS256 key, with a correct `iss`, fresh times and (on
- * /authorize) the request's `aud` and `nonce`. That way each Trap shows one
- * flaw, not a pile-up of every Trap used before it.
+ * /authorize) the request's `aud` and `nonce`. That way each Bad Token shows one
+ * flaw, not a pile-up of every Bad Token used before it.
  */
-export function cleanState(state: EditorState, ctx: TrapContext): EditorState {
+export function cleanState(state: EditorState, ctx: BadTokenContext): EditorState {
   const payload: Claims = { ...state.payload, iss: ctx.issuer, iat: ctx.now, exp: ctx.now + HOUR };
   if ('nbf' in payload) payload.nbf = ctx.now;
   if (ctx.request) {
@@ -84,7 +84,7 @@ const withPayload = (state: EditorState, changes: Claims): EditorState => ({
   payload: { ...state.payload, ...changes },
 });
 
-export const TRAPS: Trap[] = [
+export const BAD_TOKENS: BadToken[] = [
   {
     id: 'expired',
     group: 'claims',
@@ -259,13 +259,13 @@ export const TRAPS: Trap[] = [
   },
 ];
 
-export type TrapId = (typeof TRAPS)[number]['id'];
+export type BadTokenId = (typeof BAD_TOKENS)[number]['id'];
 
-export function trapById(id: string): Trap | undefined {
-  return TRAPS.find((t) => t.id === id);
+export function badTokenById(id: string): BadToken | undefined {
+  return BAD_TOKENS.find((t) => t.id === id);
 }
 
-/** Applies a Trap to a clean copy of the state. */
-export function applyTrap(trap: Trap, state: EditorState, ctx: TrapContext): EditorState {
-  return trap.apply(cleanState(state, ctx), ctx);
+/** Applies a Bad Token to a clean copy of the state. */
+export function applyBadToken(badToken: BadToken, state: EditorState, ctx: BadTokenContext): EditorState {
+  return badToken.apply(cleanState(state, ctx), ctx);
 }
