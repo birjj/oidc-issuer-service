@@ -18,7 +18,8 @@ const minted = await mint(state.header, state.payload, state.signing);
 >
   <div class="intro">
     <h1>Mint an OIDC token</h1>
-    <Warning />
+    <p>This site is a real OIDC issuer that signs any claims you like, so you can test what your app accepts.</p>
   </div>
   <MintTool client:load state={state} minted={minted} now={now} />
+  <Warning />
 </Page>
