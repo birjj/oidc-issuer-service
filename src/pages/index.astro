@@ -11,7 +11,11 @@ const state = initialState(undefined, 'minimal', now);
 const minted = await mint(state.header, state.payload, state.signing);
 ---
 
-<Page title="Mint an OIDC token" page="mint">
+<Page
+  title="Mint an OIDC token"
+  page="mint"
+  description="Write any claims you like, get them signed, and see what your app accepts. The private keys are public, so never trust this issuer in a real system."
+>
   <div class="intro">
     <h1>Mint an OIDC token</h1>
     <Warning />

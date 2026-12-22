@@ -36,6 +36,10 @@ The agreed design for the site. It was worked out in mockups on a design canvas 
 - **`/verify`:** verifies this Issuer's tokens only, and names the Bad Token behind a rejection. A token box on a yellow panel, then two sheets: the verdict ("Valid token" in green, or "Rejected: <Bad Token>" with the Bad Token linked in red) with each check (algorithm, key, signature, issuer, expiry, not before; audience and nonce are shown but left to the relying party), and the decoded header and payload. "Verify this token" on the Mint page opens it with `#token=`.
 - **`/bad-tokens`:** the Bad Tokens catalogue, below. Neither Mint nor `/authorize` has a Bad Token picker: "Edit" on a Bad Token opens Mint with its token, and a short note there names the Bad Token until the Author edits.
 
+- **Any other address:** a 404 page with a lost coin and a button to Mint.
+
+Link previews show `public/og.png` with the page's title and description. `/authorize` and the 404 page have no description, which also keeps them out of search results and stops them from sending their address to other sites.
+
 ## Bad Tokens catalogue
 
 `/bad-tokens` is a catalogue of tokens that a relying party should reject, each with a mistake that is easy to miss. The old URL, `/traps`, redirects there. Below the title all the characters stand in a row, which doubles as the table of contents (four to a row on a phone). Then come two groups, each a heading with a one-line lead:

@@ -1,0 +1,14 @@
+---
+// Netlify serves this for any address that doesn't exist.
+import lost from '../illustrations/lost.svg?url';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Page not found">
+  <div class="intro not-found">
+    <img src={lost} alt="" width="366" height="300" />
+    <h1>There’s nothing here</h1>
+    <p>Either the link is wrong, or the page has moved somewhere else.</p>
+    <a class="button primary" href="/">Mint a token instead</a>
+  </div>
+</Page>

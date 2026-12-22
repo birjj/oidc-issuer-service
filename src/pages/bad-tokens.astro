@@ -24,7 +24,11 @@ const now = nowSeconds();
 const examples = new Map(await Promise.all(BAD_TOKENS.map(async (badToken) => [badToken.id, await mintExample(badToken, now)] as const)));
 ---
 
-<Page title="Bad tokens" page="bad-tokens">
+<Page
+  title="Bad tokens"
+  page="bad-tokens"
+  description={`${BAD_TOKENS.length} OIDC tokens that your app should reject, with an explanation of what’s wrong with each one.`}
+>
   <h1 class="lone-title">Bad tokens</h1>
   <nav class="line-up" aria-label="Bad tokens">
     {
