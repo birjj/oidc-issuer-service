@@ -100,7 +100,7 @@ function RequestPage({ request }: { request: AuthorizationRequest }) {
               <button
                 type="button"
                 class="button"
-                onClick={() => sendResponse(errorResponse(request, 'access_denied', 'The request was denied on the issuer page.'))}
+                onClick={() => sendResponse(errorResponse(request, 'access_denied', "The request was denied on this issuer's page."))}
               >
                 Deny and return an error
               </button>

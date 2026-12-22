@@ -55,7 +55,7 @@ export async function mint(
 
   switch (mode.kind) {
     case 'issuer': {
-      const alg = signingAlg(header, 'Signing with the issuer’s key');
+      const alg = signingAlg(header, 'Signing with this issuer’s key');
       s = await sign(alg, await issuerSigningKey(alg), input);
       break;
     }
@@ -75,7 +75,7 @@ export async function mint(
       s = '';
       break;
     case 'tampered': {
-      const alg = signingAlg(header, 'Signing with the issuer’s key');
+      const alg = signingAlg(header, 'Signing with this issuer’s key');
       const signedInput = `${h}.${encodeText(JSON.stringify(mode.signedPayload))}`;
       s = await sign(alg, await issuerSigningKey(alg), signedInput);
       break;

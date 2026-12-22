@@ -115,10 +115,10 @@ export async function verifyToken(token: string, options: VerifyOptions): Promis
       pass({
         id: 'key',
         label: 'Key',
-        detail: kid === undefined ? `There’s no \`kid\`, so this was checked with the issuer’s ${signingAlg} key.` : `\`${String(kid)}\` is in the JWKS.`,
+        detail: kid === undefined ? `There’s no \`kid\`, so this was checked with this issuer’s ${signingAlg} key.` : `\`${String(kid)}\` is in the JWKS.`,
       });
     } else if (candidates.length > 0) {
-      fail({ id: 'key', label: 'Key', detail: `\`${String(kid)}\` is the issuer’s ${candidates[0]!.alg} key, but \`alg\` says ${signingAlg}.` });
+      fail({ id: 'key', label: 'Key', detail: `\`${String(kid)}\` is this issuer’s ${candidates[0]!.alg} key, but \`alg\` says ${signingAlg}.` });
     } else if (header.jwk !== undefined) {
       fail({
         id: 'key',

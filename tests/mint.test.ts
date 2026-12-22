@@ -105,7 +105,7 @@ describe('hints', () => {
   });
 
   it('name the issuer’s keys', () => {
-    expect(headerHints({ kid: kidFor('ES256') }).kid).toBe('the issuer’s ES256 key');
-    expect(headerHints({ kid: 'other' }).kid).toBe('not one of the issuer’s keys');
+    expect(headerHints({ kid: kidFor('ES256') }).kid).toBe('this issuer’s ES256 key');
+    expect(headerHints({ kid: 'other' }).kid).toBe('not one of this issuer’s keys');
   });
 });

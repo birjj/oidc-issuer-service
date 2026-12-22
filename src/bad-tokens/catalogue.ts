@@ -175,7 +175,7 @@ export const BAD_TOKENS: BadToken[] = [
     bad: 'Reads the claims without ever verifying the token, e.g. by calling a library’s decode function instead of its verify function.',
     excerpt: {
       lines: [{ part: 'payload', key: 'sub', bad: true }],
-      signature: { text: 'RS256 with the issuer’s key, over the original payload' },
+      signature: { text: 'RS256 with this issuer’s key, over the original payload' },
     },
     apply: (s) => ({
       ...s,
@@ -206,7 +206,7 @@ export const BAD_TOKENS: BadToken[] = [
     bad: 'Trusts `alg` from the header, so anyone who downloads the public key can forge tokens. This happened to jsonwebtoken in CVE-2015-9235.',
     excerpt: {
       lines: [{ part: 'header', key: 'alg', bad: true }, { part: 'header', key: 'kid' }],
-      signature: { text: 'HMAC-SHA256, keyed with the issuer’s public key (PEM)', bad: true },
+      signature: { text: 'HMAC-SHA256, keyed with this issuer’s public key (PEM)', bad: true },
     },
     apply: (s) => ({
       ...s,
