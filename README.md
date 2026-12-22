@@ -9,6 +9,7 @@ A deliberately insecure OpenID Connect issuer for testing relying parties: write
 
 - **Mint** (`/`): edit a header and a Claim Set as JSON, pick how the token is signed, and copy the token. It is re-signed on every edit. Presets give GitHub Actions, GitLab CI and Kubernetes-shaped claims, and a share link keeps the whole state in the URL fragment.
 - **Bad tokens** (`/bad-tokens`): a catalogue of eleven mistakes that are easy to make when validating ID tokens (accepting expired tokens, `alg: none`, algorithm confusion, an embedded key…). Each comes with a freshly minted token a careful relying party rejects, and what careful and vulnerable relying parties do.
+- **Learn** (`/how-oidc-works`): an explainer on what a token is, how an app checks one, and how it travels in each flow.
 - **Every key explains itself**: click a dotted-underlined key such as `iat` or `kid`, in any editor or decoded token, for what it means and where it is defined.
 - **Authorization Requests** (`/authorize`): relying parties can log in against this issuer with the implicit flow (`response_type=id_token`, `response_mode` `fragment` or `form_post`). The page fills in `aud` from `client_id` and the request's `nonce`, and sends nothing back until you click. Any `redirect_uri` is accepted.
 - **Verify** (`/verify`): checks a token against this issuer's JWKS and names the Bad Token behind a rejection.
@@ -24,6 +25,7 @@ Signing happens in the browser with WebCrypto; there is no server. The pages are
 | `/private-jwks.json` | The matching private keys, so you can mint tokens with any JWT library |
 | `/authorize` | The authorization endpoint: implicit flow, GET only |
 | `/verify` | The Verifier |
+| `/how-oidc-works` | The explainer |
 | `/bad-tokens` | The Bad Tokens catalogue (`/traps` redirects here) |
 
 ## Development

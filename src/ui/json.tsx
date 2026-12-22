@@ -100,6 +100,11 @@ function DocKey({ raw }: { raw: string }) {
   );
 }
 
+/** Read-only JSON whose keys can be clicked for an explanation. */
+export function JsonBlock({ value, part, hints }: { value: unknown; part: 'header' | 'payload'; hints?: Hints }) {
+  return <pre class="code-block">{highlightJson(formatJson(value), { part, hints, keys: 'button' })}</pre>;
+}
+
 export const formatJson = (value: unknown) => JSON.stringify(value, null, 2);
 
 export type Parsed = { ok: true; value: Record<string, unknown> } | { ok: false; error: string };

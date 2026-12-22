@@ -22,6 +22,12 @@
   to = "/verify.html"
   status = 200
 
+# The explainer.
+[[redirects]]
+  from = "/how-oidc-works"
+  to = "/how-oidc-works.html"
+  status = 200
+
 # The Bad Tokens catalogue.
 [[redirects]]
   from = "/bad-tokens"

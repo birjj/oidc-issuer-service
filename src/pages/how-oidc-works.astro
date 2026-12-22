@@ -1,0 +1,180 @@
+---
+// An explainer: who is involved, what a token is, how it is checked, and how
+// it gets from the issuer to the app.
+import { characterOf } from '../guide/cast.ts';
+import FlowDiagram from '../guide/Flow.astro';
+import { FLOWS, type Character } from '../guide/flows.ts';
+import { PATHS } from '../issuer/metadata.ts';
+import Page from '../layouts/Page.astro';
+import { mint } from '../jwt/mint.ts';
+import { defaultHeader } from '../mint/presets.ts';
+import { ISSUER, nowSeconds, Rich } from '../ui/common.tsx';
+import { JsonBlock } from '../ui/json.tsx';
+
+const CAST: { character: Character; name: string; text: string }[] = [
+  { character: 'browser', name: 'You', text: 'Whoever wants to get in. Usually a person with a browser, but it can also be something like a CI job.' },
+  { character: 'issuer', name: 'The issuer', text: 'Knows who you are, and signs tokens that say so. Google, Microsoft Entra ID and GitHub Actions all have one. (This site is one too, but it signs whatever you tell it to.)' },
+  { character: 'token', name: 'The ID token', text: 'A short, signed note from the issuer. It says who you are, who the note is for, and when it expires.' },
+  { character: 'relying-party', name: 'The app', text: 'Lets you in if the token is good. The spec calls it the “relying party”, because it relies on the issuer to know who you are.' },
+];
+
+const CHECKS = [
+  { title: 'Find the issuer’s settings', text: 'They’re always at the same place: the issuer’s address, followed by `/.well-known/openid-configuration`.' },
+  { title: 'Get its public keys', text: 'The settings link to them (`jwks_uri`). Apps usually keep a copy, so they don’t have to ask every time.' },
+  { title: 'Check the signature', text: 'The `kid` in the token’s header says which key to use. If the signature matches, the token is from the issuer and hasn’t been changed.' },
+  { title: 'Check the claims', text: 'Is it from the right issuer (`iss`), meant for this app (`aud`), not expired (`exp`), and part of this login (`nonce`)?' },
+];
+
+// An example that looks like a login. Nobody needs it to be current.
+const now = nowSeconds();
+const header = defaultHeader();
+const payload = {
+  iss: ISSUER,
+  sub: 'user-1815',
+  aud: 'my-app',
+  iat: now,
+  exp: now + 3600,
+  nonce: 'n-0S6_WzA2Mj',
+  name: 'Ada Lovelace',
+};
+const example = await mint(header, payload, { kind: 'issuer' });
+---
+
+<Page
+  title="How OIDC works"
+  page="how-oidc-works"
+  description="What an OIDC token is, how an app checks one, and what happens in each of the login flows, explained with drawings."
+>
+  <div class="intro guide-intro">
+    <h1>How OIDC works</h1>
+    <p>
+      <strong>OIDC lets one system vouch for you to another.</strong> It’s what’s behind most “Log in with…” buttons, and
+      how a CI job can get into a cloud account without a password.
+    </p>
+  </div>
+
+  <section class="guide-section" aria-labelledby="cast">
+    <h2 id="cast" class="visually-hidden">Who’s involved</h2>
+    <ul class="cast">
+      {
+        CAST.map(({ character, name, text }) => (
+          <li class={character === 'token' ? 'is-token' : undefined}>
+            <img src={characterOf(character)} alt="" width="212" height="206" />
+            <h3>{name}</h3>
+            <p>{text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="guide-section" aria-labelledby="token">
+    <h2 id="token">What’s in a token</h2>
+    <p class="group-lead">
+      An ID token is a JWT: three pieces of encoded text with dots between them. It’s signed but not encrypted, so
+      anybody who gets hold of it can read it.
+    </p>
+    <div class="tool anatomy">
+      <div class="sheet">
+        <section class="part part-header">
+          <h3 class="part-label">Header</h3>
+          <p>How the token is signed, and with which key.</p>
+          <JsonBlock value={header} part="header" />
+        </section>
+        <section class="part part-payload">
+          <h3 class="part-label">Payload</h3>
+          <p>What the issuer says about you. Each line is called a claim, and you can click its name to see what it means.</p>
+          <JsonBlock value={payload} part="payload" />
+        </section>
+        <section class="part part-signature">
+          <h3 class="part-label">Signature</h3>
+          <p>
+            Made from the other two parts with the issuer’s private key. If a single character in them is changed, it no
+            longer matches.
+          </p>
+        </section>
+      </div>
+      <div class="token-panel">
+        <h3 class="panel-label">The same token, as it’s sent</h3>
+        <div class="token-box">
+          <p class="token">
+            <span class="t-header">{example.header}</span><span class="t-dot">.</span><span class="t-payload">{example.payload}</span><span class="t-dot">.</span><span class="t-signature">{example.signature}</span>
+          </p>
+        </div>
+        <div class="actions"><a class="button primary" href="/">Mint your own</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide-section" aria-labelledby="checks">
+    <h2 id="checks">How the app checks it</h2>
+    <p class="group-lead">
+      The app doesn’t have to ask the issuer about each token. All it needs is the issuer’s public keys, and it can find
+      those by itself.
+    </p>
+    <ol class="check-steps">
+      {
+        CHECKS.map(({ title, text }) => (
+          <li>
+            <h3>{title}</h3>
+            <p>
+              <Rich text={text} />
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="guide-aside">
+      You can look at <a href={PATHS.discovery}>this issuer’s settings</a> and <a href={PATHS.jwks}>its public keys</a>,
+      or see <a href={PATHS.badTokens}>what goes wrong</a> when an app gets one of the checks wrong.
+    </p>
+  </section>
+
+  <section class="guide-section" aria-labelledby="flows">
+    <h2 id="flows">How the token gets there</h2>
+    <p class="group-lead">
+      The way a token travels from the issuer to the app is called a flow. The main difference between them is what passes
+      through your browser.
+    </p>
+    <ul class="legend" aria-hidden="true">
+      <li><span class="legend-arrow arrow to-right through"></span> Through the one in the middle</li>
+      <li><span class="legend-arrow arrow to-right around"></span> Straight past it</li>
+    </ul>
+    {FLOWS.map((flow) => <FlowDiagram flow={flow} />)}
+    <p class="guide-aside">
+      There’s also a hybrid flow, which returns both a code and a token, but you’ll rarely need it. If you’ve heard of the
+      device flow or client credentials: those come from OAuth, which OIDC is built on top of.
+    </p>
+  </section>
+
+  <section class="guide-section" aria-labelledby="access-tokens">
+    <h2 id="access-tokens">ID token or access token?</h2>
+    <p class="group-lead">A login often gives the app both, and they’re easy to mix up.</p>
+    <div class="versus">
+      <div class="token-panel">
+        <h3>ID token</h3>
+        <p><strong>Says who you are.</strong> It’s meant for the app you’re logging in to, and it’s always a JWT.</p>
+      </div>
+      <div class="sheet">
+        <h3>Access token</h3>
+        <p>
+          <strong>Says what the app may do.</strong> It’s meant for an API that the app calls for you. It can look like
+          anything, so the app shouldn’t try to read it.
+        </p>
+      </div>
+    </div>
+    <p class="guide-aside">
+      So don’t send the ID token to an API. Its <code>aud</code> is the app, and an API that checks its tokens properly
+      will turn it down.
+    </p>
+  </section>
+
+  <section class="guide-section try-it" aria-labelledby="try-it">
+    <h2 id="try-it">Try it yourself</h2>
+    <div class="actions">
+      <a class="button primary" href="/">Mint a token</a>
+      <a class="button" href={PATHS.verify}>Verify a token</a>
+      <a class="button" href={PATHS.badTokens}>See the bad ones</a>
+    </div>
+  </section>
+</Page>

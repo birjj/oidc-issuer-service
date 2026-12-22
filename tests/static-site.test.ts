@@ -46,6 +46,7 @@ describe('the built static site', () => {
     ['/authorize?client_id=x&response_type=id_token', '<nav>'],
     ['/verify', '<h1>Verify an OIDC token</h1>'],
     ['/bad-tokens', 'Algorithm confusion'],
+    ['/how-oidc-works', 'Authorization code flow'],
   ])('serves the page %s', async (path, drawn) => {
     const res = await fetch(issuer + path);
     expect(res.status).toBe(200);
@@ -59,7 +60,7 @@ describe('the built static site', () => {
     expect(res.headers.get('location')).toBe('/bad-tokens');
   });
 
-  it.each(['/', '/verify', '/bad-tokens'])('describes %s to search engines and link previews', async (path) => {
+  it.each(['/', '/verify', '/bad-tokens', '/how-oidc-works'])('describes %s to search engines and link previews', async (path) => {
     const html = await (await fetch(issuer + path)).text();
     expect(html).toMatch(/<meta name="description" content="[^"]{50,}"/);
     expect(html).toContain(`<link rel="canonical" href="${issuer}${path}"`);

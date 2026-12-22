@@ -93,7 +93,7 @@ code { font-family: var(--font-mono); font-size: 0.9em; overflow-wrap: anywhere;
 
 /* Titles */
 
-h1, .bad-token-group > h2, .bad-token h3, .verdict-title {
+h1, .bad-token-group > h2, .bad-token h3, .verdict-title, .guide-section > h2 {
   margin: 0;
   font-family: var(--font-heading);
   font-weight: 500;
@@ -105,6 +105,7 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .intro { max-width: 560px; margin: 30px auto 34px; text-align: center; }
 .intro p { margin: 12px 0 0; text-wrap: balance; }
 .lone-title { margin: 30px auto 36px; }
+.guide-intro { max-width: 640px; }
 /* Comes after the tool. */
 .warning { max-width: 620px; margin: 32px auto 0; text-align: center; text-wrap: balance; }
 .intro strong, .warning strong { font-weight: 600; }
@@ -317,6 +318,93 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .ex-missing { font-style: italic; }
 .ex-prose { font: 15px/1.6 var(--font-sans); color: var(--part); }
 
+/* /how-oidc-works */
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.guide-section { margin-top: 88px; }
+.intro + .guide-section { margin-top: 44px; }
+.guide-section > h2 { font-size: 34px; text-align: center; }
+.guide-section .group-lead { max-width: 620px; margin-inline: auto; text-wrap: balance; }
+.guide-section p { text-wrap: pretty; }
+.guide-aside { max-width: 620px; margin: 32px auto 0; text-align: center; }
+
+.cast { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; text-align: center; }
+.cast img { width: 132px; height: 132px; object-fit: contain; object-position: bottom; }
+.cast h3, .check-steps h3, .flow h3, .versus h3 { margin: 0; font-family: var(--font-heading); font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
+.cast h3 { margin-top: 10px; font-size: 22px; }
+.cast p { margin: 6px 0 0; font-size: 15px; line-height: 1.55; }
+
+.anatomy { margin-top: 32px; }
+.anatomy .part p { margin: 0 0 8px; }
+.anatomy .token-panel { display: flex; flex-direction: column; }
+
+/* Numbered circles, for steps that come in order. */
+.check-steps, .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.check-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; margin-top: 36px; }
+.check-steps li::before, .step-text::before {
+  counter-increment: step;
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+}
+.check-steps h3 { margin-top: 12px; font-size: 20px; }
+.check-steps p { margin: 6px 0 0; font-size: 15px; line-height: 1.55; }
+
+/* A flow: three lanes, and a row for each step. The lanes' lines are drawn
+   by every row, so they are exactly as long as the steps. */
+.flow { margin-top: 56px; padding-top: 44px; border-top: 1px solid var(--line); }
+.flow h3 { font-size: 26px; }
+.flow-lead { margin: 6px 0 0; }
+.flow-after { margin: 20px 0 0; max-width: 620px; }
+.lanes, .steps li { display: grid; column-gap: 48px; }
+.lanes { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 0; width: calc((100% - 48px) * 0.533); margin-top: 20px; font-weight: 600; font-size: 15px; text-align: center; }
+.lanes img { display: block; width: 84px; height: auto; margin: 0 auto 6px; }
+.steps li { grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); }
+.step-diagram {
+  position: relative;
+  min-height: 92px;
+  background: linear-gradient(var(--line-strong), var(--line-strong)) 50% 0 / 2px 100% no-repeat;
+}
+.step-diagram::before, .step-diagram::after { content: ''; position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--line-strong); }
+.step-diagram::before { left: 16.667%; }
+.step-diagram::after { left: 83.333%; }
+.step-text { position: relative; margin: 0; padding: 22px 0 14px 44px; }
+.step-text::before { position: absolute; left: 0; top: 19px; }
+
+.arrow { position: absolute; z-index: 1; top: 56px; height: 0; border-top: 2px solid var(--ink); }
+.arrow::after { content: ''; position: absolute; top: -8px; border: 7px solid transparent; }
+.arrow.to-right::after { right: 0; border-left: 11px solid var(--ink); border-right: 0; }
+.arrow.to-left::after { left: 0; border-right: 11px solid var(--ink); border-left: 0; }
+/* Past the middle lane: a dot where it stops by, or a hop over it. */
+.arrow.through::before, .arrow.around::before { content: ''; position: absolute; left: 50%; }
+.arrow.through::before { top: -7px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--ink); }
+.arrow.around::before { top: -15px; width: 26px; height: 14px; margin-left: -14px; border: 2px solid var(--ink); border-bottom: 0; border-radius: 14px 14px 0 0; background: #ffffff; box-shadow: 0 3px 0 #ffffff; }
+.arrow-label { position: absolute; left: 50%; bottom: 13px; translate: -50% 0; padding: 0 6px; background: #ffffff; font-size: 14px; font-weight: 500; line-height: 1.3; white-space: nowrap; }
+.arrow.around .arrow-label { bottom: 20px; }
+.arrow-token { position: absolute; z-index: 1; left: 50%; top: -18px; width: 36px; height: auto; margin-left: -18px; }
+.arrow.around .arrow-token { left: 24%; }
+.arrow:has(.arrow-token) .arrow-label { bottom: 24px; }
+.step-here { position: absolute; z-index: 1; top: 50%; translate: -50% -50%; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 999px; background: #ffffff; font-size: 14px; font-weight: 500; line-height: 1.3; white-space: nowrap; }
+
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 36px; margin: 24px 0 0; padding: 0; list-style: none; font-size: 15px; }
+.legend li { display: flex; align-items: center; gap: 14px; }
+.legend-arrow { position: relative; top: 0; width: 84px; }
+
+.versus { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; }
+.versus > div { padding: 24px 28px 26px; }
+.versus h3 { font-size: 24px; }
+.versus p { margin: 8px 0 0; }
+.versus strong, .guide-section strong { font-weight: 600; }
+.try-it .actions { justify-content: center; }
+
 /* Explanations of JSON keys */
 
 .doc-mark { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 4px; }
@@ -387,6 +475,7 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
   .token-card { position: relative; top: 0; min-height: 0; }
   .token-column { margin-top: 116px; }
   .verify-panel { margin-top: 150px; }
+  .cast, .check-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .line-up { row-gap: 18px; }
   .line-up a { width: calc(100% / 6); }
 }
@@ -410,6 +499,18 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
   .good-bad { grid-template-columns: 1fr; }
   .line-up a { width: 25%; font-size: 13px; }
   .line-up img { width: 74px; }
+  .guide-section { margin-top: 64px; }
+  .guide-section > h2 { font-size: 28px; }
+  .cast { gap: 28px 18px; }
+  .cast img { width: 104px; height: 104px; }
+  .versus { grid-template-columns: 1fr; }
+  /* The diagram takes the full width, with the text of each step under its arrow. */
+  .lanes { width: 100%; }
+  .lanes img { width: 68px; }
+  .steps li { grid-template-columns: minmax(0, 1fr); }
+  .step-diagram { min-height: 82px; }
+  .step-text { padding: 14px 0 20px 42px; }
+  .step-text::before { top: 11px; }
   .bad-token-group { margin-top: 48px; }
   .bad-token { margin-top: 30px; padding-top: 30px; }
   .check { grid-template-columns: 20px minmax(0, 1fr); }
@@ -418,7 +519,8 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
 }
 
 @media (max-width: 440px) {
-  .brand-rest { display: none; }
+  /* Four links leave no room for the host at all: the coin stands in for it. */
+  .brand-name { display: none; }
 }
 
 @media (max-width: 350px) {
