@@ -1,50 +1,55 @@
 # Design
 
-The agreed design for the site, from five rounds of mockups on the design canvas (https://claude.ai/artifact/YZZoSgKTNEpNwFm3taV2dr). The canvas shows the Mint page and `/authorize`; this file records the decisions so they outlive it.
+The agreed design for the site. It was worked out in mockups on a design canvas (https://claude.ai/artifact/J9kRP9iqR4Kc7JKppRRyRo, the page "Tool first, round 5"); this file records the decisions so they outlive it.
 
 ## Rules
 
-1. **One tool per page.** Mint, `/authorize` and `/verify` are tools; the Bad Tokens catalogue is a page of its own, `/bad-tokens`. Mint and `/authorize` use the full width (max 1120 px); `/verify` and `/bad-tokens` are a single centered column (max 820 px).
-2. **Input and output are separate boxes, side by side.** One card holds the inputs (Presets, Header, Payload, Signature); the token is shown in its own card to the right and stays in view while the inputs scroll. Below 900 px they stack, token below. Both cards look the same: being separate is enough.
-3. **The input follows the token's structure.** Header and Payload are JSON editors. Signature is UI, not JSON: a "Signed with" key picker. The computed signature appears only in the token.
-4. **Each part has a colour.** Header amber, Payload blue, Signature green, in the section labels, the JSON values and the token segments, including the token typed or pasted into `/verify`. The token card has a small legend.
-5. **Blue means do or follow; red means danger.** Red is only for the warning, the lines that make a Bad Token bad, and what a vulnerable relying party does.
-6. **The token is always live.** There is no Mint button: the token is re-signed on every edit. The primary button (Copy token, or Mint and return on `/authorize`) always comes last.
-7. **Say less.** The title is just "Mint an OIDC token", with no subheader. No labels that explain the obvious (claim counts, "every field can be edited"). No line numbers in the editors. Small grey hints next to claims are fine where they help: a readable time next to `iat`/`exp`, and "from client_id" or "from the request" on `/authorize`.
-8. **Keys explain themselves.** Every top-level header member and claim with a known meaning has a dashed underline under its name (not its quotes). Clicking it (pointer cursor; in an editor it does not move the caret) opens a small popover: the key, what it stands for, one or two plain sentences, and where it is defined. Escape, pressing anywhere else (it closes on the press, not the release), typing, or scrolling the key out of view closes it; otherwise it follows the key. Keys the site doesn't know are left plain. The copy lives in `src/claims/glossary.ts`.
+1. **One tool per page.** Mint, `/authorize` and `/verify` are tools; the Bad Tokens catalogue is a page of its own, `/bad-tokens`. The tool should fit on a laptop screen (1280×800) without scrolling where its content allows it.
+2. **One grid.** Every page is at most 1120 px wide, with the same two columns: what you read or edit on the left, the token on the right. Below 1040 px they stack.
+3. **Yellow is the token.** Whatever holds a token sits on a yellow panel, with the token itself on white so it stays easy to read. What you edit or read is a white sheet with a thin line around it.
+4. **Each part has a colour.** Header brown, Payload blue, Signature plum, in the section labels, the JSON values and the token segments, including the token typed or pasted into `/verify`.
+5. **Red means something is wrong.** It is for the warning, the cross icon, and the note next to a line that makes a token bad. The rest of such a line keeps its normal colours on a red tint.
+6. **The input follows the token's structure.** Header and Payload are JSON editors. Signature is UI, not JSON: a key picker. The computed signature appears only in the token.
+7. **The token is always live.** There is no Mint button: the token is re-signed on every edit. The primary button (Copy token, or Mint and return on `/authorize`) always comes first.
+8. **Say less.** No labels that explain the obvious (claim counts, "every field can be edited"). No line numbers in the editors. Small muted hints next to claims are fine where they help: a readable time next to `iat`/`exp`, and "from client_id" or "from the request" on `/authorize`.
+9. **Keys explain themselves.** Every top-level header member and claim with a known meaning has a dotted underline under its name (not its quotes). Clicking it (pointer cursor; in an editor it does not move the caret) opens a small popover: the key, what it stands for, one or two plain sentences, and where it is defined. Escape, pressing anywhere else (it closes on the press, not the release), typing, or scrolling the key out of view closes it; otherwise it follows the key. Keys the site doesn't know are left plain. The copy lives in `src/claims/glossary.ts`.
+10. **The drawings are the only decoration.** The coin peeks over the token panel on the tools, and each Bad Token has its own character. Everything else stays plain. They are in `src/illustrations`; a Bad Token's drawing is named after its id.
 
 ## Tokens
 
-- **Type:** Inter for UI and prose, JetBrains Mono for anything that ends up in a token.
-- **Neutrals:** ink `#0F1115`, text `#2B2F36`, muted `#636B78`, page `#F6F7F9`, card `#FFFFFF`, lines `#E3E6EB` / `#DADDE3`.
-- **Accent:** `#3355E0`. Danger `#C9302C` (ink `#A3221D`, tint `#FDF3F2`, line `#F0C5C2`).
-- **Parts:** Header `#A14E00` (dot `#D97706`), Payload `#2453D6`, Signature `#047857` (dot `#059669`).
-- **Shape:** card radius 16, box 10, control 9, pill fully round. Controls 28–40 px tall.
+- **Type:** Fraunces for titles (one weight, cut down to Latin, in `src/fonts`), Figtree for UI and prose, JetBrains Mono for anything that ends up in a token.
+- **Neutrals:** ink `#24211D`, muted `#5F5850`, page `#FFFFFF`, lines `#E4DDCF` / `#CDC4B1`.
+- **Token:** panel `#FFEFC0`, line `#CDBF98`, coin `#F5CB62`.
+- **Danger:** `#B4301B`, tint `#FDE6DE`. Success `#2C6A37`, for a valid token.
+- **Parts:** Header `#7D5200`, Payload `#2647AB`, Signature `#8A2A5B`.
+- **Shape:** panel radius 16, control 10. Controls are 44 px tall (Preset pills 38 px with a mouse-sized screen).
 
 ## Pages
 
 - **`/` (Mint):**
-  1. Header bar: wordmark and nav (Mint, Verify, Bad tokens), always on one line. On phones the wordmark is only the first part of the host (`oidc`).
-  2. The title, then the one-line warning.
-  3. Left, the input card: Preset pills (Minimal, GitHub Actions, GitLab CI, Kubernetes service account; Minimal is selected on a fresh page), then Header, Payload and Signature.
-  4. On the right, the token card: the coloured token with its legend, and the actions (Verify this token, Copy share link, Copy token).
+  1. Header bar: a coin, the host and the nav (Mint, Verify, Bad tokens), always on one line. On phones only the first part of the host is shown (`oidc`).
+  2. The title and the warning, centered.
+  3. Left, the input sheet: Presets (Minimal, GitHub Actions, GitLab CI, Kubernetes service account; Minimal is selected on a fresh page), Header, Payload and Signature.
+  4. On the right, the token panel: the coloured token and the actions (Copy token, Copy share link, Verify this token). It is as tall as the inputs when they fit on the screen, and otherwise stays in view while they scroll.
   5. Footer links: Discovery document, JWKS, Private keys, Source.
-- **`/authorize`:** the same input and token cards. Above the inputs are three facts about the request: where it returns to, the response type and mode, and `state`. `aud` and `nonce` are filled in from the request and marked. The actions are "Deny and return an error", Copy token, and "Mint and return to <host>".
-- **`/verify`:** verifies this Issuer's tokens only, and names the Bad Token behind a rejection. Built in the same language without a mockup: a token box, then a verdict card ("Valid token" in green, or "Rejected: <Bad Token>" in red with the Bad Token linked) listing each check (algorithm, key, signature, issuer, expiry, not before; audience and nonce are shown but left to the relying party), then the decoded header and payload. "Verify this token" on the Mint page opens it with `#token=`.
+- **`/authorize`:** the same input sheet and token panel. Above the Presets are three facts about the request: where it returns to, the response type and mode, and `state`. `aud` and `nonce` are filled in from the request and marked. The actions are "Mint and return to <host>", Copy token, and "Deny and return an error".
+- **`/verify`:** verifies this Issuer's tokens only, and names the Bad Token behind a rejection. A token box on a yellow panel, then two sheets: the verdict ("Valid token" in green, or "Rejected: <Bad Token>" with the Bad Token linked in red) with each check (algorithm, key, signature, issuer, expiry, not before; audience and nonce are shown but left to the relying party), and the decoded header and payload. "Verify this token" on the Mint page opens it with `#token=`.
 - **`/bad-tokens`:** the Bad Tokens catalogue, below. Neither Mint nor `/authorize` has a Bad Token picker: "Edit" on a Bad Token opens Mint with its token, and a short note there names the Bad Token until the Author edits.
 
 ## Bad Tokens catalogue
 
-`/bad-tokens` is a catalogue of tokens that a relying party should reject, each with a mistake that is easy to miss. The old URL, `/traps`, redirects there. It has no index: after the title (with no subheader, like the other pages) come two groups, each a heading with a one-line lead:
+`/bad-tokens` is a catalogue of tokens that a relying party should reject, each with a mistake that is easy to miss. The old URL, `/traps`, redirects there. Below the title all the characters stand in a row, which doubles as the table of contents (four to a row on a phone). Then come two groups, each a heading with a one-line lead:
 - **Claims:** "These are signed correctly by this issuer, but one of the claims is wrong."
 - **Signature:** "The claims look fine here, but the signature can’t be trusted."
 
-Each Bad Token is a card:
+Each Bad Token has the explanation on the left:
 1. The name and its one-line description.
-2. An excerpt of just the lines that make the token bad, under small part labels (Header, Payload, Signature). Bad lines have a red tint and a red left rule; each line can carry a grey hint ("expired 60 min ago", "not in the JWKS", `signed as "test-subject"`).
-3. Its actions: Verify, Edit (opens it in Mint), and Copy token. The token itself is not shown.
-4. The plain explanation.
-5. "A careful relying party" and "A vulnerable one" side by side (stacked on a phone), the latter in red.
+2. The plain explanation.
+3. "A careful relying party" (with a check mark) and "A vulnerable one" (with a red cross) side by side, stacked on a phone.
+
+And its token on the right, on a yellow panel:
+1. An excerpt of just the lines that make the token bad, under small part labels (Header, Payload, Signature). Bad lines have a red tint and a red left rule; each line can carry a hint ("expired 60 min ago", "not in the JWKS", `signed as "test-subject"`), which is red on a bad line. The token itself is not shown.
+2. Its actions: Copy token, Verify, and Edit (opens it in Mint).
 
 Every token is minted when the page opens, from the Minimal Preset with fresh times, so it is always current. Each Bad Token starts from a clean token (correct `iss`, fresh times, the issuer's RS256 key), so it shows one flaw only. `/bad-tokens#<id>` links to a Bad Token; the Verifier links there when it names one.
 

@@ -64,15 +64,15 @@ export default function MintTool({ state, minted, now }: Props) {
         minter={minter}
         actions={
           <>
-            <a class={`button${token ? '' : ' disabled'}`} href={token ? `${PATHS.verify}#token=${token}` : undefined}>
-              Verify this token
-            </a>
-            <button type="button" class="button" onClick={() => copy('share', `${ISSUER}/${share}`)}>
-              {copied === 'share' ? 'Copied' : 'Copy share link'}
-            </button>
             <button type="button" class="button primary" disabled={!token} onClick={() => token && copy('token', token)}>
               {copied === 'token' ? 'Copied' : 'Copy token'}
             </button>
+            <button type="button" class="button" onClick={() => copy('share', `${ISSUER}/${share}`)}>
+              {copied === 'share' ? 'Copied' : 'Copy share link'}
+            </button>
+            <a class={`button${token ? '' : ' disabled'}`} href={token ? `${PATHS.verify}#token=${token}` : undefined}>
+              Verify this token
+            </a>
           </>
         }
       />

@@ -5,54 +5,72 @@
 import BadTokenExample, { mintExample } from '../islands/BadTokenExample.tsx';
 import Page from '../layouts/Page.astro';
 import { BAD_TOKENS } from '../bad-tokens/catalogue.ts';
-import { nowSeconds, Rich } from '../ui/common.tsx';
+import { Icon, nowSeconds, Rich } from '../ui/common.tsx';
 
 const GROUPS = [
   { id: 'claims', title: 'Claims', lead: 'These are signed correctly by this issuer, but one of the claims is wrong.' },
   { id: 'signature', title: 'Signature', lead: 'The claims look fine here, but the signature can’t be trusted.' },
 ] as const;
 
+// Each Bad Token has a character, named after its id.
+const drawings = import.meta.glob<string>('../illustrations/*.svg', { query: '?url', import: 'default', eager: true });
+const drawingOf = (id: string) => {
+  const src = drawings[`../illustrations/${id}.svg`];
+  if (!src) throw new Error(`No drawing for the Bad Token ${id}`);
+  return src;
+};
+
 const now = nowSeconds();
 const examples = new Map(await Promise.all(BAD_TOKENS.map(async (badToken) => [badToken.id, await mintExample(badToken, now)] as const)));
 ---
 
 <Page title="Bad tokens" page="bad-tokens">
-  <h1>Bad tokens</h1>
+  <h1 class="lone-title">Bad tokens</h1>
+  <nav class="line-up" aria-label="Bad tokens">
+    {
+      BAD_TOKENS.map((badToken) => (
+        <a href={`#${badToken.id}`}>
+          <img src={drawingOf(badToken.id)} alt="" width="314" height="296" />
+          {badToken.name}
+        </a>
+      ))
+    }
+  </nav>
   {
     GROUPS.map((group) => (
       <section class="bad-token-group" aria-labelledby={`group-${group.id}`}>
         <h2 id={`group-${group.id}`}>{group.title}</h2>
         <p class="group-lead">{group.lead}</p>
         {BAD_TOKENS.filter((badToken) => badToken.group === group.id).map((badToken) => (
-          <article class="card bad-token-card" id={badToken.id} aria-labelledby={`${badToken.id}-name`}>
-            <header>
+          <article class="bad-token" id={badToken.id} aria-labelledby={`${badToken.id}-name`}>
+            <div>
               <h3 id={`${badToken.id}-name`}>{badToken.name}</h3>
               <p class="bad-token-description">
                 <Rich text={badToken.description} />
               </p>
-            </header>
-            <BadTokenExample client:load id={badToken.id} example={examples.get(badToken.id)!} />
-            <p class="bad-token-explanation">
-              <Rich text={badToken.explanation} />
-            </p>
-            <div class="good-bad">
-              <div class="good">
-                <h4>
-                  <span aria-hidden="true">✓</span> A careful relying party
-                </h4>
-                <p>
-                  <Rich text={badToken.good} />
-                </p>
-              </div>
-              <div class="bad">
-                <h4>
-                  <span aria-hidden="true">✕</span> A vulnerable one
-                </h4>
-                <p>
-                  <Rich text={badToken.bad} />
-                </p>
+              <p class="bad-token-explanation">
+                <Rich text={badToken.explanation} />
+              </p>
+              <div class="good-bad">
+                <div>
+                  <h4>
+                    <Icon kind="pass" /> A careful relying party
+                  </h4>
+                  <p>
+                    <Rich text={badToken.good} />
+                  </p>
+                </div>
+                <div>
+                  <h4>
+                    <Icon kind="fail" /> A vulnerable one
+                  </h4>
+                  <p>
+                    <Rich text={badToken.bad} />
+                  </p>
+                </div>
               </div>
             </div>
+            <BadTokenExample client:load id={badToken.id} example={examples.get(badToken.id)!} />
           </article>
         ))}
       </section>

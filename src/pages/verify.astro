@@ -1,9 +1,15 @@
 ---
 import Verifier from '../islands/Verifier.tsx';
+import { PATHS } from '../issuer/metadata.ts';
 import Page from '../layouts/Page.astro';
 ---
 
 <Page title="Verify an OIDC token" page="verify">
-  <h1>Verify an OIDC token</h1>
+  <div class="intro">
+    <h1>Verify an OIDC token</h1>
+    <p>
+      Checked against <a href={PATHS.jwks}>this issuer’s JWKS</a>, the same way a careful relying party would do it.
+    </p>
+  </div>
   <Verifier client:load />
 </Page>

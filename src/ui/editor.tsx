@@ -34,7 +34,6 @@ function Editor({ id, label, part, value, onInput, hints, error }: Props) {
   return (
     <section class={`part part-${part}`}>
       <label class="part-label" for={id}>
-        <span class="dot" />
         {label}
       </label>
       <div class={`editor${error ? ' has-error' : ''}`}>

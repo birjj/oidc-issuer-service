@@ -20,6 +20,21 @@ export function Warning() {
   );
 }
 
+const ICON_PATHS = {
+  pass: 'M4 10.5L8.2 14.7L16 6',
+  fail: 'M5.5 5.5L14.5 14.5M14.5 5.5L5.5 14.5',
+  skip: 'M6 10H14',
+};
+
+/** A check mark, a cross, or a dash for what wasn't checked. */
+export function Icon({ kind, label }: { kind: keyof typeof ICON_PATHS; label?: string }) {
+  return (
+    <svg class={`icon icon-${kind}`} viewBox="0 0 20 20" {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' })}>
+      <path d={ICON_PATHS[kind]} />
+    </svg>
+  );
+}
+
 /** Copies text and reports which button did it, for a moment. */
 export function useCopy() {
   const [copied, setCopied] = useState<string>();

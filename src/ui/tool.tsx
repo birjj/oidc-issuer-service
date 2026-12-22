@@ -5,6 +5,7 @@ import { headerHints, payloadHints } from '../mint/hints.ts';
 import { PRESETS } from '../mint/presets.ts';
 import { PATHS } from '../issuer/metadata.ts';
 import { badTokenById } from '../bad-tokens/catalogue.ts';
+import peekMint from '../illustrations/peek-mint.svg?url';
 import { Rich } from './common.tsx';
 import { JsonEditor } from './editor.tsx';
 import { SIGNING_CHOICES, type Minter, type RequestValues, type SigningChoice } from './minter.ts';
@@ -19,10 +20,9 @@ export function InputCard({ minter, request, before }: { minter: Minter; request
   );
   const badToken = minter.activeBadToken ? badTokenById(minter.activeBadToken) : undefined;
   return (
-    <section class="card input-card" id="tool" aria-label="Token inputs">
+    <section class="sheet input-card" id="tool" aria-label="Token inputs">
       {before}
       <div class="presets" role="group" aria-label="Presets">
-        <span class="presets-label">Preset</span>
         {PRESETS.map((preset) => (
           <button
             type="button"
@@ -58,14 +58,13 @@ export function InputCard({ minter, request, before }: { minter: Minter; request
         error={minter.payload.ok ? undefined : minter.payload.error}
       />
       <section class="part part-signature">
-        <label class="part-label" for="signing">
-          <span class="dot" />
-          Signature
-        </label>
-        <div class="signing">
+        <h2 class="part-label">
+          Signature{' '}
           <span class="signing-label" id="signing-label">
-            Signed with
+            signed with
           </span>
+        </h2>
+        <div class="signing">
           <select
             id="signing"
             aria-labelledby="signing-label"
@@ -82,45 +81,39 @@ export function InputCard({ minter, request, before }: { minter: Minter; request
   );
 }
 
+/** Somebody behind a yellow panel, holding on to its top edge. */
+export function Peeker({ src }: { src: string }) {
+  return <img class="peeker" src={src} alt="" width="236" height="196" />;
+}
+
 export function TokenCard({ minter, actions }: { minter: Minter; actions: ComponentChildren }) {
   const { result } = minter;
   return (
-    <section class="card token-card" aria-label="Token">
-      <div class="token-head">
-        <h2>Token</h2>
-        <ul class="legend" aria-label="Legend">
-          <li class="part-header">
-            <span class="dot" />
-            Header
-          </li>
-          <li class="part-payload">
-            <span class="dot" />
-            Payload
-          </li>
-          <li class="part-signature">
-            <span class="dot" />
-            Signature
-          </li>
-        </ul>
-      </div>
-      {result.ok === false ? (
-        <p class="token-error" role="alert">
-          {result.error}
-        </p>
-      ) : (
-        <p class="token" data-testid="token" aria-busy={result.ok === 'pending'}>
-          {result.ok === true && (
-            <>
-              <span class="t-header">{result.minted.header}</span>
-              <span class="t-dot">.</span>
-              <span class="t-payload">{result.minted.payload}</span>
-              <span class="t-dot">.</span>
-              <span class="t-signature">{result.minted.signature}</span>
-            </>
+    <div class="token-column">
+      <section class="token-panel token-card" aria-label="Token">
+        <Peeker src={peekMint} />
+        <h2 class="panel-label">Token</h2>
+        <div class="token-box">
+          {result.ok === false ? (
+            <p class="token-error" role="alert">
+              {result.error}
+            </p>
+          ) : (
+            <p class="token" data-testid="token" aria-busy={result.ok === 'pending'}>
+              {result.ok === true && (
+                <>
+                  <span class="t-header">{result.minted.header}</span>
+                  <span class="t-dot">.</span>
+                  <span class="t-payload">{result.minted.payload}</span>
+                  <span class="t-dot">.</span>
+                  <span class="t-signature">{result.minted.signature}</span>
+                </>
+              )}
+            </p>
           )}
-        </p>
-      )}
-      <div class="actions">{actions}</div>
-    </section>
+        </div>
+        <div class="actions">{actions}</div>
+      </section>
+    </div>
   );
 }

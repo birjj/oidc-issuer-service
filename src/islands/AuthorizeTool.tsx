@@ -74,10 +74,12 @@ function RequestPage({ request }: { request: AuthorizationRequest }) {
 
   return (
     <>
-      <h1>
-        Mint a token for <span class="client-id">{request.clientId}</span>
-      </h1>
-      <Warning />
+      <div class="intro">
+        <h1>
+          Mint a token for <span class="client-id">{request.clientId}</span>
+        </h1>
+        <Warning />
+      </div>
       <div class="tool">
         <InputCard minter={minter} request={values} before={<Facts target={request} responseType="id_token" />} />
         <TokenCard
@@ -86,21 +88,21 @@ function RequestPage({ request }: { request: AuthorizationRequest }) {
             <>
               <button
                 type="button"
-                class="button"
-                onClick={() => sendResponse(errorResponse(request, 'access_denied', 'The request was denied on the issuer page.'))}
+                class="button primary"
+                disabled={!token}
+                onClick={() => token && sendResponse(tokenResponse(request, token))}
               >
-                Deny and return an error
+                Mint and return to {host}
               </button>
               <button type="button" class="button" disabled={!token} onClick={() => token && copy('token', token)}>
                 {copied === 'token' ? 'Copied' : 'Copy token'}
               </button>
               <button
                 type="button"
-                class="button primary"
-                disabled={!token}
-                onClick={() => token && sendResponse(tokenResponse(request, token))}
+                class="button"
+                onClick={() => sendResponse(errorResponse(request, 'access_denied', 'The request was denied on the issuer page.'))}
               >
-                Mint and return to {host}
+                Deny and return an error
               </button>
             </>
           }
@@ -113,8 +115,8 @@ function RequestPage({ request }: { request: AuthorizationRequest }) {
 function ErrorPage({ target, clientId, error, description }: { target?: ResponseTarget; clientId?: string; error: string; description: string }) {
   return (
     <>
-      <h1>{target ? 'There’s a problem with this request' : 'This request can’t be answered'}</h1>
-      <section class="card request-error">
+      <h1 class="lone-title">{target ? 'There’s a problem with this request' : 'This request can’t be answered'}</h1>
+      <section class="sheet request-error">
         {target && <Facts target={target} />}
         <p>
           <code class="error-code">{error}</code> {description}
