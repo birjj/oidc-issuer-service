@@ -10,16 +10,24 @@ import mono400 from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-n
 import fraunces from '../fonts/fraunces-heading.woff2?url';
 import coin from '../illustrations/coin.svg?url';
 import { PATHS } from '../issuer/metadata.ts';
-import { ISSUER_HOST, SOURCE_URL } from '../ui/common.tsx';
+import { ISSUER, ISSUER_HOST, SOURCE_URL } from '../ui/common.tsx';
 
 type Page = 'mint' | 'verify' | 'authorize' | 'bad-tokens';
 
 interface Props {
   title: string;
-  page: Page;
+  /** Left out on pages that aren't in the nav. */
+  page?: Page;
+  /**
+   * For search results and link previews. A page without one is private: it
+   * stays out of search results and doesn't tell other sites its address.
+   */
+  description?: string;
 }
 
-const { title, page } = Astro.props;
+const { title, page, description } = Astro.props;
+// Where the page lives, as the Issuer writes it: no trailing slash or `.html`.
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/^\/index$/, '/');
 // Phones only have room for the first part of the host, e.g. "oidc".
 const [hostName, ...rest] = ISSUER_HOST.split('.');
 const hostRest = rest.map((part) => `.${part}`).join('');
@@ -36,7 +44,32 @@ const nav: [string, string, Page][] = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    {
+      description ? (
+        <>
+          <meta name="description" content={description} />
+          <link rel="canonical" href={ISSUER + path} />
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content={ISSUER_HOST} />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content={ISSUER + path} />
+          <meta property="og:image" content={`${ISSUER}/og.png`} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content="A coin with a face, peeking over a panel with an OIDC token on it." />
+          <meta name="twitter:card" content="summary_large_image" />
+        </>
+      ) : (
+        <>
+          <meta name="robots" content="noindex" />
+          <meta name="referrer" content="no-referrer" />
+        </>
+      )
+    }
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href={coin} />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {[fraunces, figtree, mono400].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
   </head>
   <body>

@@ -338,6 +338,11 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
 .keytip-title { font-weight: 600; }
 .keytip-title code { margin-right: 4px; font-weight: 400; }
 
+/* 404 */
+
+.not-found img { width: 280px; max-width: 80%; height: auto; margin-bottom: 14px; }
+.not-found .button { margin-top: 22px; }
+
 /* /authorize */
 
 .facts { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0; padding: 18px 26px; border-bottom: 1px solid var(--line); }

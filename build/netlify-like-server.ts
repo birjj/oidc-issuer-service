@@ -1,7 +1,8 @@
 // A tiny static server that behaves like Netlify for what the Issuer relies
 // on: it applies `_headers` and the redirects in `netlify.toml`, and like
-// Netlify it falls back to application/octet-stream for files without a
-// known extension. That way the tests exercise the real deploy config.
+// Netlify it serves 404.html for unknown addresses and falls back to
+// application/octet-stream for files without a known extension. That way
+// the tests exercise the real deploy config.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -13,6 +14,8 @@ const MIME: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
 };
 
@@ -77,7 +80,8 @@ export async function startNetlifyLikeServer(opts: {
     }
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
     if (!existsSync(file)) {
-      res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found');
+      const notFound = join(root, '404.html');
+      res.writeHead(404, { 'Content-Type': MIME['.html'] }).end(existsSync(notFound) ? readFileSync(notFound) : 'Not found');
       return;
     }
     res.setHeader('Content-Type', MIME[extname(file)] ?? 'application/octet-stream');

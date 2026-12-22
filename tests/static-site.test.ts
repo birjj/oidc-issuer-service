@@ -59,6 +59,38 @@ describe('the built static site', () => {
     expect(res.headers.get('location')).toBe('/bad-tokens');
   });
 
+  it.each(['/', '/verify', '/bad-tokens'])('describes %s to search engines and link previews', async (path) => {
+    const html = await (await fetch(issuer + path)).text();
+    expect(html).toMatch(/<meta name="description" content="[^"]{50,}"/);
+    expect(html).toContain(`<link rel="canonical" href="${issuer}${path}"`);
+    expect(html).toContain(`<meta property="og:url" content="${issuer}${path}"`);
+    expect(html).toContain(`<meta property="og:image" content="${issuer}/og.png"`);
+    expect(html).not.toContain('noindex');
+  });
+
+  it('keeps /authorize out of search results, and its address to itself', async () => {
+    const html = await (await fetch(issuer + '/authorize')).text();
+    expect(html).toContain('<meta name="robots" content="noindex"');
+    expect(html).toContain('<meta name="referrer" content="no-referrer"');
+    expect(html).not.toContain('og:');
+  });
+
+  it.each([
+    ['/og.png', 'image/png'],
+    ['/apple-touch-icon.png', 'image/png'],
+    ['/favicon.ico', 'image/x-icon'],
+  ])('serves %s', async (path, type) => {
+    const res = await fetch(issuer + path);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe(type);
+  });
+
+  it('serves its own page for addresses that don’t exist', async () => {
+    const res = await fetch(issuer + '/nope/nothing');
+    expect(res.status).toBe(404);
+    expect(await res.text()).toContain('There’s nothing here');
+  });
+
   it('draws the Mint tool with a token at build time', async () => {
     const html = await (await fetch(issuer + '/')).text();
     expect(html).toMatch(/<span class="t-header">eyJ[\w-]+<\/span>/);
