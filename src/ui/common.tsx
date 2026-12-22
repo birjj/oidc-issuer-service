@@ -13,7 +13,12 @@ export function Rich({ text }: { text: string }) {
 
 /** What the site is, for under the title of the pages that mint. */
 export function About() {
-  return <p>This site is an OIDC issuer that signs any claims you like. Use it to test anything that takes an OIDC token.</p>;
+  return (
+    <p>
+      <strong>This OIDC issuer signs whatever you tell it to.</strong> Use it to test how a system handles OIDC tokens,
+      including the ones it should reject.
+    </p>
+  );
 }
 
 export function Warning() {

@@ -44,7 +44,7 @@ export function payloadHints(
 export function headerHints(header: Record<string, unknown>): Hints {
   const hints: Hints = {};
   const alg = SIGNING_ALGS.find((a) => kidFor(a) === header.kid);
-  if (alg) hints.kid = `the issuer’s ${alg} key`;
-  else if (typeof header.kid === 'string') hints.kid = 'not one of the issuer’s keys';
+  if (alg) hints.kid = `this issuer’s ${alg} key`;
+  else if (typeof header.kid === 'string') hints.kid = 'not one of this issuer’s keys';
   return hints;
 }

@@ -28,7 +28,7 @@ The agreed design for the site. It was worked out in mockups on a design canvas 
 
 - **`/` (Mint):**
   1. Header bar: a coin, the host and the nav (Mint, Verify, Bad tokens), always on one line. On phones only the first part of the host is shown (`oidc`).
-  2. The title and one sentence on what the site is, centered.
+  2. The title, and what the site is in two sentences with the first in bold, centered.
   3. Left, the input sheet: Presets (Minimal, GitHub Actions, GitLab CI, Kubernetes service account; Minimal is selected on a fresh page), Header, Payload and Signature.
   4. On the right, the token panel: the coloured token and the actions (Copy token, Copy share link, Verify this token). It is as tall as the inputs when they fit on the screen, and otherwise stays in view while they scroll.
   5. The warning, centered below both.
