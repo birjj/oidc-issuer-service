@@ -66,7 +66,6 @@ function Excerpt({ badToken, state, now }: { badToken: BadToken; state: EditorSt
     lastPart = part;
     rows.push(
       <div class={`ex-part part-${part}`}>
-        <span class="dot" />
         {PART_NAMES[part]}
       </div>,
     );
@@ -129,19 +128,19 @@ export default function BadTokenExample({ id, example: built }: { id: string; ex
   })}`;
 
   return (
-    <>
+    <div class="token-panel">
       <Excerpt badToken={badToken} state={state} now={example.now} />
-      <div class="bad-token-actions">
-        <a class="text-button" href={`${PATHS.verify}#token=${minted.token}`}>
-          Verify
-        </a>
-        <a class="text-button" href={editLink}>
-          Edit
-        </a>
-        <button type="button" class="button small" onClick={() => copy('token', minted.token)}>
+      <div class="actions">
+        <button type="button" class="button primary" onClick={() => copy('token', minted.token)}>
           {copied === 'token' ? 'Copied' : 'Copy token'}
         </button>
+        <a class="button" href={`${PATHS.verify}#token=${minted.token}`}>
+          Verify
+        </a>
+        <a class="button" href={editLink}>
+          Edit
+        </a>
       </div>
-    </>
+    </div>
   );
 }

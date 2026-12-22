@@ -12,7 +12,9 @@ const minted = await mint(state.header, state.payload, state.signing);
 ---
 
 <Page title="Mint an OIDC token" page="mint">
-  <h1>Mint an OIDC token</h1>
-  <Warning />
+  <div class="intro">
+    <h1>Mint an OIDC token</h1>
+    <Warning />
+  </div>
   <MintTool client:load state={state} minted={minted} now={now} />
 </Page>

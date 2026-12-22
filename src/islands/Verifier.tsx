@@ -7,21 +7,23 @@ import { PATHS } from '../issuer/metadata.ts';
 import { headerHints, payloadHints } from '../mint/hints.ts';
 import { badTokenById } from '../bad-tokens/catalogue.ts';
 import { verifyToken, type Check, type Verification } from '../verify/verify.ts';
-import { ISSUER, nowSeconds, Rich } from '../ui/common.tsx';
+import peekVerify from '../illustrations/peek-verify.svg?url';
+import { Icon, ISSUER, nowSeconds, Rich } from '../ui/common.tsx';
 import { formatJson, highlightJson } from '../ui/json.tsx';
+import { Peeker } from '../ui/tool.tsx';
 
 function tokenFromHash(): string {
   const match = /^#token=(.*)$/.exec(location.hash);
   return match ? decodeURIComponent(match[1]!) : '';
 }
 
-const ICONS: Record<Check['status'], string> = { pass: '✓', fail: '✕', skip: '–', info: 'i' };
+const ICONS: Record<Check['status'], 'pass' | 'fail' | 'skip'> = { pass: 'pass', fail: 'fail', skip: 'skip', info: 'skip' };
 
 function Verdict({ result }: { result: Verification }) {
   const badToken = result.badToken ? badTokenById(result.badToken) : undefined;
   const failures = result.checks.filter((c) => c.status === 'fail').length;
   return (
-    <section class={`card verdict ${result.valid ? 'is-valid' : 'is-invalid'}`} aria-live="polite">
+    <section class={`sheet verdict ${result.valid ? 'is-valid' : 'is-invalid'}`} aria-live="polite">
       <h2 class="verdict-title">
         {result.valid ? (
           'Valid token'
@@ -38,9 +40,7 @@ function Verdict({ result }: { result: Verification }) {
           const checkBadToken = check.badToken ? badTokenById(check.badToken) : undefined;
           return (
             <li class={`check check-${check.status}`} data-check={check.id}>
-              <span class="check-icon" aria-label={check.status}>
-                {ICONS[check.status]}
-              </span>
+              <Icon kind={ICONS[check.status]} label={check.status} />
               <span class="check-label">{check.label}</span>
               <span class="check-detail">
                 <Rich text={check.detail} />
@@ -62,17 +62,15 @@ function Verdict({ result }: { result: Verification }) {
 function Decoded({ result }: { result: Verification }) {
   if (!result.header || !result.payload) return null;
   return (
-    <section class="card decoded">
+    <section class="sheet decoded">
       <section class="part part-header">
         <h3 class="part-label">
-          <span class="dot" />
           Header
         </h3>
         <pre class="code-block">{highlightJson(formatJson(result.header), { hints: headerHints(result.header), part: 'header', keys: 'button' })}</pre>
       </section>
       <section class="part part-payload">
         <h3 class="part-label">
-          <span class="dot" />
           Payload
         </h3>
         <pre class="code-block">{highlightJson(formatJson(result.payload), {
@@ -132,8 +130,9 @@ export default function Verifier() {
 
   return (
     <>
-      <section class="card">
-        <label class="field-label" for="token">
+      <section class="token-panel verify-panel">
+        <Peeker src={peekVerify} />
+        <label class="panel-label" for="token">
           Token
         </label>
         <div class="token-input">
@@ -149,17 +148,18 @@ export default function Verifier() {
             onInput={(event) => setToken(event.currentTarget.value)}
           />
         </div>
-        <p class="muted small">
-          Checked against <a href={PATHS.jwks}>this issuer’s JWKS</a>, the same way a careful relying party would do it.
-        </p>
       </section>
       {keys && !Array.isArray(keys) && (
         <p class="field-error" role="alert">
           {keys.error}
         </p>
       )}
-      {result && <Verdict result={result} />}
-      {result && <Decoded result={result} />}
+      {result && (
+        <div class="results">
+          <Verdict result={result} />
+          <Decoded result={result} />
+        </div>
+      )}
     </>
   );
 }
