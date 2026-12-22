@@ -2,7 +2,7 @@
 import MintTool from '../islands/MintTool.tsx';
 import Page from '../layouts/Page.astro';
 import { mint } from '../jwt/mint.ts';
-import { nowSeconds, Warning } from '../ui/common.tsx';
+import { About, nowSeconds, Warning } from '../ui/common.tsx';
 import { initialState } from '../ui/minter.ts';
 
 // Drawn with a token minted at build time; the browser mints a fresh one.
@@ -14,11 +14,12 @@ const minted = await mint(state.header, state.payload, state.signing);
 <Page
   title="Mint an OIDC token"
   page="mint"
-  description="Write any claims you like, get them signed, and see what your app accepts. The private keys are public, so never trust this issuer in a real system."
+  description="Write any claims you like, get them signed, and test anything that takes an OIDC token. The private keys are public, so never trust this issuer in a real system."
 >
   <div class="intro">
     <h1>Mint an OIDC token</h1>
-    <Warning />
+    <About />
   </div>
   <MintTool client:load state={state} minted={minted} now={now} />
+  <Warning />
 </Page>

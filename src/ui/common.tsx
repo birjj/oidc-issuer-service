@@ -11,6 +11,11 @@ export function Rich({ text }: { text: string }) {
   return <>{parts.map((part, i) => (i % 2 === 1 ? <code key={i}>{part}</code> : part))}</>;
 }
 
+/** What the site is, for under the title of the pages that mint. */
+export function About() {
+  return <p>This site is an OIDC issuer that signs any claims you like. Use it to test anything that takes an OIDC token.</p>;
+}
+
 export function Warning() {
   return (
     <p class="warning" role="note">
