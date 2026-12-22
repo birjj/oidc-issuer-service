@@ -105,8 +105,8 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .intro { max-width: 560px; margin: 30px auto 34px; text-align: center; }
 .intro p { margin: 12px 0 0; text-wrap: balance; }
 .lone-title { margin: 30px auto 36px; }
-/* On Mint it comes after the tool. */
-astro-island + .warning { max-width: 620px; margin: 32px auto 0; text-align: center; text-wrap: balance; }
+/* Comes after the tool. */
+.warning { max-width: 620px; margin: 32px auto 0; text-align: center; text-wrap: balance; }
 .warning strong { font-weight: 600; color: var(--danger); }
 
 /* Surfaces: white sheets for what you read or edit, yellow panels for the token. */

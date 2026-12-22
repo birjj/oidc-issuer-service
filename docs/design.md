@@ -31,9 +31,9 @@ The agreed design for the site. It was worked out in mockups on a design canvas 
   2. The title and one sentence on what the site is, centered.
   3. Left, the input sheet: Presets (Minimal, GitHub Actions, GitLab CI, Kubernetes service account; Minimal is selected on a fresh page), Header, Payload and Signature.
   4. On the right, the token panel: the coloured token and the actions (Copy token, Copy share link, Verify this token). It is as tall as the inputs when they fit on the screen, and otherwise stays in view while they scroll.
-  5. The warning, centered below both. (On `/authorize` it stays under the title.)
+  5. The warning, centered below both.
   6. Footer links: Discovery document, JWKS, Private keys, Source.
-- **`/authorize`:** the same input sheet and token panel. Above the Presets are three facts about the request: where it returns to, the response type and mode, and `state`. `aud` and `nonce` are filled in from the request and marked. The actions are "Mint and return to <host>", Copy token, and "Deny and return an error".
+- **`/authorize`:** the same as Mint, with the title naming the client. Above the Presets are three facts about the request: where it returns to, the response type and mode, and `state`. `aud` and `nonce` are filled in from the request and marked. The actions are "Mint and return to <host>", Copy token, and "Deny and return an error".
 - **`/verify`:** verifies this Issuer's tokens only, and names the Bad Token behind a rejection. A token box on a yellow panel, then two sheets: the verdict ("Valid token" in green, or "Rejected: <Bad Token>" with the Bad Token linked in red) with each check (algorithm, key, signature, issuer, expiry, not before; audience and nonce are shown but left to the relying party), and the decoded header and payload. "Verify this token" on the Mint page opens it with `#token=`.
 - **`/bad-tokens`:** the Bad Tokens catalogue, below. Neither Mint nor `/authorize` has a Bad Token picker: "Edit" on a Bad Token opens Mint with its token, and a short note there names the Bad Token until the Author edits.
 
