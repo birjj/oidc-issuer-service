@@ -25,6 +25,9 @@ export interface Step {
 export interface Flow {
   id: string;
   title: string;
+  /** When to use it, in a few words. */
+  when: string;
+  /** Why, and what it costs. */
   lead: string;
   lanes: [Participant, Participant, Participant];
   steps: Step[];
@@ -44,7 +47,8 @@ export const FLOWS: Flow[] = [
   {
     id: 'authorization-code',
     title: 'Authorization code flow',
-    lead: 'The one to use when a person logs in.',
+    when: 'Use this one whenever a person logs in.',
+    lead: 'The app gets a one-time code through your browser, and then swaps it for the token directly with the issuer. That takes an extra request, but it keeps the token out of the browser’s address bar and history.',
     lanes: [APP, BROWSER, ISSUER],
     steps: [
       { from: 1, to: 0, label: 'Log in, please', text: 'You click “Log in with…” in the app.' },
@@ -76,7 +80,7 @@ export const FLOWS: Flow[] = [
         middle: 'around',
         token: true,
         label: 'ID token',
-        text: 'The issuer answers with the token. It never passes through your browser, so there are fewer places for it to leak from.',
+        text: 'The issuer answers with the token. It never passes through your browser (unless the app itself runs there, of course).',
       },
       { from: 0, to: 0, label: 'Checks it', text: 'The app checks the token, and you’re logged in.' },
     ],
@@ -84,7 +88,8 @@ export const FLOWS: Flow[] = [
   {
     id: 'implicit',
     title: 'Implicit flow',
-    lead: 'The shortcut. There’s no code, so the token comes back through your browser instead.',
+    when: 'Made for apps without a backend of their own.',
+    lead: 'A web page used to have no good way of sending a request to another site, so it couldn’t swap a code for a token. This flow skips that part, and puts the token in the address your browser is sent back to. That’s simpler, but also makes it easier for the token to leak. Browsers can send those requests today, so new apps are better off with the code flow.',
     lanes: [APP, BROWSER, ISSUER],
     steps: [
       { from: 1, to: 0, label: 'Log in, please', text: 'It starts the same way, with you clicking “Log in with…”.' },
@@ -112,12 +117,13 @@ export const FLOWS: Flow[] = [
       },
     ],
     after:
-      'It’s simple, but has mostly been replaced by the code flow. It’s also the one flow that this site supports: if you point an app at it, you get to write the token yourself instead of logging in at step 3.',
+      'You’ll still run into it in apps that only want to know who you are, since it doesn’t need a client secret. It’s also the flow that this site supports: if you point an app at it, you get to write the token yourself instead of logging in at step 3.',
   },
   {
     id: 'workload',
     title: 'Workload identity',
-    lead: 'The same idea without a person, e.g. a CI job that needs to get into your cloud account.',
+    when: 'Use this one when there’s no person around.',
+    lead: 'Say that a CI job needs to get into your cloud account. You could store a password or a key in the CI system, but then you’d have to look after it (and hope that it never leaks). Here the platform vouches for the job every time it runs instead, so there’s nothing to store.',
     lanes: [
       { character: 'cloud', name: 'The cloud' },
       { character: 'job', name: 'The CI job' },
@@ -159,6 +165,6 @@ export const FLOWS: Flow[] = [
       },
     ],
     after:
-      'This isn’t one of the flows in the OpenID Connect spec, but the tokens look the same, and so do the checks. The presets on the Mint page are modelled on tokens like these.',
+      'The name varies (AWS calls it OIDC federation, and Google Cloud calls it workload identity federation). The steps differ a bit between platforms too, since the spec doesn’t cover them, but the tokens and the checks are the same as for a login. The presets on the Mint page are modeled on tokens like these.',
   },
 ];

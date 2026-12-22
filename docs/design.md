@@ -39,10 +39,11 @@ The agreed design for the site. It was worked out in mockups on a design canvas 
 
 - **`/how-oidc-works` (Learn in the nav):** an explainer, from who is involved to how the token travels.
   1. Four characters: you (a laptop), the issuer (a rubber stamp), the ID token (the coin) and the app (a door with a bow tie). Only the token is yellow; everybody else is beige.
-  2. What's in a token: the decoded parts on the left with clickable keys, the same token as text on the right.
-  3. How the app checks it, in four numbered steps.
-  4. The flows (authorization code, implicit, workload identity), each a sequence diagram with three lanes. An arrow between the outer two either stops by the middle one (a dot) or hops over it. The coin rides along when the token moves. The text of a step is next to its arrow, or below it on a phone. The steps live in `src/guide/flows.ts`.
-  5. ID tokens and access tokens side by side, and links to the tools.
+  2. How OIDC relates to OAuth 2.0: the access token and the ID token side by side.
+  3. What's in a token: one annotated token, with a line for each claim and what it is for. The names can be clicked. The JWT format itself is only mentioned.
+  4. How the app checks it, in four numbered steps.
+  5. The flows (authorization code, implicit, workload identity), each a short text on when and why to use it, and a sequence diagram with three lanes. An arrow between the outer two either stops by the middle one (a dot) or hops over it. The coin rides along when the token moves. The text of a step is next to its arrow, or below it on a phone. The steps live in `src/guide/flows.ts`.
+  6. Links to the tools.
 - **Any other address:** a 404 page with a lost coin and a button to Mint.
 
 Link previews show `public/og.png` with the page's title and description. `/authorize` and the 404 page have no description, which also keeps them out of search results and stops them from sending their address to other sites.

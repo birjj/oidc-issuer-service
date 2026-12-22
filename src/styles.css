@@ -284,6 +284,7 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .bad-token-group { margin-top: 72px; }
 .bad-token-group > h2 { font-size: 30px; text-align: center; }
 .group-lead { margin: 6px 0 0; text-align: center; text-wrap: pretty; }
+.group-lead + .group-lead { margin-top: 12px; }
 .bad-token {
   column-gap: 48px;
   align-items: start;
@@ -334,9 +335,17 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .cast h3 { margin-top: 10px; font-size: 22px; }
 .cast p { margin: 6px 0 0; font-size: 15px; line-height: 1.55; }
 
-.anatomy { margin-top: 32px; }
-.anatomy .part p { margin: 0 0 8px; }
-.anatomy .token-panel { display: flex; flex-direction: column; }
+/* A token with every line explained: the claim on the left, what it is on the right. */
+.claims { margin-top: 32px; }
+.claims .token-box { padding: 0 26px; }
+.claims section { padding: 22px 0 14px; }
+.claims section + section { border-top: 1px solid var(--line); }
+.claims h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.4; }
+.claims section > p { margin: 0; color: var(--muted); font-size: 15px; }
+.claims dl { margin: 8px 0 0; }
+.claims dl > div { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 4px 32px; align-items: baseline; padding: 6px 0; }
+.claims dt code { font-size: var(--code-size); line-height: var(--code-line); }
+.claims dd { margin: 0; font-size: 15px; line-height: 1.5; text-wrap: pretty; }
 
 /* Numbered circles, for steps that come in order. */
 .check-steps, .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
@@ -362,7 +371,7 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
    by every row, so they are exactly as long as the steps. */
 .flow { margin-top: 56px; padding-top: 44px; border-top: 1px solid var(--line); }
 .flow h3 { font-size: 26px; }
-.flow-lead { margin: 6px 0 0; }
+.flow-lead { max-width: 760px; margin: 8px 0 0; }
 .flow-after { margin: 20px 0 0; max-width: 620px; }
 .lanes, .steps li { display: grid; column-gap: 48px; }
 .lanes { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 0; width: calc((100% - 48px) * 0.533); margin-top: 20px; font-weight: 600; font-size: 15px; text-align: center; }
@@ -400,7 +409,7 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 
 .versus { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; }
 .versus > div { padding: 24px 28px 26px; }
-.versus h3 { font-size: 24px; }
+.versus h3 { font-size: 22px; }
 .versus p { margin: 8px 0 0; }
 .versus strong, .guide-section strong { font-weight: 600; }
 .try-it .actions { justify-content: center; }
@@ -504,6 +513,8 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
   .cast { gap: 28px 18px; }
   .cast img { width: 104px; height: 104px; }
   .versus { grid-template-columns: 1fr; }
+  .claims .token-box { padding: 0 16px; }
+  .claims dl > div { grid-template-columns: minmax(0, 1fr); padding: 9px 0; }
   /* The diagram takes the full width, with the text of each step under its arrow. */
   .lanes { width: 100%; }
   .lanes img { width: 68px; }

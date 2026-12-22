@@ -24,7 +24,7 @@ function arrowOf({ from, to }: Step) {
 
 <section class="flow" id={flow.id} aria-labelledby={`${flow.id}-title`}>
   <h3 id={`${flow.id}-title`}>{flow.title}</h3>
-  <p class="flow-lead">{flow.lead}</p>
+  <p class="flow-lead"><strong>{flow.when}</strong> {flow.lead}</p>
   <div class="lanes">
     {
       flow.lanes.map((lane) => (

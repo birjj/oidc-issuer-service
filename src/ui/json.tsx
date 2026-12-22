@@ -100,6 +100,23 @@ function DocKey({ raw }: { raw: string }) {
   );
 }
 
+/** One claim as it reads in the payload, on its own. Its name can be clicked if there is an explanation. */
+export function ClaimLine({ name, value }: { name: string; value: unknown }) {
+  return (
+    <code>
+      {Object.hasOwn(PAYLOAD_DOCS, name) ? (
+        <button type="button" class="j-key has-doc" aria-haspopup="dialog" data-doc="payload" data-key={name}>
+          <DocKey raw={`"${name}"`} />
+        </button>
+      ) : (
+        <span class="j-key">"{name}"</span>
+      )}
+      <span class="j-punct">: </span>
+      <span class="j-value">{JSON.stringify(value)}</span>
+    </code>
+  );
+}
+
 /** Read-only JSON whose keys can be clicked for an explanation. */
 export function JsonBlock({ value, part, hints }: { value: unknown; part: 'header' | 'payload'; hints?: Hints }) {
   return <pre class="code-block">{highlightJson(formatJson(value), { part, hints, keys: 'button' })}</pre>;
