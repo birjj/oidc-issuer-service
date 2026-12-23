@@ -9,6 +9,7 @@ export const PATHS = {
   authorize: '/authorize',
   verify: '/verify',
   badTokens: '/bad-tokens',
+  guide: '/how-oidc-works',
 } as const;
 
 /**

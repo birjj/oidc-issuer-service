@@ -93,7 +93,7 @@ code { font-family: var(--font-mono); font-size: 0.9em; overflow-wrap: anywhere;
 
 /* Titles */
 
-h1, .bad-token-group > h2, .bad-token h3, .verdict-title {
+h1, .bad-token-group > h2, .bad-token h3, .verdict-title, .guide-section > h2 {
   margin: 0;
   font-family: var(--font-heading);
   font-weight: 500;
@@ -105,6 +105,7 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .intro { max-width: 560px; margin: 30px auto 34px; text-align: center; }
 .intro p { margin: 12px 0 0; text-wrap: balance; }
 .lone-title { margin: 30px auto 36px; }
+.guide-intro { max-width: 640px; }
 /* Comes after the tool. */
 .warning { max-width: 620px; margin: 32px auto 0; text-align: center; text-wrap: balance; }
 .intro strong, .warning strong { font-weight: 600; }
@@ -317,6 +318,131 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .ex-missing { font-style: italic; }
 .ex-prose { font: 15px/1.6 var(--font-sans); color: var(--part); }
 
+/* /how-oidc-works */
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.guide-section { margin-top: 88px; }
+.intro + .guide-section { margin-top: 44px; }
+.guide-section > h2 { font-size: 34px; text-align: center; text-wrap: balance; }
+.guide-section .group-lead { max-width: 620px; margin-inline: auto; text-wrap: balance; }
+.guide-section p { text-wrap: pretty; }
+
+.cast { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; text-align: center; }
+.cast img { width: 132px; height: 132px; object-fit: contain; object-position: bottom; }
+.cast h3, .flow h3, .versus h3 { margin: 0; font-family: var(--font-heading); font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
+.cast h3 { margin-top: 10px; font-size: 22px; }
+.cast p { margin: 6px 0 0; font-size: 15px; line-height: 1.55; }
+
+.anatomy { margin-top: 32px; }
+.anatomy .part p { margin: 0 0 8px; }
+.anatomy .token-panel { display: flex; flex-direction: column; }
+
+/* The predefined claims: three columns, and only a few words for each. */
+.guide-section .claims-lead { margin-top: 40px; }
+.claim-groups { display: grid; grid-template-columns: 1fr 1.2fr 1.2fr; margin: 20px 0 18px; }
+.claim-groups section { padding: 22px 26px; }
+.claim-groups section + section { border-left: 1px solid var(--line); }
+.claim-groups h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; line-height: 1.5; }
+.claim-groups dl { margin: 0; }
+.claim-groups dl > div { display: flex; gap: 14px; align-items: baseline; padding: 2px 0; }
+.claim-groups dt { flex: none; width: 82px; }
+.claim-groups section:first-child dt { width: 36px; }
+.claim-groups dd { margin: 0; font-size: 15px; line-height: 1.5; }
+.claim-names { display: flex; flex-wrap: wrap; gap: 3px 16px; margin: 0; }
+
+/* The questions that the app asks about a token. */
+.questions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 32px 0 0; padding: 0; list-style: none; text-align: center; }
+.questions li { padding: 22px 16px 20px; border: 1px solid var(--line); border-radius: 16px; }
+.questions h3 { margin: 0; font-family: var(--font-heading); font-size: 21px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
+.questions p { margin: 6px 0 0; font-size: 15px; }
+.questions h3 + p { margin-top: 10px; }
+
+/* The flows, one at a time. Without the script these are links to all of them. */
+.flow-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 32px; }
+.flow-tabs a { padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: 10px; color: inherit; line-height: 1.4; text-align: center; text-decoration: none; }
+.flow-tabs a:hover { border-color: var(--ink); }
+.flow-tabs a[aria-selected='true'] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.flow-tabs strong { display: block; }
+.flow-tabs span { color: var(--muted); font-size: 15px; }
+/* A link to a flow leaves room for the tabs above it. */
+.flow[role='tabpanel'] { margin-top: 36px; padding-top: 0; border-top: 0; scroll-margin-top: 148px; }
+
+/* Numbered circles, for steps that come in order. */
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.step-text::before {
+  counter-increment: step;
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* A flow: three lanes, and a row for each step. The lanes' lines are drawn
+   by every row, so they are exactly as long as the steps. */
+.flow { margin-top: 56px; padding-top: 44px; border-top: 1px solid var(--line); }
+.flow h3 { font-size: 26px; }
+.flow-lead { max-width: 760px; margin: 8px 0 0; }
+/* In the same two columns as the steps. */
+.trade-offs { display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); gap: 16px 48px; margin: 20px 0 36px; }
+.trade-offs h4, .attacks h5 { margin: 0 0 2px; font-size: 16px; font-weight: 600; line-height: 1.5; }
+.trade-offs ul { margin: 0; padding: 0; list-style: none; }
+.trade-offs li { position: relative; padding: 2px 0 2px 22px; }
+.trade-offs li::before { position: absolute; left: 0; font-weight: 600; }
+.upsides li::before { content: '+' / ''; }
+.downsides li::before { content: '\2212' / ''; }
+.flow-after { margin: 20px 0 0; max-width: 760px; }
+.attacks { margin-top: 40px; }
+.attacks h4 { margin: 0 0 6px; font-family: var(--font-heading); font-size: 21px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
+.attacks p { max-width: 760px; margin: 0; }
+.attacks ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 20px 0 0; padding: 0; list-style: none; }
+.attacks li { padding: 18px 22px 20px; border: 1px solid var(--line); border-radius: 16px; font-size: 15px; line-height: 1.55; }
+.attacks .stopped-by { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.lanes, .steps li { display: grid; column-gap: 48px; }
+.lanes { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 0; width: calc((100% - 48px) * 0.533); margin-top: 20px; font-weight: 600; font-size: 15px; text-align: center; }
+.lanes img { display: block; width: 84px; height: auto; margin: 0 auto 6px; }
+.steps li { grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); }
+.step-diagram {
+  position: relative;
+  min-height: 80px;
+  background: linear-gradient(var(--line-strong), var(--line-strong)) 50% 0 / 2px 100% no-repeat;
+}
+.step-diagram::before, .step-diagram::after { content: ''; position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--line-strong); }
+.step-diagram::before { left: 16.667%; }
+.step-diagram::after { left: 83.333%; }
+.step-text { position: relative; margin: 0; padding: 22px 0 10px 44px; }
+.step-text::before { position: absolute; left: 0; top: 19px; }
+
+.arrow { position: absolute; z-index: 1; top: 56px; height: 0; border-top: 2px solid var(--ink); }
+.arrow::after { content: ''; position: absolute; top: -8px; border: 7px solid transparent; }
+.arrow.to-right::after { right: 0; border-left: 11px solid var(--ink); border-right: 0; }
+.arrow.to-left::after { left: 0; border-right: 11px solid var(--ink); border-left: 0; }
+/* Past the middle lane: a dot where it stops by, or a hop over it. */
+.arrow.through::before, .arrow.around::before { content: ''; position: absolute; left: 50%; }
+.arrow.through::before { top: -7px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--ink); }
+.arrow.around::before { top: -15px; width: 26px; height: 14px; margin-left: -14px; border: 2px solid var(--ink); border-bottom: 0; border-radius: 14px 14px 0 0; background: #ffffff; box-shadow: 0 3px 0 #ffffff; }
+.arrow-label { position: absolute; left: 50%; bottom: 13px; translate: -50% 0; padding: 0 6px; background: #ffffff; font-size: 14px; font-weight: 500; line-height: 1.3; white-space: nowrap; }
+.arrow.around .arrow-label { bottom: 20px; }
+.arrow-token { position: absolute; z-index: 1; left: 50%; top: -18px; width: 36px; height: auto; margin-left: -18px; }
+.arrow.around .arrow-token { left: 24%; }
+.arrow:has(.arrow-token) .arrow-label { bottom: 24px; }
+.step-here { position: absolute; z-index: 1; top: 50%; translate: -50% -50%; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 999px; background: #ffffff; font-size: 14px; font-weight: 500; line-height: 1.3; white-space: nowrap; }
+
+
+.versus { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; }
+.guide-section .versus-after { margin-top: 24px; }
+.versus > div { padding: 24px 28px 26px; }
+.versus h3 { font-size: 22px; }
+.versus p { margin: 8px 0 0; }
+.versus strong, .guide-section strong { font-weight: 600; }
+.try-it .actions { justify-content: center; }
+
 /* Explanations of JSON keys */
 
 .doc-mark { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 4px; }
@@ -387,6 +513,9 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
   .token-card { position: relative; top: 0; min-height: 0; }
   .token-column { margin-top: 116px; }
   .verify-panel { margin-top: 150px; }
+  .attacks ul { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .cast, .questions, .flow-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flow[role='tabpanel'] { scroll-margin-top: 260px; }
   .line-up { row-gap: 18px; }
   .line-up a { width: calc(100% / 6); }
 }
@@ -410,6 +539,25 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
   .good-bad { grid-template-columns: 1fr; }
   .line-up a { width: 25%; font-size: 13px; }
   .line-up img { width: 74px; }
+  .guide-section { margin-top: 64px; }
+  .guide-section > h2 { font-size: 28px; }
+  .cast { gap: 28px 18px; }
+  .cast img { width: 104px; height: 104px; }
+  .versus { grid-template-columns: 1fr; }
+  .claim-groups { grid-template-columns: minmax(0, 1fr); }
+  .claim-groups section { padding: 18px 16px; }
+  .claim-groups section + section { border-top: 1px solid var(--line); border-left: 0; }
+  .questions { gap: 12px; }
+  .questions li { padding: 16px 10px; }
+  .questions h3 { font-size: 19px; }
+  .flow-tabs a { padding: 12px 8px; }
+  /* The diagram takes the full width, with the text of each step under its arrow. */
+  .lanes { width: 100%; }
+  .lanes img { width: 68px; }
+  .steps li, .trade-offs { grid-template-columns: minmax(0, 1fr); }
+  .step-diagram { min-height: 82px; }
+  .step-text { padding: 14px 0 20px 42px; }
+  .step-text::before { top: 11px; }
   .bad-token-group { margin-top: 48px; }
   .bad-token { margin-top: 30px; padding-top: 30px; }
   .check { grid-template-columns: 20px minmax(0, 1fr); }
@@ -418,7 +566,8 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
 }
 
 @media (max-width: 440px) {
-  .brand-rest { display: none; }
+  /* Four links leave no room for the host at all: the coin stands in for it. */
+  .brand-name { display: none; }
 }
 
 @media (max-width: 350px) {

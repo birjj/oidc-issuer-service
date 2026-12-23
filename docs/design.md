@@ -13,7 +13,7 @@ The agreed design for the site. It was worked out in mockups on a design canvas 
 7. **The token is always live.** There is no Mint button: the token is re-signed on every edit. The primary button (Copy token, or Mint and return on `/authorize`) always comes first.
 8. **Say less.** No labels that explain the obvious (claim counts, "every field can be edited"). No line numbers in the editors. Small muted hints next to claims are fine where they help: a readable time next to `iat`/`exp`, and "from client_id" or "from the request" on `/authorize`.
 9. **Keys explain themselves.** Every top-level header member and claim with a known meaning has a dotted underline under its name (not its quotes). Clicking it (pointer cursor; in an editor it does not move the caret) opens a small popover: the key, what it stands for, one or two plain sentences, and where it is defined. Escape, pressing anywhere else (it closes on the press, not the release), typing, or scrolling the key out of view closes it; otherwise it follows the key. Keys the site doesn't know are left plain. The copy lives in `src/claims/glossary.ts`.
-10. **The drawings are the only decoration.** The coin peeks over the token panel on the tools, and each Bad Token has its own character. Everything else stays plain. They are in `src/illustrations`; a Bad Token's drawing is named after its id.
+10. **The drawings are the only decoration.** The coin peeks over the token panel on the tools, and each Bad Token has its own character. Everything else stays plain. They are in `src/illustrations`; a Bad Token's drawing is named after its id. The characters of the explainer are in `src/illustrations/cast`.
 
 ## Tokens
 
@@ -27,7 +27,7 @@ The agreed design for the site. It was worked out in mockups on a design canvas 
 ## Pages
 
 - **`/` (Mint):**
-  1. Header bar: a coin, the host and the nav (Mint, Verify, Bad tokens), always on one line. On phones only the first part of the host is shown (`oidc`).
+  1. Header bar: a coin, the host and the nav (Mint, Verify, Bad tokens, Learn), always on one line. On phones the coin stands in for the host.
   2. The title, and what the site is in two sentences with the first in bold, centered.
   3. Left, the input sheet: Presets (Minimal, GitHub Actions, GitLab CI, Kubernetes service account; Minimal is selected on a fresh page), Header, Payload and Signature.
   4. On the right, the token panel: the coloured token and the actions (Copy token, Copy share link, Verify this token). It is as tall as the inputs when they fit on the screen, and otherwise stays in view while they scroll.
@@ -37,6 +37,15 @@ The agreed design for the site. It was worked out in mockups on a design canvas 
 - **`/verify`:** verifies this Issuer's tokens only, and names the Bad Token behind a rejection. A token box on a yellow panel, then two sheets: the verdict ("Valid token" in green, or "Rejected: <Bad Token>" with the Bad Token linked in red) with each check (algorithm, key, signature, issuer, expiry, not before; audience and nonce are shown but left to the relying party), and the decoded header and payload. "Verify this token" on the Mint page opens it with `#token=`.
 - **`/bad-tokens`:** the Bad Tokens catalogue, below. Neither Mint nor `/authorize` has a Bad Token picker: "Edit" on a Bad Token opens Mint with its token, and a short note there names the Bad Token until the Author edits.
 
+- **`/how-oidc-works` (Learn in the nav):** an explainer, from who is involved to how the token travels.
+  1. Four characters: you (a laptop), the issuer (a rubber stamp), the ID token (the coin) and the app (a door with a bow tie). Only the token is yellow; everybody else is beige.
+  2. How OIDC relates to OAuth 2.0: why it's built on top of it, and a key and a note side by side. A login only needs the note, so the rest of the page mentions access tokens as little as possible.
+  3. What's in a token: laid out like Mint, but read-only, with clickable keys. Below it, the claims that the spec defines, in three columns with a few words each.
+  4. The four flows as tabs, so only one is shown at a time (without JavaScript, all of them are). Each has its upsides and downsides, and a sequence diagram with three lanes. An arrow between the outer two lanes either stops by the middle one (a dot) or hops over it. The coin rides along when an ID token moves. The text of a step is next to its arrow, or below it on a phone. Each flow ends with what somebody could try, and which part of it stops them (the hybrid flow just refers to the other two). Explain a safeguard (like PKCE) by the problem it solves, before how it works. The steps live in `src/guide/flows.ts`.
+  5. How the app checks a token: four questions, each with a link to the Bad Token that gets in if it isn't asked.
+  6. Links to the tools.
+
+  Say "ID token" when the access token could be meant too. It should be quick to read. Explain a term in the step that uses it, instead of in a section of its own.
 - **Any other address:** a 404 page with a lost coin and a button to Mint.
 
 Link previews show `public/og.png` with the page's title and description. `/authorize` and the 404 page have no description, which also keeps them out of search results and stops them from sending their address to other sites.

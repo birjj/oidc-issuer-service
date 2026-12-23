@@ -9,7 +9,7 @@ import { badTokenById } from '../bad-tokens/catalogue.ts';
 import { verifyToken, type Check, type Verification } from '../verify/verify.ts';
 import peekVerify from '../illustrations/peek-verify.svg?url';
 import { Icon, ISSUER, nowSeconds, Rich } from '../ui/common.tsx';
-import { formatJson, highlightJson } from '../ui/json.tsx';
+import { JsonBlock } from '../ui/json.tsx';
 import { Peeker } from '../ui/tool.tsx';
 
 function tokenFromHash(): string {
@@ -67,17 +67,13 @@ function Decoded({ result }: { result: Verification }) {
         <h3 class="part-label">
           Header
         </h3>
-        <pre class="code-block">{highlightJson(formatJson(result.header), { hints: headerHints(result.header), part: 'header', keys: 'button' })}</pre>
+        <JsonBlock value={result.header} part="header" hints={headerHints(result.header)} />
       </section>
       <section class="part part-payload">
         <h3 class="part-label">
           Payload
         </h3>
-        <pre class="code-block">{highlightJson(formatJson(result.payload), {
-            hints: payloadHints(result.payload, nowSeconds()),
-            part: 'payload',
-            keys: 'button',
-          })}</pre>
+        <JsonBlock value={result.payload} part="payload" hints={payloadHints(result.payload, nowSeconds())} />
       </section>
     </section>
   );

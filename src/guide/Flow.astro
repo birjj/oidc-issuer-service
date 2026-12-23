@@ -1,0 +1,94 @@
+---
+// A flow as a sequence diagram: one row per step, with the arrow on the left
+// and what happens on the right. The arrows are decoration for screen
+// readers, since the text says the same.
+import { characterOf } from './cast.ts';
+import type { Flow, Step } from './flows.ts';
+import coin from '../illustrations/coin.svg?url';
+import { Rich } from '../ui/common.tsx';
+
+interface Props {
+  flow: Flow;
+}
+
+const { flow } = Astro.props;
+
+/** The middle of a lane, in percent of the diagram's width. */
+const middleOf = (lane: number) => (lane * 2 + 1) * (100 / 6);
+
+function arrowOf({ from, to }: Step) {
+  const [left, right] = [Math.min(from, to), Math.max(from, to)].map(middleOf) as [number, number];
+  return `left: ${left}%; width: ${right - left}%`;
+}
+---
+
+<section class="flow" id={flow.id} aria-labelledby={`${flow.id}-title`}>
+  <h3 id={`${flow.id}-title`}>{flow.title}</h3>
+  <p class="flow-lead">{flow.lead}</p>
+  <div class="trade-offs">
+    <div class="upsides">
+      <h4>Upsides</h4>
+      <ul>{flow.upsides.map((text) => <li><Rich text={text} /></li>)}</ul>
+    </div>
+    <div class="downsides">
+      <h4>Downsides</h4>
+      <ul>{flow.downsides.map((text) => <li><Rich text={text} /></li>)}</ul>
+    </div>
+  </div>
+  <div class="lanes">
+    {
+      flow.lanes.map((lane) => (
+        <div>
+          <img src={characterOf(lane.character)} alt="" width="212" height="206" />
+          {lane.name}
+        </div>
+      ))
+    }
+  </div>
+  <ol class="steps">
+    {
+      flow.steps.map((step) => (
+        <li>
+          <div class="step-diagram" aria-hidden="true">
+            {step.from === step.to ? (
+              <span class="step-here" style={`left: ${middleOf(step.from)}%`}>
+                {step.label}
+              </span>
+            ) : (
+              <div class={`arrow ${step.to < step.from ? 'to-left' : 'to-right'} ${step.middle ?? ''}`} style={arrowOf(step)}>
+                <span class="arrow-label">{step.label}</span>
+                {step.token && <img class="arrow-token" src={coin} alt="" width="200" height="194" />}
+              </div>
+            )}
+          </div>
+          <p class="step-text">
+            <Rich text={step.text} />
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+  {flow.after && <p class="flow-after">{flow.after}</p>}
+  {
+    flow.attacks && (
+      <div class="attacks">
+        <h4>{flow.attacks.title}</h4>
+        <p>{flow.attacks.lead}</p>
+        <ul>
+          {flow.attacks.list.map(({ attack, text, stoppedBy, onlyLimits, how }) => (
+            <li>
+              <h5>{attack}</h5>
+              <p>{text}</p>
+              <p class="stopped-by">
+                {onlyLimits ? 'Limited by' : 'Stopped by'} <strong>{stoppedBy}</strong>
+              </p>
+              <p>
+                <Rich text={how} />
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+</section>

@@ -100,6 +100,23 @@ function DocKey({ raw }: { raw: string }) {
   );
 }
 
+/** The name of a claim in running text. It can be clicked if there is an explanation. */
+export function ClaimName({ name }: { name: string }) {
+  if (!Object.hasOwn(PAYLOAD_DOCS, name)) return <code>{name}</code>;
+  return (
+    <code>
+      <button type="button" class="j-key has-doc" aria-haspopup="dialog" data-doc="payload" data-key={name}>
+        <span class="doc-mark">{name}</span>
+      </button>
+    </code>
+  );
+}
+
+/** Read-only JSON whose keys can be clicked for an explanation. */
+export function JsonBlock({ value, part, hints }: { value: unknown; part: 'header' | 'payload'; hints?: Hints }) {
+  return <pre class="code-block">{highlightJson(formatJson(value), { part, hints, keys: 'button' })}</pre>;
+}
+
 export const formatJson = (value: unknown) => JSON.stringify(value, null, 2);
 
 export type Parsed = { ok: true; value: Record<string, unknown> } | { ok: false; error: string };
