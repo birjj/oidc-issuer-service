@@ -42,7 +42,7 @@ The agreed design for the site. It was worked out in mockups on a design canvas 
   2. How OIDC relates to OAuth 2.0: a key and a note, side by side.
   3. What's in a token: laid out like Mint, but read-only, with clickable keys. Below it, the claims that the spec defines, in three columns with a few words each.
   4. How the app checks a token: four questions, each with a link to the Bad Token that gets in if it isn't asked.
-  5. The four flows as tabs, so only one is shown at a time (without JavaScript, all of them are). Each is a sequence diagram with three lanes. An arrow between the outer two lanes either stops by the middle one (a dot) or hops over it. The coin rides along when an ID token moves. The text of a step is next to its arrow, or below it on a phone. The steps live in `src/guide/flows.ts`.
+  5. The four flows as tabs, so only one is shown at a time (without JavaScript, all of them are). Each has its upsides and downsides, and a sequence diagram with three lanes. An arrow between the outer two lanes either stops by the middle one (a dot) or hops over it. The coin rides along when an ID token moves. The text of a step is next to its arrow, or below it on a phone. The steps live in `src/guide/flows.ts`.
   6. Links to the tools.
 
   It should be quick to read. Explain a term in the step that uses it, instead of in a section of its own.

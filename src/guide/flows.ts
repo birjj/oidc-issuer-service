@@ -29,6 +29,9 @@ export interface Flow {
   summary: string;
   /** What sets it apart from the others, in a few sentences. */
   lead: string;
+  /** Compared to the other ways of doing the same thing. One line each. */
+  upsides: string[];
+  downsides: string[];
   lanes: [Participant, Participant, Participant];
   steps: Step[];
   after?: string;
@@ -48,7 +51,15 @@ export const FLOWS: Flow[] = [
     id: 'authorization-code',
     title: 'Authorization code flow',
     summary: 'For almost any login',
-    lead: 'Your browser only carries a one-time code, which the app then swaps for the token. That way the token itself doesn’t end up in the address bar or the browser history.',
+    lead: 'Your browser only carries a one-time code, which the app then swaps for the token.',
+    upsides: [
+      'The token stays out of your browser’s address bar and history.',
+      'A stolen code is useless without the app’s secret.',
+    ],
+    downsides: [
+      'The app has to send an extra request to the issuer.',
+      'The app has a secret to look after.',
+    ],
     lanes: [APP, BROWSER, ISSUER],
     steps: [
       { from: 1, to: 0, label: 'Log in, please', text: 'You click “Log in with…”.' },
@@ -92,6 +103,13 @@ export const FLOWS: Flow[] = [
     title: 'Implicit flow',
     summary: 'Simple, but outdated',
     lead: 'The token comes straight back through your browser. It was made for web pages, from back when they could only send requests to their own site and couldn’t swap a code with the issuer. They can today, so new apps should use the authorization code flow.',
+    upsides: [
+      'No extra request, and no secret to look after.',
+    ],
+    downsides: [
+      'The token passes through your browser, where e.g. an extension can read it.',
+      'It’s a bad way to send an access token, since anybody who gets hold of one can use it.',
+    ],
     lanes: [APP, BROWSER, ISSUER],
     steps: [
       { from: 1, to: 0, label: 'Log in, please', text: 'You click “Log in with…”.' },
@@ -119,8 +137,16 @@ export const FLOWS: Flow[] = [
   {
     id: 'hybrid',
     title: 'Hybrid flow',
-    summary: 'Both at once, rarely needed',
-    lead: 'The app gets a token through your browser, so it knows who you are right away, and a code that it can swap for an access token afterwards. Few apps are in that much of a hurry.',
+    summary: 'Both at once, rarely worth it',
+    lead: 'The app gets an ID token through your browser right away, and a code that it can swap for an access token afterwards. If it doesn’t need an access token, the implicit flow does the same with less. If it does, the authorization code flow is safer, and only one request slower.',
+    upsides: [
+      'The app knows who you are before it has swapped the code.',
+    ],
+    downsides: [
+      'The ID token passes through your browser, like in the implicit flow.',
+      'The extra request and the secret are still needed to get the access token.',
+      'The app has two ID tokens to check.',
+    ],
     lanes: [APP, BROWSER, ISSUER],
     steps: [
       { from: 1, to: 0, label: 'Log in, please', text: 'You click “Log in with…”.' },
@@ -161,7 +187,15 @@ export const FLOWS: Flow[] = [
     id: 'workload',
     title: 'Workload identity',
     summary: 'For CI jobs and other machines',
-    lead: 'The platform that runs the job vouches for it, so you don’t have to store a password or a key for your cloud account. You just tell the cloud in advance which jobs to let in.',
+    lead: 'The platform that runs the job vouches for it when it needs to get into e.g. your cloud account. You tell the cloud in advance which jobs to let in.',
+    upsides: [
+      'No password or key to store, so there’s nothing to leak or replace.',
+      'You can let in a single repository or branch.',
+    ],
+    downsides: [
+      'Both the platform and the cloud have to support it.',
+      'It’s easy to let in more than you meant to, e.g. every branch.',
+    ],
     lanes: [
       { character: 'cloud', name: 'The cloud' },
       { character: 'job', name: 'The CI job' },

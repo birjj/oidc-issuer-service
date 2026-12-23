@@ -389,6 +389,14 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .flow { margin-top: 56px; padding-top: 44px; border-top: 1px solid var(--line); }
 .flow h3 { font-size: 26px; }
 .flow-lead { max-width: 760px; margin: 8px 0 0; }
+/* In the same two columns as the steps. */
+.trade-offs { display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); gap: 16px 48px; margin: 20px 0 36px; }
+.trade-offs h4 { margin: 0 0 2px; font-size: 16px; font-weight: 600; line-height: 1.5; }
+.trade-offs ul { margin: 0; padding: 0; list-style: none; }
+.trade-offs li { position: relative; padding: 2px 0 2px 22px; }
+.trade-offs li::before { position: absolute; left: 0; font-weight: 600; }
+.upsides li::before { content: '+' / ''; }
+.downsides li::before { content: '\2212' / ''; }
 .flow-after { margin: 20px 0 0; max-width: 620px; }
 .lanes, .steps li { display: grid; column-gap: 48px; }
 .lanes { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 0; width: calc((100% - 48px) * 0.533); margin-top: 20px; font-weight: 600; font-size: 15px; text-align: center; }
@@ -538,7 +546,7 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
   /* The diagram takes the full width, with the text of each step under its arrow. */
   .lanes { width: 100%; }
   .lanes img { width: 68px; }
-  .steps li { grid-template-columns: minmax(0, 1fr); }
+  .steps li, .trade-offs { grid-template-columns: minmax(0, 1fr); }
   .step-diagram { min-height: 82px; }
   .step-text { padding: 14px 0 20px 42px; }
   .step-text::before { top: 11px; }
