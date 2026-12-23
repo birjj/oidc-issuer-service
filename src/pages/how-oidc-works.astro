@@ -6,8 +6,10 @@ import FlowDiagram from '../guide/Flow.astro';
 import { FLOWS, type Character } from '../guide/flows.ts';
 import { PATHS } from '../issuer/metadata.ts';
 import Page from '../layouts/Page.astro';
+import { mint } from '../jwt/mint.ts';
+import { defaultHeader } from '../mint/presets.ts';
 import { ISSUER, nowSeconds, Rich } from '../ui/common.tsx';
-import { ClaimLine } from '../ui/json.tsx';
+import { ClaimName, JsonBlock } from '../ui/json.tsx';
 
 const CAST: { character: Character; name: string; text: string }[] = [
   { character: 'browser', name: 'You', text: 'Whoever wants to get in. Usually a person with a browser, but it can also be something like a CI job.' },
@@ -16,51 +18,54 @@ const CAST: { character: Character; name: string; text: string }[] = [
   { character: 'relying-party', name: 'The app', text: 'Lets you in if the token is good. The spec calls it the “relying party”, because it relies on the issuer to know who you are.' },
 ];
 
-const CHECKS = [
-  { title: 'Find the issuer’s settings', text: 'They’re always at the same place: the issuer’s address, followed by `/.well-known/openid-configuration`.' },
-  { title: 'Get its public keys', text: 'The settings link to them (`jwks_uri`). Apps usually keep a copy, so they don’t have to ask every time.' },
-  { title: 'Check the signature', text: 'The token comes with a small header, where `kid` says which key to use. If the signature matches, the token is from the issuer and hasn’t been changed.' },
-  { title: 'Check the claims', text: 'Is it from the right issuer (`iss`), meant for this app (`aud`), not expired (`exp`), and part of this login (`nonce`)?' },
-];
-
-// A token from a login, line by line. The values are only examples.
+// An example that looks like a login. Nobody needs it to be current.
 const now = nowSeconds();
-const CLAIMS: { title: string; text: string; claims: [name: string, value: unknown, text: string][] }[] = [
+const header = defaultHeader();
+const payload = {
+  iss: ISSUER,
+  sub: 'user-1815',
+  aud: 'my-app',
+  iat: now,
+  exp: now + 3600,
+  nonce: 'n-0S6_WzA2Mj',
+  name: 'Ada Lovelace',
+};
+const example = await mint(header, payload, { kind: 'issuer' });
+
+/** The claims that OIDC Core defines, apart from the ones about the person. */
+const CLAIMS: { title: string; text: string; claims: [name: string, text: string][] }[] = [
   {
     title: 'Always there',
-    text: 'The spec requires these five in every ID token.',
+    text: 'These five are required in every ID token.',
     claims: [
-      ['iss', ISSUER, 'Who issued the token.'],
-      ['sub', 'user-1815', 'Who it’s about. The issuer never gives the same ID to anybody else, so this is what an app should recognize you by (together with `iss`).'],
-      ['aud', 'my-app', 'Which app it’s for. Any other app should turn it down.'],
-      ['iat', now, 'When it was issued.'],
-      ['exp', now + 3600, 'When it expires. That’s usually within an hour.'],
+      ['iss', 'Who issued the token.'],
+      ['sub', 'Who it’s about. An ID that the issuer never gives to anybody else.'],
+      ['aud', 'Which app it’s for.'],
+      ['iat', 'When it was issued.'],
+      ['exp', 'When it expires.'],
     ],
   },
   {
     title: 'About the login',
-    text: 'There when the app asks for them.',
+    text: 'Mostly there if the app asks for them, or if the issuer feels like it.',
     claims: [
-      ['nonce', 'n-0S6_WzA2Mj', 'A random value from the app’s request, which ties the token to this one login.'],
-      ['auth_time', now - 1200, 'When you last had to prove who you are, e.g. with your password.'],
+      ['nonce', 'A random value from the app, which ties the token to one login.'],
+      ['auth_time', 'When you last had to prove who you are.'],
+      ['amr', 'How you did it, e.g. with a password.'],
+      ['acr', 'How thorough that was, on a scale that the issuer defines.'],
+      ['azp', 'Which app asked for the token, if that’s not clear from `aud`.'],
+      ['at_hash', 'A hash of the access token, if they were sent together.'],
+      ['c_hash', 'The same for the code in the hybrid flow.'],
     ],
   },
-  {
-    title: 'About you',
-    text: 'Optional. The app asks for them with scopes like `profile` and `email`, and some issuers only hand them out through a separate API.',
-    claims: [
-      ['name', 'Ada Lovelace', 'Your full name. The spec has about twenty of these, from nicknames to time zones.'],
-      ['email', 'ada@example.com', 'Your email address. It can change, or even be passed on to somebody else, so it’s not a safe way to recognize you.'],
-      ['email_verified', true, 'Whether the issuer has checked that the address is yours.'],
-    ],
-  },
-  {
-    title: 'Anything else',
-    text: 'Issuers can add claims of their own.',
-    claims: [
-      ['groups', ['engineering'], 'Common in company logins. In the same way, GitHub Actions adds things like `repository` and `ref`.'],
-    ],
-  },
+];
+
+/** The claims about the person, by the scope that asks for them. */
+const SCOPES: [scope: string, claims: string[]][] = [
+  ['profile', ['name', 'given_name', 'family_name', 'middle_name', 'nickname', 'preferred_username', 'profile', 'picture', 'website', 'gender', 'birthdate', 'zoneinfo', 'locale', 'updated_at']],
+  ['email', ['email', 'email_verified']],
+  ['address', ['address']],
+  ['phone', ['phone_number', 'phone_number_verified']],
 ];
 ---
 
@@ -94,30 +99,36 @@ const CLAIMS: { title: string; text: string; claims: [name: string, value: unkno
 
   <section class="guide-section" aria-labelledby="oauth">
     <h2 id="oauth">Isn’t that OAuth?</h2>
-    <p class="group-lead">
-      Almost. OIDC is built on top of OAuth 2.0, which lets an app do things for you without getting your password. What
-      OAuth doesn’t do is tell the app who you are, so that’s what OIDC adds.
-    </p>
+    <div class="prose">
+      <p>
+        Almost. OAuth 2.0 was made to let an app do things on your behalf. You log in at the issuer and say that it’s okay,
+        and the app then gets an <strong>access token</strong>. That’s essentially an API key for your account (although
+        usually one that expires, and can’t do everything), so an app can e.g. add events to your Google calendar without
+        ever seeing your password.
+      </p>
+      <p>
+        You can use that for logging in too. If the issuer has an API that tells you whose key it’s being called with, then
+        the app can just ask it. That’s how “Log in with GitHub” works, for example. OAuth doesn’t say anything about what
+        that API should look like though, so every issuer has its own address and its own format, and the app needs code
+        for each of them.
+      </p>
+      <p>
+        OIDC is built on top of OAuth, and is the formal version of that trick. It defines where the API is (the “userinfo
+        endpoint”) and what it answers. It also adds a shortcut: the issuer sends an <strong>ID token</strong> along with the
+        login, which is a signed note with the same kind of information. The app can read that right away, without calling
+        an API at all.
+      </p>
+    </div>
     <div class="versus">
       <div class="sheet">
-        <h3>OAuth 2.0: “What may this app do?”</h3>
-        <p>
-          The app gets an <strong>access token</strong>, and shows it to an API to e.g. read your calendar. Only the API has
-          to understand it, so it can look like anything.
-        </p>
+        <h3>Access token</h3>
+        <p>A key to an API. The app uses it to do things on your behalf, and doesn’t need to know what’s in it.</p>
       </div>
       <div class="token-panel">
-        <h3>OIDC: “And who is this?”</h3>
-        <p>
-          The app also gets an <strong>ID token</strong>. This one is meant for the app itself, and it looks the same no
-          matter who issued it. It’s not for calling APIs with, though.
-        </p>
+        <h3>ID token</h3>
+        <p>A note about you. The app reads it to find out who just logged in, and doesn’t send it to any APIs.</p>
       </div>
     </div>
-    <p class="guide-aside">
-      Not every “Log in with…” button is OIDC, though. GitHub’s uses plain OAuth, for example: the app gets an access token,
-      and uses it to ask GitHub’s API who you are. That works fine, but every service has its own way of doing it.
-    </p>
   </section>
 
   <section class="guide-section" aria-labelledby="token">
@@ -127,79 +138,183 @@ const CLAIMS: { title: string; text: string; claims: [name: string, value: unkno
       which is a standard way to send signed JSON. Anybody can read it, but nobody can change it without breaking the
       signature.
     </p>
-    <div class="token-panel claims">
-      <div class="token-box part-payload">
-        {
-          CLAIMS.map((group) => (
-            <section>
-              <h3>{group.title}</h3>
-              <p>
-                <Rich text={group.text} />
-              </p>
-              <dl>
-                {group.claims.map(([name, value, text]) => (
-                  <div>
-                    <dt>
-                      <ClaimLine name={name} value={value} />
-                    </dt>
-                    <dd>
-                      <Rich text={text} />
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ))
-        }
+    <div class="tool anatomy">
+      <div class="sheet">
+        <section class="part part-header">
+          <h3 class="part-label">Header</h3>
+          <p>How the token is signed, and with which key.</p>
+          <JsonBlock value={header} part="header" />
+        </section>
+        <section class="part part-payload">
+          <h3 class="part-label">Payload</h3>
+          <p>The claims. You can click their names to see what they mean.</p>
+          <JsonBlock value={payload} part="payload" />
+        </section>
+        <section class="part part-signature">
+          <h3 class="part-label">Signature</h3>
+          <p>
+            Made from the other two parts with the issuer’s private key. If a single character in them is changed, it no
+            longer matches.
+          </p>
+        </section>
       </div>
-      <div class="actions"><a class="button primary" href="/">Mint your own</a></div>
+      <div class="token-panel">
+        <h3 class="panel-label">The same token, as it’s sent</h3>
+        <div class="token-box">
+          <p class="token">
+            <span class="t-header">{example.header}</span><span class="t-dot">.</span><span class="t-payload">{example.payload}</span><span class="t-dot">.</span><span class="t-signature">{example.signature}</span>
+          </p>
+        </div>
+        <div class="actions"><a class="button primary" href="/">Mint your own</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide-section" aria-labelledby="claims">
+    <h2 id="claims">The predefined claims</h2>
+    <p class="group-lead">
+      <a href="https://openid.net/specs/openid-connect-core-1_0.html#IDToken">The OIDC spec</a> defines what these mean, so
+      they’re the same no matter who the issuer is.
+    </p>
+    <div class="sheet claim-groups">
+      {
+        CLAIMS.map((group) => (
+          <section>
+            <div>
+              <h3>{group.title}</h3>
+              <p>{group.text}</p>
+            </div>
+            <dl>
+              {group.claims.map(([name, text]) => (
+                <div>
+                  <dt>
+                    <ClaimName name={name} />
+                  </dt>
+                  <dd>
+                    <Rich text={text} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))
+      }
+      <section>
+        <div>
+          <h3>About you</h3>
+          <p>All optional. The app asks for them in groups, called scopes.</p>
+        </div>
+        <dl>
+          {
+            SCOPES.map(([scope, claims]) => (
+              <div>
+                <dt>
+                  <code>{scope}</code>
+                </dt>
+                <dd class="claim-names">
+                  {claims.map((name) => (
+                    <>
+                      <ClaimName name={name} />{' '}
+                    </>
+                  ))}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+    </div>
+    <div class="prose">
+      <p>
+        Issuers can add claims of their own as well. Company logins often have a list of <code>groups</code>, for example,
+        and GitHub Actions adds things like <code>repository</code> and <code>ref</code>.
+      </p>
+      <p>
+        If you’re writing an app, use <code>iss</code> and <code>sub</code> together to recognize people. It’s tempting to
+        use <code>email</code>, but an email address can change, or even be handed on to somebody else.
+      </p>
     </div>
   </section>
 
   <section class="guide-section" aria-labelledby="checks">
     <h2 id="checks">How the app checks it</h2>
+    <div class="prose">
+      <p>
+        Whoever sets up the app decides which issuers it should trust, and that’s really all it needs to know. The rest it can
+        find by itself, since every issuer publishes its settings at the same place: its own address, followed
+        by <code>/.well-known/openid-configuration</code>. The settings include a link to the issuer’s public keys
+        (<code>jwks_uri</code>).
+      </p>
+      <p>
+        With those keys, the app can check the signature. The <code>kid</code> in the token’s header says which of the keys to
+        use, and if the signature matches, then the token was made by the issuer and hasn’t been changed since. The app
+        usually keeps a copy of the keys, so it doesn’t have to ask the issuer about every token.
+      </p>
+      <p>
+        A good signature isn’t enough, though. A token that the issuer made for some other app has one too, as does one from
+        last year. So the app also has to check the claims: that <code>iss</code> is the issuer it expected,
+        that <code>aud</code> is the app itself, that <code>exp</code> hasn’t passed yet, and that <code>nonce</code> is the one it
+        sent (if it sent one).
+      </p>
+      <p>
+        You can have a look at <a href={PATHS.discovery}>this issuer’s settings</a> and <a href={PATHS.jwks}>its public keys</a>. The <a href={PATHS.badTokens}>bad tokens</a> show what can go wrong if an app
+        forgets one of the checks.
+      </p>
+    </div>
+  </section>
+
+  <section class="guide-section" aria-labelledby="flows">
+    <h2 id="flows">How the app gets it</h2>
     <p class="group-lead">
-      The app doesn’t have to ask the issuer about each token. All it needs is the issuer’s public keys, and it can find
-      those by itself.
+      There are four ways to get an ID token to the app, usually called flows. The first three
+      are <a href="https://openid.net/specs/openid-connect-core-1_0.html#Authentication">defined in the OIDC spec</a>, and are for
+      people who log in with a browser. The last one isn’t in the spec, but it’s what machines tend to use.
     </p>
-    <ol class="check-steps">
+    <ol class="sheet flow-list">
       {
-        CHECKS.map(({ title, text }) => (
+        FLOWS.map((flow) => (
           <li>
-            <h3>{title}</h3>
-            <p>
-              <Rich text={text} />
-            </p>
+            <a href={`#${flow.id}`}>{flow.title}</a>
+            <span>{flow.summary}</span>
           </li>
         ))
       }
     </ol>
-    <p class="guide-aside">
-      You can look at <a href={PATHS.discovery}>this issuer’s settings</a> and <a href={PATHS.jwks}>its public keys</a>,
-      or see <a href={PATHS.badTokens}>what goes wrong</a> when an app gets one of the checks wrong.
-    </p>
-  </section>
 
-  <section class="guide-section" aria-labelledby="flows">
-    <h2 id="flows">How the token gets there</h2>
-    <p class="group-lead">
-      A flow is a recipe for getting a token from the issuer to the app: who sends what to whom, and in which order. Which
-      one to use depends on who’s logging in, and on what the app is able to do.
-    </p>
-    <p class="group-lead">
-      The first two below are from <a href="https://openid.net/specs/openid-connect-core-1_0.html#Authentication">the OIDC
-      spec</a>, which borrowed them from OAuth, and are made for people. The last one isn’t in the spec, but it’s how CI
-      jobs and other machines tend to use OIDC.
-    </p>
+    <h3 class="guide-subheading" id="registration">Before the first login</h3>
+    <div class="prose">
+      <p>
+        The issuer won’t hand out tokens to just any app, so for the first three flows, whoever makes the app has to register
+        it with the issuer first. That’s typically a form on the issuer’s website, and it settles three things:
+      </p>
+      <dl class="terms">
+        <div>
+          <dt>Client ID</dt>
+          <dd>The app’s name at the issuer. It’s not a secret, and it’s what ends up in the token’s <code>aud</code>.</dd>
+        </div>
+        <div>
+          <dt>Client secret</dt>
+          <dd>
+            The app’s own password at the issuer, which it uses to prove that it’s really the app that’s asking. It’s the same
+            for every login, and has nothing to do with you (unlike the access token, which is for your account). Apps
+            that run in your browser or on your phone don’t get one, since anybody could dig it out of them.
+          </dd>
+        </div>
+        <div>
+          <dt>Redirect URI</dt>
+          <dd>
+            Where the issuer sends your browser after the login. It’s agreed on in advance, so nobody can have your token
+            sent somewhere else.
+          </dd>
+        </div>
+      </dl>
+    </div>
+
     <ul class="legend" aria-hidden="true">
       <li><span class="legend-arrow arrow to-right through"></span> Through the one in the middle</li>
       <li><span class="legend-arrow arrow to-right around"></span> Straight past it</li>
     </ul>
     {FLOWS.map((flow) => <FlowDiagram flow={flow} />)}
-    <p class="guide-aside">
-      The spec has a third flow as well, called hybrid, which returns both a code and a token. You’ll rarely need it. OAuth
-      has a few more of its own, like client credentials and the device flow.
-    </p>
   </section>
 
   <section class="guide-section try-it" aria-labelledby="try-it">

@@ -284,7 +284,6 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .bad-token-group { margin-top: 72px; }
 .bad-token-group > h2 { font-size: 30px; text-align: center; }
 .group-lead { margin: 6px 0 0; text-align: center; text-wrap: pretty; }
-.group-lead + .group-lead { margin-top: 12px; }
 .bad-token {
   column-gap: 48px;
   align-items: start;
@@ -327,30 +326,44 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .guide-section > h2 { font-size: 34px; text-align: center; }
 .guide-section .group-lead { max-width: 620px; margin-inline: auto; text-wrap: balance; }
 .guide-section p { text-wrap: pretty; }
-.guide-aside { max-width: 620px; margin: 32px auto 0; text-align: center; }
 
 .cast { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; text-align: center; }
 .cast img { width: 132px; height: 132px; object-fit: contain; object-position: bottom; }
-.cast h3, .check-steps h3, .flow h3, .versus h3 { margin: 0; font-family: var(--font-heading); font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
+.cast h3, .flow h3, .versus h3 { margin: 0; font-family: var(--font-heading); font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
 .cast h3 { margin-top: 10px; font-size: 22px; }
 .cast p { margin: 6px 0 0; font-size: 15px; line-height: 1.55; }
 
-/* A token with every line explained: the claim on the left, what it is on the right. */
-.claims { margin-top: 32px; }
-.claims .token-box { padding: 0 26px; }
-.claims section { padding: 22px 0 14px; }
-.claims section + section { border-top: 1px solid var(--line); }
-.claims h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.4; }
-.claims section > p { margin: 0; color: var(--muted); font-size: 15px; }
-.claims dl { margin: 8px 0 0; }
-.claims dl > div { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 4px 32px; align-items: baseline; padding: 6px 0; }
-.claims dt code { font-size: var(--code-size); line-height: var(--code-line); }
-.claims dd { margin: 0; font-size: 15px; line-height: 1.5; text-wrap: pretty; }
+/* Longer explanations: a readable column in the middle, with the text itself left-aligned. */
+.prose { max-width: 680px; margin: 14px auto 0; }
+.prose > * { margin: 0; }
+.prose > * + * { margin-top: 14px; }
+
+.anatomy { margin-top: 32px; }
+.anatomy .part p { margin: 0 0 8px; }
+.anatomy .token-panel { display: flex; flex-direction: column; }
+
+/* The predefined claims: what a group is on the left, its claims on the right. */
+.claim-groups { margin: 32px 0 28px; }
+.claim-groups section { display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: 12px 40px; padding: 22px 26px 20px; }
+.claim-groups section + section { border-top: 1px solid var(--line); }
+.claim-groups h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.5; }
+.claim-groups p { margin: 2px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.claim-groups dl { margin: 0; }
+.claim-groups dl > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 0 16px; align-items: baseline; padding: 3px 0; }
+.claim-groups dd { margin: 0; font-size: 15px; line-height: 1.5; }
+.claim-names { display: flex; flex-wrap: wrap; gap: 2px 18px; }
+
+.flow-list { display: grid; gap: 14px; margin: 32px 0 0; padding: 24px 26px; list-style: none; }
+.flow-list li { display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: 2px 40px; }
+.flow-list a { justify-self: start; font-weight: 600; }
+.guide-subheading { margin: 56px 0 0; font-family: var(--font-heading); font-size: 26px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; text-align: center; }
+.terms > div + div { margin-top: 12px; }
+.terms dt { font-weight: 600; }
+.terms dd { margin: 0; }
 
 /* Numbered circles, for steps that come in order. */
-.check-steps, .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
-.check-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; margin-top: 36px; }
-.check-steps li::before, .step-text::before {
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.step-text::before {
   counter-increment: step;
   content: counter(step);
   display: grid;
@@ -364,8 +377,6 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
   font-weight: 600;
   line-height: 1;
 }
-.check-steps h3 { margin-top: 12px; font-size: 20px; }
-.check-steps p { margin: 6px 0 0; font-size: 15px; line-height: 1.55; }
 
 /* A flow: three lanes, and a row for each step. The lanes' lines are drawn
    by every row, so they are exactly as long as the steps. */
@@ -403,7 +414,7 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .arrow:has(.arrow-token) .arrow-label { bottom: 24px; }
 .step-here { position: absolute; z-index: 1; top: 50%; translate: -50% -50%; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 999px; background: #ffffff; font-size: 14px; font-weight: 500; line-height: 1.3; white-space: nowrap; }
 
-.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 36px; margin: 24px 0 0; padding: 0; list-style: none; font-size: 15px; }
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 36px; margin: 48px 0 0; padding: 0; list-style: none; font-size: 15px; }
 .legend li { display: flex; align-items: center; gap: 14px; }
 .legend-arrow { position: relative; top: 0; width: 84px; }
 
@@ -484,7 +495,7 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
   .token-card { position: relative; top: 0; min-height: 0; }
   .token-column { margin-top: 116px; }
   .verify-panel { margin-top: 150px; }
-  .cast, .check-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cast { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .line-up { row-gap: 18px; }
   .line-up a { width: calc(100% / 6); }
 }
@@ -513,8 +524,10 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
   .cast { gap: 28px 18px; }
   .cast img { width: 104px; height: 104px; }
   .versus { grid-template-columns: 1fr; }
-  .claims .token-box { padding: 0 16px; }
-  .claims dl > div { grid-template-columns: minmax(0, 1fr); padding: 9px 0; }
+  .claim-groups section, .flow-list li { grid-template-columns: minmax(0, 1fr); }
+  .claim-groups section { padding: 18px 16px; }
+  .claim-groups dl > div { grid-template-columns: 82px minmax(0, 1fr); }
+  .flow-list { padding: 18px 16px; }
   /* The diagram takes the full width, with the text of each step under its arrow. */
   .lanes { width: 100%; }
   .lanes img { width: 68px; }

@@ -39,11 +39,14 @@ The agreed design for the site. It was worked out in mockups on a design canvas 
 
 - **`/how-oidc-works` (Learn in the nav):** an explainer, from who is involved to how the token travels.
   1. Four characters: you (a laptop), the issuer (a rubber stamp), the ID token (the coin) and the app (a door with a bow tie). Only the token is yellow; everybody else is beige.
-  2. How OIDC relates to OAuth 2.0: the access token and the ID token side by side.
-  3. What's in a token: one annotated token, with a line for each claim and what it is for. The names can be clicked. The JWT format itself is only mentioned.
-  4. How the app checks it, in four numbered steps.
-  5. The flows (authorization code, implicit, workload identity), each a short text on when and why to use it, and a sequence diagram with three lanes. An arrow between the outer two either stops by the middle one (a dot) or hops over it. The coin rides along when the token moves. The text of a step is next to its arrow, or below it on a phone. The steps live in `src/guide/flows.ts`.
-  6. Links to the tools.
+  2. How OIDC relates to OAuth 2.0: text, and then the access token and the ID token side by side.
+  3. What's in a token: laid out like Mint, but read-only, with clickable keys.
+  4. The claims that the spec defines, briefly, in one sheet.
+  5. How the app checks a token, as text.
+  6. The flows: a list of all four (authorization code, implicit, hybrid, workload identity), what the app and the issuer agree on before the first login, and then a short text and a sequence diagram with three lanes for each. An arrow between the outer two lanes either stops by the middle one (a dot) or hops over it. The coin rides along when an ID token moves. The text of a step is next to its arrow, or below it on a phone. The steps live in `src/guide/flows.ts`.
+  7. Links to the tools.
+
+  Not everything has to be a drawing or a card here. An argument is better off as text, left-aligned in a narrow column in the middle.
 - **Any other address:** a 404 page with a lost coin and a button to Mint.
 
 Link previews show `public/og.png` with the page's title and description. `/authorize` and the 404 page have no description, which also keeps them out of search results and stops them from sending their address to other sites.
