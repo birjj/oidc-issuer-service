@@ -51,7 +51,7 @@ export const FLOWS: Flow[] = [
     id: 'authorization-code',
     title: 'Authorization code flow',
     summary: 'For almost any login',
-    lead: 'Your browser only carries a one-time code, which the app then swaps for the token.',
+    lead: 'Your browser only carries a one-time code, which the app then swaps for the ID token.',
     upsides: [
       'The token stays out of your browser’s address bar and history.',
       'A stolen code is useless without the app’s secret.',
@@ -102,7 +102,7 @@ export const FLOWS: Flow[] = [
     id: 'implicit',
     title: 'Implicit flow',
     summary: 'Simple, but outdated',
-    lead: 'The token comes straight back through your browser. It was made for web pages, from back when they could only send requests to their own site and couldn’t swap a code with the issuer. They can today, so new apps should use the authorization code flow.',
+    lead: 'The ID token comes straight back through your browser. It was made for web pages, from back when they could only send requests to their own site and couldn’t swap a code with the issuer. They can today, so new apps should use the authorization code flow.',
     upsides: [
       'No extra request, and no secret to look after.',
     ],
@@ -118,7 +118,7 @@ export const FLOWS: Flow[] = [
         to: 2,
         middle: 'through',
         label: 'Who is this?',
-        text: 'The app sends your browser to the issuer, and asks for a token right away.',
+        text: 'The app sends your browser to the issuer, and asks for an ID token right away.',
       },
       { from: 1, to: 2, label: 'It’s me', text: 'You log in at the issuer.' },
       {
@@ -127,7 +127,7 @@ export const FLOWS: Flow[] = [
         middle: 'through',
         token: true,
         label: 'ID token',
-        text: 'The issuer sends your browser back with the token itself.',
+        text: 'The issuer sends your browser back with the ID token itself.',
       },
       { from: 0, to: 0, label: 'Checks it', text: 'The app checks the token, and you’re logged in.' },
     ],
@@ -155,7 +155,7 @@ export const FLOWS: Flow[] = [
         to: 2,
         middle: 'through',
         label: 'Who is this?',
-        text: 'The app sends your browser to the issuer, and asks for both a code and a token.',
+        text: 'The app sends your browser to the issuer, and asks for both a code and an ID token.',
       },
       { from: 1, to: 2, label: 'It’s me', text: 'You log in at the issuer.' },
       {
@@ -206,7 +206,7 @@ export const FLOWS: Flow[] = [
         from: 1,
         to: 2,
         label: 'A token for the cloud',
-        text: 'The job asks the platform it runs on for a token. The platform (e.g. GitHub Actions) is the issuer here.',
+        text: 'The job asks the platform it runs on for an ID token. The platform (e.g. GitHub Actions) is the issuer here.',
       },
       {
         from: 2,

@@ -1,6 +1,6 @@
 ---
-// An explainer: who is involved, what a token is, how it is checked, and how
-// it gets from the issuer to the app.
+// An explainer: who is involved, what an ID token is, how it gets from the
+// issuer to the app, and how the app checks it.
 import { BAD_TOKENS } from '../bad-tokens/catalogue.ts';
 import { characterOf } from '../guide/cast.ts';
 import FlowDiagram from '../guide/Flow.astro';
@@ -78,7 +78,7 @@ const PERSON = [
 <Page
   title="How OIDC works"
   page="how-oidc-works"
-  description="What an OIDC token is, how an app checks one, and what happens in each of the login flows, explained with drawings."
+  description="What an OIDC token is, how an app gets one in each of the login flows, and how it checks it, explained with drawings."
 >
   <div class="intro guide-intro">
     <h1>How OIDC works</h1>
@@ -122,7 +122,7 @@ const PERSON = [
         <h3>OIDC sends a note</h3>
         <p>
           For when the app wants to know who you are, which is all that a login needs. It’s called an
-          {' '}<strong>ID token</strong>.
+          {' '}<strong>ID token</strong> (or an OIDC token).
         </p>
       </div>
     </div>
@@ -133,9 +133,9 @@ const PERSON = [
   </section>
 
   <section class="guide-section" aria-labelledby="token">
-    <h2 id="token">What’s in a token</h2>
+    <h2 id="token">What’s in an ID token</h2>
     <p class="group-lead">
-      A list of claims, which are the things that the issuer says about you and about the token. Anybody can read them, but
+      A list of claims, which are the things that the issuer says about you and about the token itself. Anybody can read them, but
       nobody can change them without breaking the signature.
     </p>
     <div class="tool anatomy">
@@ -168,12 +168,14 @@ const PERSON = [
         <div class="actions"><a class="button primary" href="/">Mint your own</a></div>
       </div>
     </div>
-    <h3 class="guide-subheading" id="claims">The claims that OIDC defines</h3>
+    <p class="group-lead claims-lead">
+      The OIDC standard defines some of the claims that an issuer can put in the token. Only the first five are always there.
+    </p>
     <div class="sheet claim-groups">
       {
         CLAIMS.map((group) => (
           <section>
-            <h4>{group.title}</h4>
+            <h3>{group.title}</h3>
             <dl>
               {group.claims.map(([name, text]) => (
                 <div>
@@ -188,7 +190,7 @@ const PERSON = [
         ))
       }
       <section>
-        <h4>About you</h4>
+        <h3>About you</h3>
         <p class="claim-names">
           {PERSON.map((name) => (
             <>
@@ -199,36 +201,14 @@ const PERSON = [
       </section>
     </div>
     <p class="group-lead">
-      Only the first five are always there. Issuers can also add their own, like <code>groups</code> or
-      {' '}<code>repository</code>.
+      Issuers can add their own claims too, and often do. Microsoft Entra ID adds <code>tid</code> (which organization you’re
+      from), for example, and GitHub Actions adds <code>repository</code> and <code>ref</code> (which repository and branch
+      the job is from).
     </p>
-  </section>
-
-  <section class="guide-section" aria-labelledby="checks">
-    <h2 id="checks">How the app checks it</h2>
-    <p class="group-lead">
-      The issuer publishes its public keys, so the app can check a token by itself. It has to ask four questions, and
-      skipping one of them lets the wrong tokens in.
-    </p>
-    <ol class="questions">
-      {
-        CHECKS.map(({ question, where, badToken }) => (
-          <li>
-            <h3>{question}</h3>
-            <p>
-              Look at <Rich text={where} />
-            </p>
-            <p>
-              Otherwise: <a href={`${PATHS.badTokens}#${badToken}`}>{BAD_TOKENS.find(({ id }) => id === badToken)!.name}</a>
-            </p>
-          </li>
-        ))
-      }
-    </ol>
   </section>
 
   <section class="guide-section" aria-labelledby="flows">
-    <h2 id="flows">How the app gets it</h2>
+    <h2 id="flows">How the app gets an ID token</h2>
     <p class="group-lead">
       There are four ways, called flows. The first three are
       {' '}<a href="https://openid.net/specs/openid-connect-core-1_0.html#Authentication">from the OIDC spec</a>, and the last
@@ -248,6 +228,30 @@ const PERSON = [
       import { initFlowTabs } from '../guide/tabs.ts';
       initFlowTabs(document.getElementById('flow-tabs')!);
     </script>
+  </section>
+
+  <section class="guide-section" aria-labelledby="checks">
+    <h2 id="checks">How the app checks an ID token</h2>
+    <p class="group-lead">
+      Anybody can send the app something that looks like an ID token, so the app has to check it before letting you in.
+      Otherwise it could be fooled by somebody who’s pretending to be you. The issuer’s public keys are available to everybody,
+      so the app can do this by itself. It has to ask four questions:
+    </p>
+    <ol class="questions">
+      {
+        CHECKS.map(({ question, where, badToken }) => (
+          <li>
+            <h3>{question}</h3>
+            <p>
+              Look at <Rich text={where} />
+            </p>
+            <p>
+              Otherwise: <a href={`${PATHS.badTokens}#${badToken}`}>{BAD_TOKENS.find(({ id }) => id === badToken)!.name}</a>
+            </p>
+          </li>
+        ))
+      }
+    </ol>
   </section>
 
   <section class="guide-section try-it" aria-labelledby="try-it">

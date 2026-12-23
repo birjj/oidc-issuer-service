@@ -41,11 +41,11 @@ The agreed design for the site. It was worked out in mockups on a design canvas 
   1. Four characters: you (a laptop), the issuer (a rubber stamp), the ID token (the coin) and the app (a door with a bow tie). Only the token is yellow; everybody else is beige.
   2. How OIDC relates to OAuth 2.0: why it's built on top of it, and a key and a note side by side. A login only needs the note, so the rest of the page mentions access tokens as little as possible.
   3. What's in a token: laid out like Mint, but read-only, with clickable keys. Below it, the claims that the spec defines, in three columns with a few words each.
-  4. How the app checks a token: four questions, each with a link to the Bad Token that gets in if it isn't asked.
-  5. The four flows as tabs, so only one is shown at a time (without JavaScript, all of them are). Each has its upsides and downsides, and a sequence diagram with three lanes. An arrow between the outer two lanes either stops by the middle one (a dot) or hops over it. The coin rides along when an ID token moves. The text of a step is next to its arrow, or below it on a phone. The steps live in `src/guide/flows.ts`.
+  4. The four flows as tabs, so only one is shown at a time (without JavaScript, all of them are). Each has its upsides and downsides, and a sequence diagram with three lanes. An arrow between the outer two lanes either stops by the middle one (a dot) or hops over it. The coin rides along when an ID token moves. The text of a step is next to its arrow, or below it on a phone. The steps live in `src/guide/flows.ts`.
+  5. How the app checks a token: four questions, each with a link to the Bad Token that gets in if it isn't asked.
   6. Links to the tools.
 
-  It should be quick to read. Explain a term in the step that uses it, instead of in a section of its own.
+  Say "ID token" when the access token could be meant too. It should be quick to read. Explain a term in the step that uses it, instead of in a section of its own.
 - **Any other address:** a 404 page with a lost coin and a button to Mint.
 
 Link previews show `public/og.png` with the page's title and description. `/authorize` and the 404 page have no description, which also keeps them out of search results and stops them from sending their address to other sites.

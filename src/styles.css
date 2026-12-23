@@ -323,7 +323,7 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .guide-section { margin-top: 88px; }
 .intro + .guide-section { margin-top: 44px; }
-.guide-section > h2 { font-size: 34px; text-align: center; }
+.guide-section > h2 { font-size: 34px; text-align: center; text-wrap: balance; }
 .guide-section .group-lead { max-width: 620px; margin-inline: auto; text-wrap: balance; }
 .guide-section p { text-wrap: pretty; }
 
@@ -338,11 +338,11 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .anatomy .token-panel { display: flex; flex-direction: column; }
 
 /* The predefined claims: three columns, and only a few words for each. */
-.guide-subheading { margin: 48px 0 0; font-family: var(--font-heading); font-size: 24px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; text-align: center; }
+.guide-section .claims-lead { margin-top: 40px; }
 .claim-groups { display: grid; grid-template-columns: 1fr 1.2fr 1.2fr; margin: 20px 0 18px; }
 .claim-groups section { padding: 22px 26px; }
 .claim-groups section + section { border-left: 1px solid var(--line); }
-.claim-groups h4 { margin: 0 0 8px; font-size: 16px; font-weight: 600; line-height: 1.5; }
+.claim-groups h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; line-height: 1.5; }
 .claim-groups dl { margin: 0; }
 .claim-groups dl > div { display: flex; gap: 14px; align-items: baseline; padding: 2px 0; }
 .claim-groups dt { flex: none; width: 82px; }
