@@ -71,9 +71,18 @@ function arrowOf({ from, to }: Step) {
   {flow.after && <p class="flow-after">{flow.after}</p>}
   {
     flow.aside && (
-      <div class="flow-after">
+      <div class="flow-aside">
         <h4>{flow.aside.title}</h4>
         <p>{flow.aside.text}</p>
+        <div class="compare">
+          {flow.aside.compare.map(({ title, text }) => (
+            <div>
+              <h5>{title}</h5>
+              <p>{text}</p>
+            </div>
+          ))}
+        </div>
+        <p>{flow.aside.after}</p>
       </div>
     )
   }

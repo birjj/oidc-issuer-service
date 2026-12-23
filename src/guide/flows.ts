@@ -36,7 +36,7 @@ export interface Flow {
   steps: Step[];
   after?: string;
   /** A question that the flow leaves open, with its answer. */
-  aside?: { title: string; text: string };
+  aside?: { title: string; text: string; compare: { title: string; text: string }[]; after: string };
 }
 
 interface Participant {
@@ -101,7 +101,19 @@ export const FLOWS: Flow[] = [
       'The app gets its client ID and secret when it’s registered with the issuer. That’s also when it says which address your browser should be sent back to.',
     aside: {
       title: 'What if the app can’t keep a secret?',
-      text: 'Apps that run in your browser or on your phone can’t, so they only get a client ID. Instead of the secret, they make up a random value for each login, and send a hash of it in step 2 and the value itself in step 5. That’s called PKCE. It doesn’t prove which app it is (the address in step 4 takes care of that), but it does prove that it’s the same one that started the login, so a stolen code is still useless. Apps with a secret should use both.',
+      text: 'Apps that run in your browser or on your phone can’t, so they don’t get one. The issuer can do another check when the app swaps the code though, called PKCE, which doesn’t need a secret.',
+      compare: [
+        {
+          title: 'Client secret: is it the app that was registered?',
+          text: 'The app sends its secret in step 5. The issuer compares it with the one from when the app was registered, so it’s the same for every login.',
+        },
+        {
+          title: 'PKCE: is it the app that started this login?',
+          text: 'The app makes up a random value for each login. It sends a hash of it in step 2 and the value itself in step 5, and the issuer checks that the two match.',
+        },
+      ],
+      after:
+        'The app sends its client ID either way. If it has no secret, the issuer relies on the address in step 4 to know that it’s the right app. If it has one, it should use both.',
     },
   },
   {
