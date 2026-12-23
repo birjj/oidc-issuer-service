@@ -186,7 +186,7 @@ export const FLOWS: Flow[] = [
   {
     id: 'workload',
     title: 'Workload identity',
-    summary: 'For CI jobs and other machines',
+    summary: 'For programs, e.g. CI jobs',
     lead: 'The platform that runs the job vouches for it when it needs to get into e.g. your cloud account. You tell the cloud in advance which jobs to let in.',
     upsides: [
       'No password or key to store, so there’s nothing to leak or replace.',
@@ -225,6 +225,6 @@ export const FLOWS: Flow[] = [
       { from: 0, to: 1, label: 'Temporary access', text: 'The job gets access that expires by itself.' },
     ],
     after:
-      'This one isn’t in the OIDC spec, but the tokens and the checks are the same. The presets on the Mint page are modeled on tokens like these.',
+      'The presets on the Mint page are modeled on tokens like these.',
   },
 ];
