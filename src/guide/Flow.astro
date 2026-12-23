@@ -75,14 +75,16 @@ function arrowOf({ from, to }: Step) {
         <h4>{flow.attacks.title}</h4>
         <p>{flow.attacks.lead}</p>
         <ul>
-          {flow.attacks.list.map(({ attack, text, stoppedBy, how }) => (
+          {flow.attacks.list.map(({ attack, text, stoppedBy, onlyLimits, how }) => (
             <li>
               <h5>{attack}</h5>
               <p>{text}</p>
               <p class="stopped-by">
-                Stopped by <strong>{stoppedBy}</strong>
+                {onlyLimits ? 'Limited by' : 'Stopped by'} <strong>{stoppedBy}</strong>
               </p>
-              <p>{how}</p>
+              <p>
+                <Rich text={how} />
+              </p>
             </li>
           ))}
         </ul>
