@@ -391,18 +391,19 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .flow-lead { max-width: 760px; margin: 8px 0 0; }
 /* In the same two columns as the steps. */
 .trade-offs { display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); gap: 16px 48px; margin: 20px 0 36px; }
-.trade-offs h4, .compare h5 { margin: 0 0 2px; font-size: 16px; font-weight: 600; line-height: 1.5; }
+.trade-offs h4, .attacks h5 { margin: 0 0 2px; font-size: 16px; font-weight: 600; line-height: 1.5; }
 .trade-offs ul { margin: 0; padding: 0; list-style: none; }
 .trade-offs li { position: relative; padding: 2px 0 2px 22px; }
 .trade-offs li::before { position: absolute; left: 0; font-weight: 600; }
 .upsides li::before { content: '+' / ''; }
 .downsides li::before { content: '\2212' / ''; }
 .flow-after { margin: 20px 0 0; max-width: 760px; }
-.flow-aside { margin-top: 36px; }
-.flow-aside h4 { margin: 0 0 6px; font-family: var(--font-heading); font-size: 21px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
-.flow-aside p { max-width: 760px; margin: 0; }
-.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 18px 0; }
-.compare > div { padding: 18px 22px 20px; border: 1px solid var(--line); border-radius: 16px; }
+.attacks { margin-top: 40px; }
+.attacks h4 { margin: 0 0 6px; font-family: var(--font-heading); font-size: 21px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
+.attacks p { max-width: 760px; margin: 0; }
+.attacks ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 20px 0 0; padding: 0; list-style: none; }
+.attacks li { padding: 18px 22px 20px; border: 1px solid var(--line); border-radius: 16px; font-size: 15px; line-height: 1.55; }
+.attacks .stopped-by { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 .lanes, .steps li { display: grid; column-gap: 48px; }
 .lanes { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 0; width: calc((100% - 48px) * 0.533); margin-top: 20px; font-weight: 600; font-size: 15px; text-align: center; }
 .lanes img { display: block; width: 84px; height: auto; margin: 0 auto 6px; }
@@ -512,6 +513,7 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
   .token-card { position: relative; top: 0; min-height: 0; }
   .token-column { margin-top: 116px; }
   .verify-panel { margin-top: 150px; }
+  .attacks ul { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .cast, .questions, .flow-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .flow[role='tabpanel'] { scroll-margin-top: 260px; }
   .line-up { row-gap: 18px; }
@@ -552,8 +554,7 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
   /* The diagram takes the full width, with the text of each step under its arrow. */
   .lanes { width: 100%; }
   .lanes img { width: 68px; }
-  .steps li, .trade-offs, .compare { grid-template-columns: minmax(0, 1fr); }
-  .compare { gap: 12px; }
+  .steps li, .trade-offs { grid-template-columns: minmax(0, 1fr); }
   .step-diagram { min-height: 82px; }
   .step-text { padding: 14px 0 20px 42px; }
   .step-text::before { top: 11px; }

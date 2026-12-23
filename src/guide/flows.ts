@@ -35,8 +35,8 @@ export interface Flow {
   lanes: [Participant, Participant, Participant];
   steps: Step[];
   after?: string;
-  /** A question that the flow leaves open, with its answer. */
-  aside?: { title: string; text: string; compare: { title: string; text: string }[]; after: string };
+  /** What somebody could try, and the part of the flow that stops them. */
+  attacks?: { title: string; lead: string; list: { attack: string; text: string; stoppedBy: string; how: string }[] };
 }
 
 interface Participant {
@@ -78,7 +78,7 @@ export const FLOWS: Flow[] = [
         to: 0,
         middle: 'through',
         label: 'A one-time code',
-        text: 'The issuer sends your browser back with a code. It only sends it to the address that the app has registered, so another app can’t pretend to be this one.',
+        text: 'The issuer sends your browser back with a code. It only sends it to the address that the app has registered.',
       },
       {
         from: 0,
@@ -99,21 +99,29 @@ export const FLOWS: Flow[] = [
     ],
     after:
       'The app gets its client ID and secret when it’s registered with the issuer. That’s also when it says which address your browser should be sent back to.',
-    aside: {
-      title: 'What if the app can’t keep a secret?',
-      text: 'Apps that run in your browser or on your phone can’t, so they don’t get one. The issuer can do another check when the app swaps the code though, called PKCE, which doesn’t need a secret.',
-      compare: [
+    attacks: {
+      title: 'Why so many steps?',
+      lead: 'The tokens say who you are, and can give access to your account, so the flow has to make sure that only the right app gets them. Here’s what somebody else could try:',
+      list: [
         {
-          title: 'Client secret: is it the app that was registered?',
-          text: 'The app sends its secret in step 5. The issuer compares it with the one from when the app was registered, so it’s the same for every login.',
+          attack: 'Pretend to be the app',
+          text: 'The client ID isn’t a secret, so anybody can send your browser to the issuer with it.',
+          stoppedBy: 'the registered address',
+          how: 'The issuer only sends the code to the address that the real app has registered, so it never reaches the fake one.',
         },
         {
-          title: 'PKCE: is it the app that started this login?',
-          text: 'The app makes up a random value for each login. It sends a hash of it in step 2 and the value itself in step 5, and the issuer checks that the two match.',
+          attack: 'Steal the code',
+          text: 'The code passes through your browser, where e.g. an extension could pick it up and try to swap it first.',
+          stoppedBy: 'the client secret',
+          how: 'The issuer won’t swap the code without it, and only the real app knows it.',
+        },
+        {
+          attack: 'Steal it from an app without a secret',
+          text: 'Apps that run in your browser or on your phone can’t have a client secret, since anybody could look inside the app and find it.',
+          stoppedBy: 'PKCE',
+          how: 'The app makes up a new secret for each login instead. It sends a hash of it in step 2, and the secret itself in step 5. The issuer checks that they match, and the thief only has the code.',
         },
       ],
-      after:
-        'The app sends its client ID either way. If it has no secret, the issuer relies on the address in step 4 to know that it’s the right app. If it has one, it should use both.',
     },
   },
   {
