@@ -25,9 +25,9 @@ export interface Step {
 export interface Flow {
   id: string;
   title: string;
-  /** What it does and when to use it, for the list of flows. */
+  /** When to use it, for the list of flows. Only a few words. */
   summary: string;
-  /** Why it exists, and when to pick it over the others. */
+  /** What sets it apart from the others, in a few sentences. */
   lead: string;
   lanes: [Participant, Participant, Participant];
   steps: Step[];
@@ -47,32 +47,32 @@ export const FLOWS: Flow[] = [
   {
     id: 'authorization-code',
     title: 'Authorization code flow',
-    summary: 'The app gets a one-time code, and swaps it for the token. The one to use for almost any login.',
-    lead: 'Whatever passes through your browser can end up in its history, in a log, or in the hands of a nosy extension. So instead of the token, the browser only gets to carry a one-time code. The app then swaps the code for the token directly with the issuer, and has to prove that it’s the app while doing so. That makes a stolen code useless, at the price of one extra request.',
+    summary: 'For almost any login',
+    lead: 'Your browser only carries a one-time code, which the app then swaps for the token. That way the token itself doesn’t end up in the address bar or the browser history.',
     lanes: [APP, BROWSER, ISSUER],
     steps: [
-      { from: 1, to: 0, label: 'Log in, please', text: 'You click “Log in with…” in the app.' },
+      { from: 1, to: 0, label: 'Log in, please', text: 'You click “Log in with…”.' },
       {
         from: 0,
         to: 2,
         middle: 'through',
         label: 'Who is this?',
-        text: 'The app sends your browser on to the issuer. The address says which app is asking (`client_id`), where to go afterwards (`redirect_uri`), and carries a random `nonce` and `state` that belong to this login.',
+        text: 'The app sends your browser to the issuer, along with its own name there (`client_id`) and a random `nonce`.',
       },
-      { from: 1, to: 2, label: 'It’s me', text: 'You log in at the issuer. The app never sees your password.' },
+      { from: 1, to: 2, label: 'It’s me', text: 'You log in at the issuer, so the app never sees your password.' },
       {
         from: 2,
         to: 0,
         middle: 'through',
         label: 'A one-time code',
-        text: 'The issuer sends your browser back to the app with a short-lived code. The code says nothing about you, and it’s no use to anybody but the app.',
+        text: 'The issuer sends your browser back with a code.',
       },
       {
         from: 0,
         to: 2,
         middle: 'around',
         label: 'The code, and a secret',
-        text: 'The app sends the code straight to the issuer, together with its client secret. Apps that can’t have one make up a new secret for each login instead, and send a hash of it along in step 2. That’s called PKCE, and it’s a good idea for other apps too.',
+        text: 'The app sends the code directly to the issuer, along with its client secret. That’s the app’s own password at the issuer, so nobody else can use the code.',
       },
       {
         from: 2,
@@ -80,25 +80,27 @@ export const FLOWS: Flow[] = [
         middle: 'around',
         token: true,
         label: 'ID token',
-        text: 'The issuer answers with the ID token, and an access token in case the app also wants to use the issuer’s API. Neither has been through the address bar.',
+        text: 'The issuer answers with the ID token (and an access token, if the app has more to do).',
       },
       { from: 0, to: 0, label: 'Checks it', text: 'The app checks the token, and you’re logged in.' },
     ],
+    after:
+      'The app gets its client ID and secret when it’s registered with the issuer. Apps that run in your browser or on your phone can’t keep a secret, so they make up a new one for each login instead. That’s called PKCE.',
   },
   {
     id: 'implicit',
     title: 'Implicit flow',
-    summary: 'The token is sent straight back through your browser. Simpler, but mostly outdated.',
-    lead: 'This one skips the code, and sends the token itself back through your browser. It was made for apps that run entirely in the browser. At the time, the code on a web page could only send requests to the site that the page came from, so it had no way of asking the issuer to swap a code for a token. Browsers have since gotten CORS, which lets the issuer allow requests from other sites, so there’s rarely a reason to pick this flow for a new app.',
+    summary: 'Simple, but outdated',
+    lead: 'The token comes straight back through your browser. It was made for web pages, from back when they could only send requests to their own site and couldn’t swap a code with the issuer. They can today, so new apps should use the authorization code flow.',
     lanes: [APP, BROWSER, ISSUER],
     steps: [
-      { from: 1, to: 0, label: 'Log in, please', text: 'It starts the same way, with you clicking “Log in with…”.' },
+      { from: 1, to: 0, label: 'Log in, please', text: 'You click “Log in with…”.' },
       {
         from: 0,
         to: 2,
         middle: 'through',
         label: 'Who is this?',
-        text: 'The app sends your browser on to the issuer, but asks for a token right away (`response_type=id_token`).',
+        text: 'The app sends your browser to the issuer, and asks for a token right away.',
       },
       { from: 1, to: 2, label: 'It’s me', text: 'You log in at the issuer.' },
       {
@@ -107,32 +109,27 @@ export const FLOWS: Flow[] = [
         middle: 'through',
         token: true,
         label: 'ID token',
-        text: 'The issuer sends your browser back to the app with the token itself.',
+        text: 'The issuer sends your browser back with the token itself.',
       },
-      {
-        from: 0,
-        to: 0,
-        label: 'Checks it',
-        text: 'The app checks the token. The `nonce` matters even more here, since it’s what stops somebody from reusing a token they got hold of from another login.',
-      },
+      { from: 0, to: 0, label: 'Checks it', text: 'The app checks the token, and you’re logged in.' },
     ],
     after:
-      'You’ll still run into it though, since it’s easy to set up: the app never has to contact the issuer to get the token, so it doesn’t need a client secret either. It’s also the flow that this site supports: if you point an app at it, you get to write the token yourself instead of logging in at step 3.',
+      'This is the flow that this site supports. If you point an app at it, you get to write the token yourself instead of logging in at step 3.',
   },
   {
     id: 'hybrid',
     title: 'Hybrid flow',
-    summary: 'Both at once: a token through your browser, and a code to swap for more. Rarely needed.',
-    lead: 'This is the other two combined. The app gets an ID token through your browser, so it knows who you are right away, and a code that it can swap for an access token. That only makes sense if the app needs to use the issuer’s API as well, and can’t wait for the extra request before it knows who you are. Most apps can, so they’re better off with the authorization code flow.',
+    summary: 'Both at once, rarely needed',
+    lead: 'The app gets a token through your browser, so it knows who you are right away, and a code that it can swap for an access token afterwards. Few apps are in that much of a hurry.',
     lanes: [APP, BROWSER, ISSUER],
     steps: [
-      { from: 1, to: 0, label: 'Log in, please', text: 'You click “Log in with…”, like before.' },
+      { from: 1, to: 0, label: 'Log in, please', text: 'You click “Log in with…”.' },
       {
         from: 0,
         to: 2,
         middle: 'through',
         label: 'Who is this?',
-        text: 'The app sends your browser on to the issuer, and asks for both a code and a token (`response_type=code id_token`).',
+        text: 'The app sends your browser to the issuer, and asks for both a code and a token.',
       },
       { from: 1, to: 2, label: 'It’s me', text: 'You log in at the issuer.' },
       {
@@ -141,35 +138,30 @@ export const FLOWS: Flow[] = [
         middle: 'through',
         token: true,
         label: 'ID token and a code',
-        text: 'The issuer sends your browser back to the app with both of them.',
+        text: 'The issuer sends your browser back with both of them.',
       },
-      {
-        from: 0,
-        to: 0,
-        label: 'Checks it',
-        text: 'The app checks the token, and knows who you are. The token has a hash of the code in it (`c_hash`), so the app can also tell that nobody has replaced the code along the way.',
-      },
+      { from: 0, to: 0, label: 'Checks it', text: 'The app checks the token, and you’re logged in.' },
       {
         from: 0,
         to: 2,
         middle: 'around',
         label: 'The code, and a secret',
-        text: 'The app swaps the code directly with the issuer, just like in the authorization code flow.',
+        text: 'The app sends the code directly to the issuer, along with its client secret (its own password there).',
       },
       {
         from: 2,
         to: 0,
         middle: 'around',
         label: 'Access token',
-        text: 'The issuer answers with an access token for its API. It sends another ID token too, which has to be about the same person as the first.',
+        text: 'The issuer answers with an access token, and a second ID token.',
       },
     ],
   },
   {
     id: 'workload',
     title: 'Workload identity',
-    summary: 'For when a program logs in instead of a person, e.g. a CI job that needs to get into your cloud account.',
-    lead: 'Say that a CI job needs to get into your cloud account. You could store a password or a key in the CI system, but then you’d have to look after it (and hope that it never leaks). With this flow, the platform that runs the job vouches for it instead, so there’s nothing to store. Nobody has to register an app either. You just tell the cloud provider in advance which platform to trust, and which jobs to let in.',
+    summary: 'For CI jobs and other machines',
+    lead: 'The platform that runs the job vouches for it, so you don’t have to store a password or a key for your cloud account. You just tell the cloud in advance which jobs to let in.',
     lanes: [
       { character: 'cloud', name: 'The cloud' },
       { character: 'job', name: 'The CI job' },
@@ -180,37 +172,25 @@ export const FLOWS: Flow[] = [
         from: 1,
         to: 2,
         label: 'A token for the cloud',
-        text: 'The job asks the platform it runs on (e.g. GitHub Actions) for a token, and says who it’s for. The platform is the issuer here.',
+        text: 'The job asks the platform it runs on for a token. The platform (e.g. GitHub Actions) is the issuer here.',
       },
       {
         from: 2,
         to: 1,
         token: true,
         label: 'ID token',
-        text: 'The platform already knows what it’s running, so nobody has to log in. The token says things like which repository and branch the job belongs to.',
+        text: 'The platform already knows what it’s running, so nobody has to log in. The token says e.g. which repository and branch the job is from.',
       },
-      { from: 1, to: 0, token: true, label: 'ID token', text: 'The job shows the token to the cloud provider.' },
-      {
-        from: 0,
-        to: 2,
-        middle: 'around',
-        label: 'Which keys do you use?',
-        text: 'The cloud gets the platform’s public keys, unless it already has them.',
-      },
+      { from: 1, to: 0, token: true, label: 'ID token', text: 'The job sends the token to the cloud.' },
       {
         from: 0,
         to: 0,
         label: 'Checks it',
-        text: 'It checks the token, and then whether this repository and branch are among the ones you’ve told it to let in. In AWS that’s in the role’s trust policy.',
+        text: 'The cloud checks the token, and whether you’ve said that this job may get in.',
       },
-      {
-        from: 0,
-        to: 1,
-        label: 'Temporary access',
-        text: 'The job gets credentials that expire by themselves, so there’s no long-lived secret to store (or leak).',
-      },
+      { from: 0, to: 1, label: 'Temporary access', text: 'The job gets access that expires by itself.' },
     ],
     after:
-      'The name varies (AWS calls it OIDC federation, and Google Cloud calls it workload identity federation). The steps differ a bit between platforms too, since the spec doesn’t cover them, but the tokens and the checks are the same as for a login. The presets on the Mint page are modeled on tokens like these.',
+      'This one isn’t in the OIDC spec, but the tokens and the checks are the same. The presets on the Mint page are modeled on tokens like these.',
   },
 ];

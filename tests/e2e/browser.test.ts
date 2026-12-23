@@ -182,6 +182,20 @@ describe.skipIf(!playwright)('in a browser', () => {
     await page.close();
   });
 
+  it('shows one flow at a time', async () => {
+    const page = await browser.newPage();
+    const shown = () => page.locator('.flow:visible').evaluateAll((flows: Element[]) => flows.map((flow) => flow.id));
+    await page.goto(`${site.issuer}/how-oidc-works#hybrid`);
+    await page.getByRole('tab', { selected: true, name: 'Hybrid flow' }).waitFor();
+    await expect(shown()).resolves.toEqual(['hybrid']);
+    await page.getByRole('tab', { name: 'Implicit flow' }).click();
+    await expect(shown()).resolves.toEqual(['implicit']);
+    await page.keyboard.press('ArrowLeft');
+    await expect(shown()).resolves.toEqual(['authorization-code']);
+    expect(new URL(page.url()).hash).toBe('#authorization-code');
+    await page.close();
+  });
+
   it('restores the editor from a share link', async () => {
     const page = await browser.newPage();
     await page.goto(site.issuer);
