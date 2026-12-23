@@ -106,25 +106,30 @@ const PERSON = [
   <section class="guide-section" aria-labelledby="oauth">
     <h2 id="oauth">Isn’t that OAuth?</h2>
     <p class="group-lead">
-      Almost. OAuth 2.0 gives an app a key to your account, so it can do things for you. OIDC is built on top of it, and adds
-      a note that says who you are.
+      Almost. OAuth 2.0 was made to give an app access to your account. To do that, it had to find a safe way to send you to
+      the issuer, let you log in, and get something back to the app. A login needs exactly the same thing, so OIDC reuses
+      it, and just sends something else back.
     </p>
     <div class="versus">
       <div class="sheet">
-        <h3>OAuth: a key</h3>
+        <h3>OAuth sends a key</h3>
         <p>
-          Called an <strong>access token</strong>. The app uses it to e.g. add events to your calendar, without ever seeing
-          your password.
+          For when the app has to do things for you, e.g. add events to your calendar. It’s called an
+          {' '}<strong>access token</strong>.
         </p>
       </div>
       <div class="token-panel">
-        <h3>OIDC: a note</h3>
+        <h3>OIDC sends a note</h3>
         <p>
-          Called an <strong>ID token</strong>. The app reads it to find out who just logged in, and that’s the only thing
-          it’s for.
+          For when the app wants to know who you are, which is all that a login needs. It’s called an
+          {' '}<strong>ID token</strong>.
         </p>
       </div>
     </div>
+    <p class="group-lead versus-after">
+      An app can ask for both at once. You’ll often see an access token next to the ID token even when it doesn’t, since
+      OAuth is still there underneath. An app that only wants to log you in can ignore it.
+    </p>
   </section>
 
   <section class="guide-section" aria-labelledby="token">

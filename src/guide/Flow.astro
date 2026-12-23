@@ -28,11 +28,11 @@ function arrowOf({ from, to }: Step) {
   <div class="trade-offs">
     <div class="upsides">
       <h4>Upsides</h4>
-      <ul>{flow.upsides.map((text) => <li>{text}</li>)}</ul>
+      <ul>{flow.upsides.map((text) => <li><Rich text={text} /></li>)}</ul>
     </div>
     <div class="downsides">
       <h4>Downsides</h4>
-      <ul>{flow.downsides.map((text) => <li>{text}</li>)}</ul>
+      <ul>{flow.downsides.map((text) => <li><Rich text={text} /></li>)}</ul>
     </div>
   </div>
   <div class="lanes">

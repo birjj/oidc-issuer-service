@@ -91,7 +91,7 @@ export const FLOWS: Flow[] = [
         middle: 'around',
         token: true,
         label: 'ID token',
-        text: 'The issuer answers with the ID token (and an access token, if the app has more to do).',
+        text: 'The issuer answers with the ID token. There’s an access token too, but the app can ignore it if it only wants to log you in.',
       },
       { from: 0, to: 0, label: 'Checks it', text: 'The app checks the token, and you’re logged in.' },
     ],
@@ -107,8 +107,8 @@ export const FLOWS: Flow[] = [
       'No extra request, and no secret to look after.',
     ],
     downsides: [
-      'The token passes through your browser, where e.g. an extension can read it.',
-      'It’s a bad way to send an access token, since anybody who gets hold of one can use it.',
+      'The token passes through your browser, where it can end up in the history or be read by an extension.',
+      'If the app forgets to check the `nonce`, a stolen token can be used to log in as you.',
     ],
     lanes: [APP, BROWSER, ISSUER],
     steps: [
@@ -137,8 +137,8 @@ export const FLOWS: Flow[] = [
   {
     id: 'hybrid',
     title: 'Hybrid flow',
-    summary: 'Both at once, rarely worth it',
-    lead: 'The app gets an ID token through your browser right away, and a code that it can swap for an access token afterwards. If it doesn’t need an access token, the implicit flow does the same with less. If it does, the authorization code flow is safer, and only one request slower.',
+    summary: 'Login plus access, rarely worth it',
+    lead: 'This one is for apps that also need to do things for you. They get an ID token through your browser right away, and a code to swap for an access token afterwards. The authorization code flow can also give them both, though. It’s safer, and only one request slower.',
     upsides: [
       'The app knows who you are before it has swapped the code.',
     ],
@@ -179,7 +179,7 @@ export const FLOWS: Flow[] = [
         to: 0,
         middle: 'around',
         label: 'Access token',
-        text: 'The issuer answers with an access token, and a second ID token.',
+        text: 'The issuer answers with an access token, so the app can do things for you. There’s a second ID token as well.',
       },
     ],
   },
