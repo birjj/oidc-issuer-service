@@ -1,6 +1,5 @@
 // The flows on /how-oidc-works, as steps between three lanes. In the text,
 // `backticks` mark code.
-import type { Rule } from './rules.ts';
 
 /** A character in `src/illustrations/cast`. */
 export type Character = 'browser' | 'cloud' | 'issuer' | 'job' | 'relying-party' | 'thief' | 'token';
@@ -37,19 +36,21 @@ export interface Flow {
   steps: Step[];
   after?: string;
   /**
-   * What keeps it safe along the way. What the token itself protects against
-   * is the same for every flow, so that's with the checks on the page.
+   * What somebody could try, and what stops them. What an app checks in
+   * every ID token is on the page itself, after the flows.
    */
-  safeguards: Safeguard[];
-  /** Where to find the rest of them. */
-  safeguardsNote?: string;
+  attacks: Attack[];
+  attacksNote?: string;
 }
 
-interface Safeguard {
-  name: string;
-  /** What could happen without it, and how it prevents that. */
+interface Attack {
+  /** What happens, as a short sentence with somebody in it. */
+  title: string;
   text: string;
-  rules: Rule[];
+  stoppedBy: string;
+  /** It makes the attack less useful, but doesn't stop it. */
+  onlyLimits?: true;
+  how: string;
 }
 
 interface Participant {
@@ -112,26 +113,30 @@ export const FLOWS: Flow[] = [
     ],
     after:
       'The client ID, the client secret and the address are all agreed on in advance, when the app is registered with the issuer.',
-    safeguards: [
+    attacks: [
       {
-        name: 'The registered address',
-        text: 'The client ID isn’t a secret, so anybody can start a login with it. The issuer only sends the code to the real app’s address though, so a fake one never gets it.',
-        rules: [1, 2],
+        title: 'A shady app pretends to be this one',
+        text: 'It sends you to the issuer with this app’s client ID, which isn’t a secret. You’d think you were logging in to this app, but the shady one would get the code.',
+        stoppedBy: 'the registered address',
+        how: 'The issuer only sends the code to the address that it has on file, and that’s the real app’s.',
       },
       {
-        name: 'The one-time code',
-        text: 'What passes through your browser can be read by others, e.g. an extension. With this, all they can get is the code, and not the tokens.',
-        rules: [1, 2],
+        title: 'A malicious extension steals the code',
+        text: 'It reads the code from your browser’s address bar, and tries to swap it for your tokens before the app does.',
+        stoppedBy: 'the client secret',
+        how: 'The issuer won’t swap the code without the app’s password, and that never passes through your browser.',
       },
       {
-        name: 'The client secret',
-        text: 'Somebody who steals the code could try to swap it before the app does. They can’t without the secret, which only the app knows.',
-        rules: [2],
+        title: 'A malicious app on your phone steals the code',
+        text: 'It tells your phone that it’s the real app, so it’s handed the code. There’s no client secret to stop it this time: apps on your phone or in your browser can’t have one, since anybody could look inside them and find it.',
+        stoppedBy: 'PKCE',
+        how: 'The app makes up a new secret for each login instead. It only sends a hash of it in step 2, and the code can’t be swapped without the secret itself in step 5.',
       },
       {
-        name: 'PKCE',
-        text: 'Apps in your browser or on your phone can’t have a client secret, since anybody could look inside them and find it. They make up a new secret for each login instead, and send a hash of it in step 2 and the secret itself in step 5. Apps that do have a client secret should use this too, since it keeps a thief from using your code in a login of their own.',
-        rules: [1, 2],
+        title: 'The thief gives your code to the app',
+        text: 'They can’t swap it, but the app can. So they start a login of their own, and give the app your code instead of theirs. The app swaps it, and logs them in as you.',
+        stoppedBy: 'PKCE and the nonce',
+        how: 'Both are made up for a single login, so it shows that your code isn’t from the thief’s. That’s why apps with a client secret should use PKCE too.',
       },
     ],
   },
@@ -169,14 +174,20 @@ export const FLOWS: Flow[] = [
     ],
     after:
       'This is the flow that this site supports. If you point an app at it, you get to write the token yourself instead of logging in at step 3.',
-    safeguards: [
+    attacks: [
       {
-        name: 'The registered address',
-        text: 'The client ID isn’t a secret, so anybody can start a login with it. The issuer only sends the token to the real app’s address though, so a fake one never gets it.',
-        rules: [1],
+        title: 'A shady app pretends to be this one',
+        text: 'It sends you to the issuer with this app’s client ID, which isn’t a secret. You’d think you were logging in to this app, but the shady one would get the token.',
+        stoppedBy: 'the registered address',
+        how: 'The issuer only sends the token to the address that it has on file, and that’s the real app’s.',
+      },
+      {
+        title: 'A malicious extension steals the token',
+        text: 'It reads the token from your browser’s address bar. The thief then starts a login of their own, and gives the app your token instead of theirs.',
+        stoppedBy: 'the nonce',
+        how: 'The app makes up a new one for each login, so it can see that your token isn’t from the thief’s. They can still read what it says about you, though.',
       },
     ],
-    safeguardsNote: 'Nothing keeps the token from being read in your browser, so the rest is up to the checks below.',
   },
   {
     id: 'hybrid',
@@ -226,9 +237,9 @@ export const FLOWS: Flow[] = [
         text: 'The issuer answers with an access token, so the app can do things for you. There’s a second ID token as well.',
       },
     ],
-    safeguards: [
+    attacks: [
     ],
-    safeguardsNote: 'The code is kept safe like in the authorization code flow. Nothing keeps the ID token from being read in your browser, so that’s up to the checks below.',
+    attacksNote: 'The same things as in the other two flows: somebody could steal the code, like in the authorization code flow, or the ID token, like in the implicit flow. They’re stopped in the same ways.',
   },
   {
     id: 'workload',
@@ -273,13 +284,20 @@ export const FLOWS: Flow[] = [
     ],
     after:
       'The presets on the Mint page are modeled on tokens like these.',
-    safeguards: [
+    attacks: [
       {
-        name: 'Who you let in',
-        text: 'Anybody can run a job on e.g. GitHub Actions, and get an ID token from the same issuer as yours. The cloud only lets in the repositories and branches that you’ve told it to, so be careful not to let in too many.',
-        rules: [1],
+        title: 'A stranger runs a job of their own',
+        text: 'Anybody can run a job on e.g. GitHub Actions. Theirs gets an ID token from the same issuer as yours, and asks your cloud to let it in.',
+        stoppedBy: 'who you let in',
+        how: 'The token says which repository the job is from, and the cloud only lets in the ones you’ve told it to. If you’ve told it to let in all of them, nothing stops the stranger.',
+      },
+      {
+        title: 'A malicious package steals the token',
+        text: 'Your job installs it along with everything else, and it sends the token to somebody who uses it to get into your cloud.',
+        stoppedBy: 'the expiry',
+        onlyLimits: true,
+        how: 'The token usually only works for a few minutes. A stored key would work until somebody notices.',
       },
     ],
-    safeguardsNote: 'The rest is up to the checks below. The cloud does them here, and there’s no `nonce`, since nobody logs in.',
   },
 ];

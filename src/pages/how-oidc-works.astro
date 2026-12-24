@@ -5,8 +5,6 @@ import { BAD_TOKENS } from '../bad-tokens/catalogue.ts';
 import { characterOf } from '../guide/cast.ts';
 import FlowDiagram from '../guide/Flow.astro';
 import { FLOWS, type Character } from '../guide/flows.ts';
-import RuleTags from '../guide/RuleTags.astro';
-import { RULES, type Rule } from '../guide/rules.ts';
 import { PATHS } from '../issuer/metadata.ts';
 import Page from '../layouts/Page.astro';
 import { mint } from '../jwt/mint.ts';
@@ -21,20 +19,19 @@ const CAST: { character: Character; name: string; text: string }[] = [
   { character: 'relying-party', name: 'The app', text: 'Lets you in if the token is good. The spec calls it the “relying party”.' },
 ];
 
-/** What somebody is assumed to be able to do, from RFC 9700. */
-const ABILITIES = [
-  'get you to open any link they like',
-  'have an account, an app and an issuer of their own',
-  'read what passes through your browser’s address bar',
-  'listen in on the network (which is why everything is sent over HTTPS)',
+/** What the app has to find out, what could happen if it didn't, and a Bad Token that would get in. */
+const CHECKS = [
+  { question: 'Is it from an issuer I trust?', where: '`iss` and the signature', otherwise: 'anybody could write a token that says they’re you, and log in with it.', badToken: 'lookalike-issuer' },
+  { question: 'Is it meant for me?', where: '`aud`', otherwise: 'a shady app that you’ve logged in to could use the token it got to log in here as you.', badToken: 'wrong-audience' },
+  { question: 'Is it still valid?', where: '`exp`', otherwise: 'somebody who finds an old token of yours, e.g. in a log, could log in with it.', badToken: 'expired' },
+  { question: 'Is it from this login?', where: '`nonce`', otherwise: 'a thief could log in with your token, or trick you into logging in with theirs.', badToken: 'nonce-mismatch' },
 ];
 
-/** What the app has to find out, what could happen if it didn't, and a Bad Token that would get in. */
-const CHECKS: { question: string; where: string; without: string; rules: Rule[]; badToken: string }[] = [
-  { question: 'Is it from an issuer I trust?', where: '`iss` and the signature', without: 'anybody could write a token that says they’re you', rules: [1], badToken: 'lookalike-issuer' },
-  { question: 'Is it meant for me?', where: '`aud`', without: 'any other app you log in to could use your token here', rules: [1], badToken: 'wrong-audience' },
-  { question: 'Is it still valid?', where: '`exp`', without: 'a stolen token would work forever', rules: [1], badToken: 'expired' },
-  { question: 'Is it from this login?', where: '`nonce`', without: 'your token could be used in a thief’s login, or theirs in yours', rules: [1, 3], badToken: 'nonce-mismatch' },
+/** What it all comes down to: the security goals of FAPI 2.0, in plainer words. */
+const GOALS = [
+  { title: 'Nobody else can log in as you', text: 'Not with a token they’ve written themselves, and not with one they’ve stolen from you.' },
+  { title: 'Nobody else can use your access', text: 'The access token is a key to your account, so only the app you gave it to can have it.' },
+  { title: 'Nobody can log you in as them', text: 'You might not notice, and they’d see everything you save in their account, e.g. your credit card.' },
 ];
 
 // An example that looks like a login. Nobody needs it to be current.
@@ -209,39 +206,6 @@ const PERSON = [
     </div>
   </section>
 
-  <section class="guide-section" aria-labelledby="rules">
-    <h2 id="rules">What could go wrong</h2>
-    <p class="group-lead">
-      Both tokens are worth stealing, so the issuer can’t just send them to the app and hope for the best. Most of OIDC is
-      there to keep three rules:
-    </p>
-    <ol class="rules">
-      {
-        RULES.map(({ title, text }, index) => (
-          <li>
-            <span class="rule-tag">Rule {index + 1}</span>
-            <h3>{title}</h3>
-            <p>{text}</p>
-          </li>
-        ))
-      }
-    </ol>
-    <div class="sheet thief">
-      <img src={characterOf('thief')} alt="" width="212" height="206" />
-      <div>
-        <h3>They have to hold even if somebody can…</h3>
-        <ul>{ABILITIES.map((ability) => <li>{ability}</li>)}</ul>
-      </div>
-    </div>
-    <p class="group-lead rules-source">
-      This is a simplified version of the security goals in
-      {' '}<a href="https://openid.net/specs/fapi-attacker-model-2_0-final.html#name-security-goals">FAPI</a> (a stricter
-      version of OIDC, made for e.g. banks) and the attackers in
-      {' '}<a href="https://www.rfc-editor.org/rfc/rfc9700.html#section-3">the security advice for OAuth</a>. OIDC has even
-      been <a href="https://arxiv.org/abs/1704.08539">proven</a> to keep all three, with the right precautions.
-    </p>
-  </section>
-
   <section class="guide-section" aria-labelledby="flows">
     <h2 id="flows">How the app gets an ID token</h2>
     <p class="group-lead">
@@ -274,23 +238,41 @@ const PERSON = [
     </p>
     <ol class="questions">
       {
-        CHECKS.map(({ question, where, without, rules, badToken }) => (
+        CHECKS.map(({ question, where, otherwise, badToken }) => (
           <li>
             <h3>{question}</h3>
             <p>
               Look at <Rich text={where} />
             </p>
-            <p>Otherwise, {without}.</p>
-            <p>
-              <a href={`${PATHS.badTokens}#${badToken}`} aria-label={`See an example: ${BAD_TOKENS.find(({ id }) => id === badToken)!.name}`}>
-                See an example
-              </a>
-            </p>
-            <RuleTags rules={rules} />
+            <p>Otherwise, {otherwise}</p>
+            <a href={`${PATHS.badTokens}#${badToken}`} aria-label={`See an example: ${BAD_TOKENS.find(({ id }) => id === badToken)!.name}`}>
+              See an example
+            </a>
           </li>
         ))
       }
     </ol>
+  </section>
+
+  <section class="guide-section" aria-labelledby="goals">
+    <h2 id="goals">What it all comes down to</h2>
+    <p class="group-lead">OIDC can look like a lot of steps, but they’re all there to keep three promises:</p>
+    <ul class="goals">
+      {
+        GOALS.map(({ title, text }) => (
+          <li>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="group-lead goals-source">
+      These are a simplified version of the security goals in
+      {' '}<a href="https://openid.net/specs/fapi-attacker-model-2_0-final.html#name-security-goals">FAPI</a>, a stricter version
+      of OIDC made for e.g. banks. <a href="https://www.rfc-editor.org/rfc/rfc9700.html#section-4">The security advice for
+      OAuth</a> has many more examples of what could go wrong.
+    </p>
   </section>
 
   <section class="guide-section try-it" aria-labelledby="try-it">

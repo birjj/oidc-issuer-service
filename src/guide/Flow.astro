@@ -4,7 +4,6 @@
 // readers, since the text says the same.
 import { characterOf } from './cast.ts';
 import type { Flow, Step } from './flows.ts';
-import RuleTags from './RuleTags.astro';
 import coin from '../illustrations/coin.svg?url';
 import { Rich } from '../ui/common.tsx';
 
@@ -70,27 +69,27 @@ function arrowOf({ from, to }: Step) {
     }
   </ol>
   {flow.after && <p class="flow-after">{flow.after}</p>}
-  <div class="safeguards">
-    <h4>What keeps it safe along the way</h4>
+  <div class="attacks">
+    <div class="attacks-title">
+      <img src={characterOf('thief')} alt="" width="212" height="206" />
+      <h4>What could go wrong?</h4>
+    </div>
     {
-      flow.safeguards.length > 0 && (
-        <ul class="sheet">
-          {flow.safeguards.map(({ name, text, rules }) => (
+      flow.attacks.length > 0 && (
+        <ul>
+          {flow.attacks.map(({ title, text, stoppedBy, onlyLimits, how }) => (
             <li>
-              <strong>{name}</strong>
-              <span>{text}</span>
-              <RuleTags rules={rules} />
+              <h5>{title}</h5>
+              <p>{text}</p>
+              <p class="stopped-by">
+                {onlyLimits ? 'Limited by' : 'Stopped by'} <strong>{stoppedBy}</strong>
+              </p>
+              <p>{how}</p>
             </li>
           ))}
         </ul>
       )
     }
-    {
-      flow.safeguardsNote && (
-        <p>
-          <Rich text={flow.safeguardsNote} />
-        </p>
-      )
-    }
+    {flow.attacksNote && <p class="attacks-note">{flow.attacksNote}</p>}
   </div>
 </section>

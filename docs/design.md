@@ -41,12 +41,12 @@ The agreed design for the site. It was worked out in mockups on a design canvas 
   1. Four characters: you (a laptop), the issuer (a rubber stamp), the ID token (the coin) and the app (a door with a bow tie). Only the token is yellow; everybody else is beige.
   2. What's in an ID token: laid out like Mint, but read-only, with clickable keys. Below it, the claims that the spec defines, in three columns with a few words each.
   3. Where OAuth comes in: why OIDC is built on top of it, and a note (the ID token) and a key (the access token) side by side.
-  4. The three rules that every login has to keep, and what somebody (a laptop with a mask) is assumed to be able to do. Both are simplified from the specs, which are linked.
-  5. The four flows as tabs, so only one is shown at a time (without JavaScript, all of them are). Each has its upsides and downsides, a sequence diagram with three lanes, and what keeps the token safe along the way. An arrow between the outer two lanes either stops by the middle one (a dot) or hops over it. The coin rides along when an ID token moves. The text of a step is next to its arrow, or below it on a phone. The steps live in `src/guide/flows.ts`.
-  6. How the app checks a token, no matter which flow it came from: four questions, each with a link to the Bad Token that gets in if it isn't asked.
+  4. The four flows as tabs, so only one is shown at a time (without JavaScript, all of them are). Each has its upsides and downsides, a sequence diagram with three lanes, and what could go wrong (with a laptop in a mask). An arrow between the outer two lanes either stops by the middle one (a dot) or hops over it. The coin rides along when an ID token moves. The text of a step is next to its arrow, or below it on a phone. The steps live in `src/guide/flows.ts`.
+  5. How the app checks a token, no matter which flow it came from: four questions, each with a link to the Bad Token that gets in if it isn't asked.
+  6. What it all comes down to: three promises, simplified from the specs, which are linked.
   7. Links to the tools.
 
-  It's one story: who is involved, what gets sent, why somebody would want to steal it, how it travels, and what happens when it arrives. Explain each thing once, at the point where it does its job. Safeguards start with the problem they solve, and are labeled with the rules they protect ("Rule 2", since the steps have plain numbers). Say "ID token" when the access token could be meant too. It should be quick to read.
+  It's one story: who is involved, what gets sent, how it travels, what happens when it arrives, and what it was all for. Explain each thing once, at the point where it does its job. Attacks are small stories (somebody does something specific, and this is what stops them), and the general principles come last, when the reader has seen what they mean. Say "ID token" when the access token could be meant too. It should be quick to read.
 - **Any other address:** a 404 page with a lost coin and a button to Mint.
 
 Link previews show `public/og.png` with the page's title and description. `/authorize` and the 404 page have no description, which also keeps them out of search results and stops them from sending their address to other sites.

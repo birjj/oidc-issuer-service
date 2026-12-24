@@ -350,19 +350,11 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .claim-groups dd { margin: 0; font-size: 15px; line-height: 1.5; }
 .claim-names { display: flex; flex-wrap: wrap; gap: 3px 16px; margin: 0; }
 
-/* The three rules, and the labels that say which of them something protects. */
-.rule-tag { display: inline-block; padding: 2px 10px; border: 1px solid var(--line-strong); border-radius: 999px; color: inherit; font-size: 14px; font-weight: 500; line-height: 1.5; text-decoration: none; white-space: nowrap; }
-a.rule-tag:hover { border-color: var(--ink); }
-.rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 32px 0 0; padding: 0; list-style: none; text-align: center; }
-.rules h3 { margin: 12px 0 0; font-family: var(--font-heading); font-size: 22px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
-.rules p { margin: 8px 0 0; }
-.thief { display: flex; align-items: center; justify-content: center; gap: 36px; margin-top: 36px; padding: 24px 28px; }
-.thief img { flex: none; width: 132px; height: auto; }
-.thief h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; line-height: 1.5; }
-.thief ul { margin: 0; padding-left: 20px; }
-.thief li { padding: 2px 0; }
-.rule-tags { display: flex; align-items: flex-start; gap: 6px; }
-.guide-section .rules-source { margin-top: 24px; }
+/* What it all comes down to. */
+.goals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 32px 0 0; padding: 0; list-style: none; text-align: center; }
+.goals h3 { margin: 0; font-family: var(--font-heading); font-size: 22px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
+.goals p { margin: 8px 0 0; }
+.guide-section .goals-source { margin-top: 32px; }
 
 /* The questions that the app asks about a token. */
 .questions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 32px 0 0; padding: 0; list-style: none; text-align: center; }
@@ -370,7 +362,7 @@ a.rule-tag:hover { border-color: var(--ink); }
 .questions h3 { margin: 0; font-family: var(--font-heading); font-size: 21px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
 .questions p { margin: 6px 0 0; font-size: 15px; }
 .questions h3 + p { margin-top: 10px; }
-.questions .rule-tags { justify-content: center; margin-top: auto; padding-top: 14px; }
+.questions a { margin-top: auto; padding-top: 10px; font-size: 15px; }
 
 /* The flows, one at a time. Without the script these are links to all of them. */
 .flow-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 32px; }
@@ -412,12 +404,16 @@ a.rule-tag:hover { border-color: var(--ink); }
 .trade-offs li::before { position: absolute; left: 0; font-weight: 600; }
 .upsides li::before { content: '+' / ''; }
 .downsides li::before { content: '\2212' / ''; }
-.safeguards { margin-top: 40px; }
-.safeguards h4 { margin: 0; font-family: var(--font-heading); font-size: 21px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
-.safeguards ul { margin: 16px 0 0; padding: 6px 26px; list-style: none; }
-.safeguards li { display: grid; grid-template-columns: 200px minmax(0, 1fr) 128px; gap: 4px 28px; padding: 16px 0; }
-.safeguards li + li { border-top: 1px solid var(--line); }
-.safeguards p { max-width: 760px; margin: 12px 0 0; }
+.attacks { margin-top: 40px; }
+.attacks-title { display: flex; align-items: center; gap: 16px; }
+.attacks-title img { width: 76px; height: auto; }
+.attacks h4 { margin: 0; font-family: var(--font-heading); font-size: 23px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
+.attacks ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 18px 0 0; padding: 0; list-style: none; }
+.attacks li { display: flex; flex-direction: column; padding: 20px 24px 22px; border: 1px solid var(--line); border-radius: 16px; }
+.attacks h5 { margin: 0 0 4px; font-size: 16px; font-weight: 600; line-height: 1.5; }
+.attacks p { margin: 0; }
+.attacks .stopped-by { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.attacks .attacks-note { max-width: 760px; margin-top: 14px; }
 .flow-after { margin: 20px 0 0; max-width: 760px; }
 .lanes, .steps li { display: grid; column-gap: 48px; }
 .lanes { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 0; width: calc((100% - 48px) * 0.533); margin-top: 20px; font-weight: 600; font-size: 15px; text-align: center; }
@@ -561,11 +557,9 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
   .claim-groups { grid-template-columns: minmax(0, 1fr); }
   .claim-groups section { padding: 18px 16px; }
   .claim-groups section + section { border-top: 1px solid var(--line); border-left: 0; }
-  .rules { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .thief { flex-direction: column; gap: 14px; padding: 20px 18px; }
-        .safeguards ul { padding: 2px 16px; }
-  .safeguards li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-  .safeguards li > span:nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
+  .attacks ul { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .attacks li { padding: 16px 18px 18px; }
+  .goals { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .questions { gap: 12px; }
   .questions li { padding: 16px 10px; }
   .questions h3 { font-size: 19px; }
