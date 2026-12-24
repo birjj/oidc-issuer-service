@@ -350,8 +350,9 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .claim-groups dd { margin: 0; font-size: 15px; line-height: 1.5; }
 .claim-names { display: flex; flex-wrap: wrap; gap: 3px 16px; margin: 0; }
 
-/* The three rules, and the parts of OIDC that protect them, tied together by the numbers. */
-.rule-number { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #ffffff; font-size: 15px; font-weight: 600; line-height: 1; text-decoration: none; }
+/* The three rules, and the labels that say which of them something protects. */
+.rule-tag { display: inline-block; padding: 2px 10px; border: 1px solid var(--line-strong); border-radius: 999px; color: inherit; font-size: 14px; font-weight: 500; line-height: 1.5; text-decoration: none; white-space: nowrap; }
+a.rule-tag:hover { border-color: var(--ink); }
 .rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 32px 0 0; padding: 0; list-style: none; text-align: center; }
 .rules h3 { margin: 12px 0 0; font-family: var(--font-heading); font-size: 22px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
 .rules p { margin: 8px 0 0; }
@@ -360,18 +361,16 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .thief h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; line-height: 1.5; }
 .thief ul { margin: 0; padding-left: 20px; }
 .thief li { padding: 2px 0; }
+.rule-tags { display: flex; align-items: flex-start; gap: 6px; }
 .guide-section .rules-source { margin-top: 24px; }
-.parts { margin: 32px 0 0; padding: 8px 26px; list-style: none; }
-.parts li { display: grid; grid-template-columns: 210px minmax(0, 1fr) 68px; gap: 4px 28px; align-items: center; padding: 14px 0; }
-.parts li + li { border-top: 1px solid var(--line); }
-.part-rules { display: flex; gap: 8px; }
 
 /* The questions that the app asks about a token. */
 .questions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 32px 0 0; padding: 0; list-style: none; text-align: center; }
-.questions li { padding: 22px 16px 20px; border: 1px solid var(--line); border-radius: 16px; }
+.questions li { display: flex; flex-direction: column; padding: 22px 16px 20px; border: 1px solid var(--line); border-radius: 16px; }
 .questions h3 { margin: 0; font-family: var(--font-heading); font-size: 21px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
 .questions p { margin: 6px 0 0; font-size: 15px; }
 .questions h3 + p { margin-top: 10px; }
+.questions .rule-tags { justify-content: center; margin-top: auto; padding-top: 14px; }
 
 /* The flows, one at a time. Without the script these are links to all of them. */
 .flow-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 32px; }
@@ -407,19 +406,19 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .flow-lead { max-width: 760px; margin: 8px 0 0; }
 /* In the same two columns as the steps. */
 .trade-offs { display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); gap: 16px 48px; margin: 20px 0 36px; }
-.trade-offs h4, .attacks h5 { margin: 0 0 2px; font-size: 16px; font-weight: 600; line-height: 1.5; }
+.trade-offs h4 { margin: 0 0 2px; font-size: 16px; font-weight: 600; line-height: 1.5; }
 .trade-offs ul { margin: 0; padding: 0; list-style: none; }
 .trade-offs li { position: relative; padding: 2px 0 2px 22px; }
 .trade-offs li::before { position: absolute; left: 0; font-weight: 600; }
 .upsides li::before { content: '+' / ''; }
 .downsides li::before { content: '\2212' / ''; }
+.safeguards { margin-top: 40px; }
+.safeguards h4 { margin: 0; font-family: var(--font-heading); font-size: 21px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
+.safeguards ul { margin: 16px 0 0; padding: 6px 26px; list-style: none; }
+.safeguards li { display: grid; grid-template-columns: 200px minmax(0, 1fr) 128px; gap: 4px 28px; padding: 16px 0; }
+.safeguards li + li { border-top: 1px solid var(--line); }
+.safeguards p { max-width: 760px; margin: 12px 0 0; }
 .flow-after { margin: 20px 0 0; max-width: 760px; }
-.attacks { margin-top: 40px; }
-.attacks h4 { margin: 0 0 6px; font-family: var(--font-heading); font-size: 21px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
-.attacks p { max-width: 760px; margin: 0; }
-.attacks ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 20px 0 0; padding: 0; list-style: none; }
-.attacks li { padding: 18px 22px 20px; border: 1px solid var(--line); border-radius: 16px; font-size: 15px; line-height: 1.55; }
-.attacks .stopped-by { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 .lanes, .steps li { display: grid; column-gap: 48px; }
 .lanes { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 0; width: calc((100% - 48px) * 0.533); margin-top: 20px; font-weight: 600; font-size: 15px; text-align: center; }
 .lanes img { display: block; width: 84px; height: auto; margin: 0 auto 6px; }
@@ -529,8 +528,7 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
   .token-card { position: relative; top: 0; min-height: 0; }
   .token-column { margin-top: 116px; }
   .verify-panel { margin-top: 150px; }
-  .attacks ul { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .cast, .questions, .flow-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cast, .questions, .flow-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .flow[role='tabpanel'] { scroll-margin-top: 260px; }
   .line-up { row-gap: 18px; }
   .line-up a { width: calc(100% / 6); }
@@ -565,9 +563,9 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
   .claim-groups section + section { border-top: 1px solid var(--line); border-left: 0; }
   .rules { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .thief { flex-direction: column; gap: 14px; padding: 20px 18px; }
-  .parts { padding: 4px 16px; }
-  .parts li { grid-template-columns: minmax(0, 1fr) auto; }
-  .parts li > span:nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
+        .safeguards ul { padding: 2px 16px; }
+  .safeguards li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .safeguards li > span:nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
   .questions { gap: 12px; }
   .questions li { padding: 16px 10px; }
   .questions h3 { font-size: 19px; }

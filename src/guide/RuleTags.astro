@@ -1,0 +1,19 @@
+---
+// The rules that something protects, linking back to them. They say "Rule 2"
+// and not just "2", since the steps of the flows are numbered too.
+import { RULES, type Rule } from './rules.ts';
+
+interface Props {
+  rules: Rule[];
+}
+---
+
+<span class="rule-tags">
+  {
+    Astro.props.rules.map((rule) => (
+      <a href="#rules" class="rule-tag" title={RULES[rule - 1]!.title} aria-label={`Rule ${rule}: ${RULES[rule - 1]!.title}`}>
+        Rule {rule}
+      </a>
+    ))
+  }
+</span>
