@@ -2,7 +2,7 @@
 // `backticks` mark code.
 
 /** A character in `src/illustrations/cast`. */
-export type Character = 'browser' | 'cloud' | 'issuer' | 'job' | 'relying-party' | 'token';
+export type Character = 'browser' | 'cloud' | 'issuer' | 'job' | 'relying-party' | 'thief' | 'token';
 
 type Lane = 0 | 1 | 2;
 
