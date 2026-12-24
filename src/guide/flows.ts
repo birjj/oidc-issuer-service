@@ -18,8 +18,8 @@ export interface Step {
    * passes `through` it, or goes `around` it, directly between the two.
    */
   middle?: 'through' | 'around';
-  /** The ID token travels along the arrow. */
-  token?: true;
+  /** What travels along the arrow: the ID token (a coin), or the access token (a key) as well. */
+  tokens?: 'id' | 'id-and-access';
 }
 
 export interface Flow {
@@ -105,9 +105,9 @@ export const FLOWS: Flow[] = [
         from: 2,
         to: 0,
         middle: 'around',
-        token: true,
-        label: 'ID token',
-        text: 'The issuer answers with the ID token. There’s an access token too.',
+        tokens: 'id-and-access',
+        label: 'ID token and access token',
+        text: 'The issuer answers with two things: the ID token, and an access token.',
       },
       { from: 0, to: 0, label: 'Checks it', text: 'The app checks the ID token, and you’re logged in.' },
     ],
@@ -166,7 +166,7 @@ export const FLOWS: Flow[] = [
         from: 2,
         to: 0,
         middle: 'through',
-        token: true,
+        tokens: 'id',
         label: 'ID token',
         text: 'The issuer sends your browser to the app’s redirect URI, with the ID token itself.',
       },
@@ -217,7 +217,7 @@ export const FLOWS: Flow[] = [
         from: 2,
         to: 0,
         middle: 'through',
-        token: true,
+        tokens: 'id',
         label: 'ID token and authorization code',
         text: 'The issuer sends your browser to the app’s redirect URI, with both of them.',
       },
@@ -233,7 +233,8 @@ export const FLOWS: Flow[] = [
         from: 2,
         to: 0,
         middle: 'around',
-        label: 'Access token',
+        tokens: 'id-and-access',
+        label: 'Access token and ID token',
         text: 'The issuer answers with an access token, so the app can do things for you. There’s a second ID token as well.',
       },
     ],
@@ -269,11 +270,11 @@ export const FLOWS: Flow[] = [
       {
         from: 2,
         to: 1,
-        token: true,
+        tokens: 'id',
         label: 'ID token',
         text: 'The CI platform already knows what it’s running, so nobody has to log in. The ID token says e.g. which repository and branch the CI job is from.',
       },
-      { from: 1, to: 0, token: true, label: 'ID token', text: 'The CI job sends the ID token to the cloud.' },
+      { from: 1, to: 0, tokens: 'id', label: 'ID token', text: 'The CI job sends the ID token to the cloud.' },
       {
         from: 0,
         to: 0,
