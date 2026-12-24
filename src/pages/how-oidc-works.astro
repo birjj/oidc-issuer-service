@@ -14,22 +14,22 @@ import { ClaimName, JsonBlock } from '../ui/json.tsx';
 
 const CAST: { character: Character; name: string; text: string }[] = [
   { character: 'browser', name: 'You', text: 'Whoever wants to get in. Usually a person, but it can also be a CI job.' },
-  { character: 'issuer', name: 'The issuer', text: 'Knows who you are, and signs tokens attesting to your identity. Google has one, for example.' },
+  { character: 'issuer', name: 'The issuer', text: 'Knows who you are, and signs tokens attesting to your identity. Google has one, for example. The spec also calls it the “OpenID Provider”.' },
   { character: 'token', name: 'The ID token', text: 'A signed note that says who you are, who it’s for, and when it expires.' },
-  { character: 'relying-party', name: 'The app', text: 'Lets you in if the token is good. The spec calls it the “relying party”.' },
+  { character: 'relying-party', name: 'The app', text: 'Lets you in if the token is good. The spec calls it the “relying party” or “client”.' },
 ];
 
 /** What the app has to find out, what could happen if it didn't, and a Bad Token that would get in. */
 const CHECKS = [
-  { question: 'Is it from an issuer I trust?', where: '`iss` and the signature', otherwise: 'anybody could write a token that says they’re you, and log in with it.', badToken: 'lookalike-issuer' },
-  { question: 'Is it meant for me?', where: '`aud`', otherwise: 'a shady app that you’ve logged in to could use the token it got to log in here as you.', badToken: 'wrong-audience' },
-  { question: 'Is it still valid?', where: '`exp`', otherwise: 'somebody who finds an old token of yours, e.g. in a log, could log in with it.', badToken: 'expired' },
-  { question: 'Is it from this login?', where: '`nonce`', otherwise: 'a thief could log in with your token, or trick you into logging in with theirs.', badToken: 'nonce-mismatch' },
+  { question: 'Is it from an issuer I trust?', where: '`iss` and the signature', otherwise: 'anybody could write an ID token that says they’re you, and log in with it.', badToken: 'lookalike-issuer' },
+  { question: 'Is it meant for me?', where: '`aud`', otherwise: 'a malicious app that you’ve logged in to could use its ID token to log in here as you.', badToken: 'wrong-audience' },
+  { question: 'Is it still valid?', where: '`exp`', otherwise: 'an attacker who finds an old ID token of yours, e.g. in a log, could log in with it.', badToken: 'expired' },
+  { question: 'Is it from this login?', where: '`nonce`', otherwise: 'an attacker could log in with your ID token, or trick you into logging in with theirs.', badToken: 'nonce-mismatch' },
 ];
 
 /** What it all comes down to: the security goals of FAPI 2.0, in plainer words. */
 const GOALS = [
-  { title: 'Nobody else can log in as you', text: 'Not with a token they’ve written themselves, and not with one they’ve stolen from you.' },
+  { title: 'Nobody else can log in as you', text: 'Not with an ID token they’ve written themselves, and not with one they’ve stolen from you.' },
   { title: 'Nobody else can use your access', text: 'The access token is a key to your account, so only the app you gave it to can have it.' },
   { title: 'Nobody can log you in as them', text: 'You might not notice, and they’d see everything you save in their account, e.g. your credit card.' },
 ];
@@ -69,7 +69,7 @@ const CLAIMS: { title: string; claims: [name: string, text: string][] }[] = [
       ['acr', 'How thorough that was'],
       ['azp', 'Which app asked for it'],
       ['at_hash', 'Hash of the access token'],
-      ['c_hash', 'Hash of the code'],
+      ['c_hash', 'Hash of the authorization code'],
     ],
   },
 ];
@@ -85,7 +85,7 @@ const PERSON = [
 <Page
   title="How OIDC works"
   page="how-oidc-works"
-  description="What an OIDC token is, how an app gets one in each of the login flows, and how it checks it, explained with drawings."
+  description="What an ID token is, how an app gets one in each of the login flows, and how it checks it, explained with drawings."
 >
   <div class="intro guide-intro">
     <h1>How OIDC works</h1>
@@ -120,7 +120,7 @@ const PERSON = [
       <div class="sheet">
         <section class="part part-header">
           <h3 class="part-label">Header</h3>
-          <p>How the token is signed, and with which key.</p>
+          <p>How the ID token is signed, and with which key.</p>
           <JsonBlock value={header} part="header" />
         </section>
         <section class="part part-payload">
@@ -137,7 +137,7 @@ const PERSON = [
         </section>
       </div>
       <div class="token-panel">
-        <h3 class="panel-label">The same token, as it’s sent</h3>
+        <h3 class="panel-label">The same ID token, as it’s sent</h3>
         <div class="token-box">
           <p class="token">
             <span class="t-header">{example.header}</span><span class="t-dot">.</span><span class="t-payload">{example.payload}</span><span class="t-dot">.</span><span class="t-signature">{example.signature}</span>
@@ -147,7 +147,7 @@ const PERSON = [
       </div>
     </div>
     <p class="group-lead claims-lead">
-      The OIDC standard defines some of the claims that an issuer can put in the token. Only the first five are always there.
+      The OIDC spec defines some of the claims that an issuer can put in an ID token. Only the first five are always there.
     </p>
     <div class="sheet claim-groups">
       {
@@ -233,7 +233,7 @@ const PERSON = [
   <section class="guide-section" aria-labelledby="checks">
     <h2 id="checks">How the app checks an ID token</h2>
     <p class="group-lead">
-      No matter which way the token came, the app can’t just trust it. It has to ask four questions first. It can answer them
+      No matter which flow the ID token came from, the app can’t just trust it. It has to ask four questions first. It can answer them
       by itself, since the issuer’s public keys are available to everybody.
     </p>
     <ol class="questions">
