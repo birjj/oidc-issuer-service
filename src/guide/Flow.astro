@@ -2,9 +2,8 @@
 // A flow as a sequence diagram: one row per step, with the arrow on the left
 // and what happens on the right. The arrows are decoration for screen
 // readers, since the text says the same.
-import { characterOf } from './cast.ts';
+import { characterOf, drawingOf } from './cast.ts';
 import type { Flow, Step } from './flows.ts';
-import coin from '../illustrations/coin.svg?url';
 import { Rich } from '../ui/common.tsx';
 
 interface Props {
@@ -57,7 +56,13 @@ function arrowOf({ from, to }: Step) {
             ) : (
               <div class={`arrow ${step.to < step.from ? 'to-left' : 'to-right'} ${step.middle ?? ''}`} style={arrowOf(step)}>
                 <span class="arrow-label">{step.label}</span>
-                {step.token && <img class="arrow-token" src={coin} alt="" width="200" height="194" />}
+                {step.sends && (
+                  <span class="arrow-items">
+                    {step.sends.map((item) => (
+                      <img class={item} src={drawingOf(item)} alt="" />
+                    ))}
+                  </span>
+                )}
               </div>
             )}
           </div>
@@ -69,26 +74,27 @@ function arrowOf({ from, to }: Step) {
     }
   </ol>
   {flow.after && <p class="flow-after">{flow.after}</p>}
-  {
-    flow.attacks && (
-      <div class="attacks">
-        <h4>{flow.attacks.title}</h4>
-        <p>{flow.attacks.lead}</p>
+  <div class="attacks">
+    <div class="attacks-title">
+      <img src={characterOf('thief')} alt="" width="212" height="206" />
+      <h4>What could go wrong?</h4>
+    </div>
+    {
+      flow.attacks.length > 0 && (
         <ul>
-          {flow.attacks.list.map(({ attack, text, stoppedBy, onlyLimits, how }) => (
+          {flow.attacks.map(({ title, text, stoppedBy, onlyLimits, how }) => (
             <li>
-              <h5>{attack}</h5>
+              <h5>{title}</h5>
               <p>{text}</p>
               <p class="stopped-by">
                 {onlyLimits ? 'Limited by' : 'Stopped by'} <strong>{stoppedBy}</strong>
               </p>
-              <p>
-                <Rich text={how} />
-              </p>
+              <p>{how}</p>
             </li>
           ))}
         </ul>
-      </div>
-    )
-  }
+      )
+    }
+    {flow.attacksNote && <p class="attacks-note">{flow.attacksNote}</p>}
+  </div>
 </section>

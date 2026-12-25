@@ -2,7 +2,10 @@
 // `backticks` mark code.
 
 /** A character in `src/illustrations/cast`. */
-export type Character = 'browser' | 'cloud' | 'issuer' | 'job' | 'relying-party' | 'token';
+export type Character = 'browser' | 'cloud' | 'issuer' | 'job' | 'relying-party' | 'thief' | 'token';
+
+/** Something that gets sent, as a drawing in `src/illustrations/sent`. */
+export type Item = 'access-token' | 'authorization-code' | 'client-secret' | 'id-token';
 
 type Lane = 0 | 1 | 2;
 
@@ -18,8 +21,8 @@ export interface Step {
    * passes `through` it, or goes `around` it, directly between the two.
    */
   middle?: 'through' | 'around';
-  /** The ID token travels along the arrow. */
-  token?: true;
+  /** What travels along the arrow. The first is in front. */
+  sends?: [Item] | [Item, Item];
 }
 
 export interface Flow {
@@ -35,12 +38,17 @@ export interface Flow {
   lanes: [Participant, Participant, Participant];
   steps: Step[];
   after?: string;
-  /** What somebody could try, and the part of the flow that stops them. */
-  attacks?: { title: string; lead: string; list: Attack[] };
+  /**
+   * What somebody could try, and what stops them. What an app checks in
+   * every ID token is on the page itself, after the flows.
+   */
+  attacks: Attack[];
+  attacksNote?: string;
 }
 
 interface Attack {
-  attack: string;
+  /** What happens, as a short sentence with somebody in it. */
+  title: string;
   text: string;
   stoppedBy: string;
   /** It makes the attack less useful, but doesn't stop it. */
@@ -61,15 +69,15 @@ export const FLOWS: Flow[] = [
   {
     id: 'authorization-code',
     title: 'Authorization code flow',
-    summary: 'For almost any login',
-    lead: 'Your browser only carries a one-time code, which the app then swaps for the ID token.',
+    summary: 'Works for any app',
+    lead: 'This one is for any app, no matter if it only needs to know who you are or also needs to do things for you. Your browser only carries an authorization code. That’s like a ticket: it only works once, and the app swaps it for the tokens. An app that only wants to log you in can just ignore the access token.',
     upsides: [
-      'The token stays out of your browser’s address bar and history.',
-      'A stolen code is useless by itself.',
+      'The ID token stays out of your browser’s address bar and history.',
+      'A stolen authorization code is useless by itself.',
     ],
     downsides: [
       'The app has to send an extra request to the issuer.',
-      'The app has a secret to look after.',
+      'The app has a client secret to look after.',
     ],
     lanes: [APP, BROWSER, ISSUER],
     steps: [
@@ -79,71 +87,77 @@ export const FLOWS: Flow[] = [
         to: 2,
         middle: 'through',
         label: 'Who is this?',
-        text: 'The app sends your browser to the issuer, along with its own name there (`client_id`) and a random `nonce`.',
+        text: 'The app sends your browser to the issuer, along with its client ID (its name there) and a random `nonce`.',
       },
       { from: 1, to: 2, label: 'It’s me', text: 'You log in at the issuer, so the app never sees your password.' },
       {
         from: 2,
         to: 0,
         middle: 'through',
-        label: 'A one-time code',
-        text: 'The issuer sends your browser back with a code. It only sends it to the address that the app has registered.',
+        sends: ['authorization-code'],
+        label: 'Authorization code',
+        text: 'The issuer sends your browser to the app’s redirect URI (the address it wants you back at), with an authorization code.',
       },
       {
         from: 0,
         to: 2,
         middle: 'around',
-        label: 'The code, and a secret',
-        text: 'The app sends the code directly to the issuer, along with its client secret. That’s the app’s own password at the issuer, so nobody else can use the code.',
+        sends: ['authorization-code', 'client-secret'],
+        label: 'Authorization code and client secret',
+        text: 'The app sends the authorization code directly to the issuer, along with its client secret (its password there).',
       },
       {
         from: 2,
         to: 0,
         middle: 'around',
-        token: true,
-        label: 'ID token',
-        text: 'The issuer answers with the ID token. There’s an access token too, but the app can ignore it if it only wants to log you in.',
+        sends: ['id-token', 'access-token'],
+        label: 'ID token and access token',
+        text: 'The issuer answers with two things: the ID token, and an access token.',
       },
-      { from: 0, to: 0, label: 'Checks it', text: 'The app checks the token, and you’re logged in.' },
+      { from: 0, to: 0, label: 'Checks it', text: 'The app checks the ID token, and you’re logged in.' },
     ],
     after:
-      'The app gets its client ID and secret when it’s registered with the issuer. That’s also when it says which address your browser should be sent back to.',
-    attacks: {
-      title: 'Why so many steps?',
-      lead: 'The tokens say who you are, and can give access to your account, so the flow has to make sure that only the right app gets them. Here’s what somebody else could try:',
-      list: [
-        {
-          attack: 'Pretend to be the app',
-          text: 'The client ID isn’t a secret, so anybody can send your browser to the issuer with it.',
-          stoppedBy: 'the registered address',
-          how: 'The issuer only sends the code to the address that the real app has registered, so it never reaches the fake one.',
-        },
-        {
-          attack: 'Steal the code',
-          text: 'The code passes through your browser, where e.g. an extension could pick it up and try to swap it first.',
-          stoppedBy: 'the client secret',
-          how: 'The issuer won’t swap the code without it, and only the real app knows it.',
-        },
-        {
-          attack: 'Steal it from an app without a secret',
-          text: 'Apps that run in your browser or on your phone can’t have a client secret, since anybody could look inside the app and find it.',
-          stoppedBy: 'PKCE',
-          how: 'The app makes up a new secret for each login instead. It sends a hash of it in step 2, and the secret itself in step 5. The issuer checks that they match, and the thief only has the code.',
-        },
-      ],
-    },
+      'The client ID, the client secret and the redirect URI are all agreed on in advance, when the app is registered with the issuer.',
+    attacks: [
+      {
+        title: 'A malicious app pretends to be the real one',
+        text: 'It sends you to the issuer with the real app’s client ID, which isn’t a secret. You’d think you were logging in to the real app, but the malicious one would get the authorization code.',
+        stoppedBy: 'the redirect URI',
+        how: 'The issuer only sends the authorization code to the redirect URI that’s registered for the client ID, and that’s the real app’s.',
+      },
+      {
+        title: 'A malicious extension steals the authorization code',
+        text: 'It reads it from your browser’s address bar, and tries to swap it for your tokens before the app does.',
+        stoppedBy: 'the client secret',
+        how: 'The issuer won’t swap the authorization code without it, and it never passes through your browser.',
+      },
+      {
+        title: 'A malicious app on your phone steals the authorization code',
+        text: 'It tells your phone that the redirect URI belongs to it. There’s no client secret to stop it this time: apps on your phone or in your browser can’t have one, since anybody could look inside them and find it.',
+        stoppedBy: 'PKCE',
+        how: 'The real app makes up a random code verifier for each login. It only sends a hash of it in step 2 (the code challenge), and the issuer won’t swap the authorization code without the code verifier itself in step 5.',
+      },
+      {
+        title: 'An attacker logs in with your authorization code',
+        text: 'They can’t swap a stolen one themselves, but the app can. So they start a login of their own, and give the app your authorization code instead of theirs. The app swaps it, and logs them in as you.',
+        stoppedBy: 'PKCE or the nonce',
+        how: 'The code verifier and the nonce are both made up for a single login, so it shows that your authorization code isn’t from the attacker’s. That’s why apps with a client secret should use PKCE too.',
+      },
+    ],
   },
   {
     id: 'implicit',
     title: 'Implicit flow',
-    summary: 'Simple, but outdated',
-    lead: 'The ID token comes straight back through your browser. It was made for web pages, from back when they could only send requests to their own site and couldn’t swap a code with the issuer. They can today, so new apps should use the authorization code flow.',
+    summary: 'Just an ID token',
+    lead: 'This one is for apps that only need to know who you are. The ID token comes straight back through your browser, with no authorization code to swap. OAuth has an implicit flow for access tokens too, which you should stay away from: anybody who gets hold of an access token can use it. An ID token is useless to a thief as long as the app checks it.',
     upsides: [
-      'No extra request, and no secret to look after.',
+      'There’s no authorization code to swap, and no client secret to look after.',
+      'The app doesn’t get an access token that it has no use for.',
     ],
     downsides: [
-      'The token passes through your browser, where it can end up in the history or be read by an extension.',
-      'It’s up to the app to notice if a token has been stolen.',
+      'It’s all up to the app’s own checks. If it forgets one, a stolen ID token can be used to log in as you.',
+      'The ID token normally comes in a part of the address that only your browser can see. If the app has a server, your browser has to pass it on.',
+      'Others might read what the ID token says about you, e.g. a malicious extension.',
     ],
     lanes: [APP, BROWSER, ISSUER],
     steps: [
@@ -160,51 +174,42 @@ export const FLOWS: Flow[] = [
         from: 2,
         to: 0,
         middle: 'through',
-        token: true,
+        sends: ['id-token'],
         label: 'ID token',
-        text: 'The issuer sends your browser back with the ID token itself.',
+        text: 'The issuer sends your browser to the app’s redirect URI, with the ID token itself.',
       },
-      { from: 0, to: 0, label: 'Checks it', text: 'The app checks the token, and you’re logged in.' },
+      { from: 0, to: 0, label: 'Checks it', text: 'The app checks the ID token, and you’re logged in.' },
     ],
     after:
-      'This is the flow that this site supports. If you point an app at it, you get to write the token yourself instead of logging in at step 3.',
-    attacks: {
-      title: 'What keeps it safe?',
-      lead: 'The token itself passes through your browser here, and nothing in the flow keeps it from being read along the way. What it can do is keep others from using it:',
-      list: [
-        {
-          attack: 'Pretend to be the app',
-          text: 'The client ID isn’t a secret, so anybody can send your browser to the issuer with it.',
-          stoppedBy: 'the registered address',
-          how: 'The issuer only sends the token to the address that the real app has registered, so it never reaches the fake one.',
-        },
-        {
-          attack: 'Log in with a stolen token',
-          text: 'Somebody who picks up your token along the way could start a login of their own, and give the app your token instead of theirs.',
-          stoppedBy: 'the nonce',
-          how: 'The app makes up a new `nonce` for each login, and the issuer puts it in the token. Yours doesn’t match their login.',
-        },
-        {
-          attack: 'Log in with a token from another app',
-          text: 'Every app you log in to gets a token about you. A shady one could try to use it to log in somewhere else.',
-          stoppedBy: 'the audience',
-          how: 'The token says which app it’s for (`aud`), so the others turn it down.',
-        },
-      ],
-    },
+      'This is the flow that this site supports. If you point an app at it, you get to write the ID token yourself instead of logging in at step 3.',
+    attacks: [
+      {
+        title: 'A malicious app pretends to be the real one',
+        text: 'It sends you to the issuer with the real app’s client ID, which isn’t a secret. You’d think you were logging in to the real app, but the malicious one would get the ID token.',
+        stoppedBy: 'the redirect URI',
+        how: 'The issuer only sends the ID token to the redirect URI that’s registered for the client ID, and that’s the real app’s.',
+      },
+      {
+        title: 'An attacker logs in with your ID token',
+        text: 'They steal it with a malicious extension that reads your browser’s address bar. Then they start a login of their own, and give the app your ID token instead of theirs.',
+        stoppedBy: 'the nonce',
+        how: 'The app makes up a new one for each login, so it can see that your ID token isn’t from the attacker’s. They can still read what it says about you, though.',
+      },
+    ],
   },
   {
     id: 'hybrid',
     title: 'Hybrid flow',
-    summary: 'Login plus access, rarely worth it',
-    lead: 'This one is for apps that also need to do things for you. They get an ID token through your browser right away, and a code to swap for an access token afterwards. The authorization code flow can also give them both, though. It’s safer, and only one request slower.',
+    summary: 'Login first, access token later',
+    lead: 'This one is for apps that need to do things for you as well, but want to log you in first. They get an ID token through your browser right away, and an authorization code to swap for an access token afterwards. It takes the same requests as the authorization code flow, but you’re logged in before the last one instead of after it.',
     upsides: [
-      'The app knows who you are before it has swapped the code.',
+      'The app can log you in while it’s still waiting for the access token.',
+      'The ID token has a hash of the authorization code, so the app can tell if somebody has replaced it. (PKCE does the same for the authorization code flow.)',
     ],
     downsides: [
-      'The ID token passes through your browser, like in the implicit flow.',
-      'The extra request and the secret are still needed to get the access token.',
-      'The app has two ID tokens to check.',
+      'If the app needs the access token before it can show you anything, you wait just as long.',
+      'The ID token normally comes in a part of the address that only your browser can see. If the app has a server, your browser has to pass it on, and that’s an extra request.',
+      'Others might read what the ID token says about you, like in the implicit flow.',
     ],
     lanes: [APP, BROWSER, ISSUER],
     steps: [
@@ -214,47 +219,50 @@ export const FLOWS: Flow[] = [
         to: 2,
         middle: 'through',
         label: 'Who is this?',
-        text: 'The app sends your browser to the issuer, and asks for both a code and an ID token.',
+        text: 'The app sends your browser to the issuer, and asks for both an authorization code and an ID token.',
       },
       { from: 1, to: 2, label: 'It’s me', text: 'You log in at the issuer.' },
       {
         from: 2,
         to: 0,
         middle: 'through',
-        token: true,
-        label: 'ID token and a code',
-        text: 'The issuer sends your browser back with both of them.',
+        sends: ['id-token', 'authorization-code'],
+        label: 'ID token and authorization code',
+        text: 'The issuer sends your browser to the app’s redirect URI, with both of them.',
       },
-      { from: 0, to: 0, label: 'Checks it', text: 'The app checks the token, and you’re logged in.' },
+      { from: 0, to: 0, label: 'Checks it', text: 'The app checks the ID token, and you’re logged in.' },
       {
         from: 0,
         to: 2,
         middle: 'around',
-        label: 'The code, and a secret',
-        text: 'The app sends the code directly to the issuer, along with its client secret (its own password there).',
+        sends: ['authorization-code', 'client-secret'],
+        label: 'Authorization code and client secret',
+        text: 'The app sends the authorization code directly to the issuer, along with its client secret (its password there).',
       },
       {
         from: 2,
         to: 0,
         middle: 'around',
-        label: 'Access token',
+        sends: ['access-token', 'id-token'],
+        label: 'Access token and ID token',
         text: 'The issuer answers with an access token, so the app can do things for you. There’s a second ID token as well.',
       },
     ],
-    after:
-      'The code is kept safe like in the authorization code flow, and the ID token like in the implicit flow.',
+    attacks: [
+    ],
+    attacksNote: 'The same things as in the other two flows: an attacker could steal the authorization code, like in the authorization code flow, or the ID token, like in the implicit flow. They’re stopped in the same ways.',
   },
   {
     id: 'workload',
     title: 'Workload identity',
     summary: 'For programs, e.g. CI jobs',
-    lead: 'The platform that runs the job vouches for it when it needs to get into e.g. your cloud account. You tell the cloud in advance which jobs to let in.',
+    lead: 'This one is for programs that need to show who they are, with no person around to log in. The CI platform vouches for the CI job when it needs to get into e.g. your cloud account. You tell the cloud in advance which jobs to let in.',
     upsides: [
       'No password or key to store, so there’s nothing to leak or replace.',
       'You can let in a single repository or branch.',
     ],
     downsides: [
-      'Both the platform and the cloud have to support it.',
+      'Both the CI platform and the cloud have to support it.',
       'It’s easy to let in more than you meant to, e.g. every branch.',
     ],
     lanes: [
@@ -266,51 +274,41 @@ export const FLOWS: Flow[] = [
       {
         from: 1,
         to: 2,
-        label: 'A token for the cloud',
-        text: 'The job asks the platform it runs on for an ID token. The platform (e.g. GitHub Actions) is the issuer here.',
+        label: 'An ID token, please',
+        text: 'The CI job asks the CI platform (e.g. GitHub Actions) for an ID token. The CI platform is the issuer here, and the cloud is the app.',
       },
       {
         from: 2,
         to: 1,
-        token: true,
+        sends: ['id-token'],
         label: 'ID token',
-        text: 'The platform already knows what it’s running, so nobody has to log in. The token says e.g. which repository and branch the job is from.',
+        text: 'The CI platform already knows what it’s running, so nobody has to log in. The ID token says e.g. which repository and branch the CI job is from.',
       },
-      { from: 1, to: 0, token: true, label: 'ID token', text: 'The job sends the token to the cloud.' },
+      { from: 1, to: 0, sends: ['id-token'], label: 'ID token', text: 'The CI job sends the ID token to the cloud.' },
       {
         from: 0,
         to: 0,
         label: 'Checks it',
-        text: 'The cloud checks the token, and whether you’ve said that this job may get in.',
+        text: 'The cloud checks the ID token, and whether you’ve said that this CI job may get in.',
       },
-      { from: 0, to: 1, label: 'Temporary access', text: 'The job gets access that expires by itself.' },
+      { from: 0, to: 1, label: 'Temporary access', text: 'The CI job gets access that expires by itself.' },
     ],
     after:
       'The presets on the Mint page are modeled on tokens like these.',
-    attacks: {
-      title: 'What keeps it safe?',
-      lead: 'There’s nobody around to notice if something looks wrong, so the cloud has to be careful about which jobs it lets in. Here’s what somebody could try:',
-      list: [
-        {
-          attack: 'Use a job of their own',
-          text: 'Anybody can run a job on e.g. GitHub Actions, and get an ID token from the same issuer as yours.',
-          stoppedBy: 'your own rules',
-          how: 'The cloud only lets in the repositories and branches that you’ve told it to, so make sure that the rules aren’t too broad.',
-        },
-        {
-          attack: 'Pass on a token meant for them',
-          text: 'Your job might get into other systems the same way. One of those could try the token it gets on your cloud account.',
-          stoppedBy: 'the audience',
-          how: 'The job says who the token is for when it asks for it (`aud`), and the cloud turns down the ones that are for somebody else.',
-        },
-        {
-          attack: 'Steal the token',
-          text: 'It could end up in a log, or be picked up by a malicious package that the job has installed.',
-          stoppedBy: 'the expiry',
-          onlyLimits: true,
-          how: 'The token still works, but usually only for a few minutes (`exp`). A stolen key would work until somebody notices.',
-        },
-      ],
-    },
+    attacks: [
+      {
+        title: 'An attacker runs a CI job of their own',
+        text: 'Anybody can run one on e.g. GitHub Actions. Theirs gets an ID token from the same issuer as yours, and asks your cloud to let it in.',
+        stoppedBy: 'who you let in',
+        how: 'The ID token says which repository the CI job is from, and the cloud only lets in the ones you’ve told it to. If you’ve told it to let in all of them, nothing stops the attacker.',
+      },
+      {
+        title: 'A malicious package steals the ID token',
+        text: 'Your CI job installs it along with everything else, and it sends the ID token to an attacker who uses it to get into your cloud account.',
+        stoppedBy: 'the expiration time',
+        onlyLimits: true,
+        how: 'The ID token usually only works for a few minutes. A stored key would work until somebody notices.',
+      },
+    ],
   },
 ];
