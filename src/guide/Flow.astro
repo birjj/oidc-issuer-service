@@ -4,8 +4,8 @@
 // readers, since the text says the same.
 import { characterOf } from './cast.ts';
 import type { Flow, Step } from './flows.ts';
-import accessCoin from '../illustrations/access-coin.svg?url';
-import coin from '../illustrations/coin.svg?url';
+import accessToken from '../illustrations/access-token.svg?url';
+import idToken from '../illustrations/id-token.svg?url';
 import { Rich } from '../ui/common.tsx';
 
 interface Props {
@@ -60,8 +60,8 @@ function arrowOf({ from, to }: Step) {
                 <span class="arrow-label">{step.label}</span>
                 {step.tokens && (
                   <span class={`arrow-token ${step.tokens}`}>
-                    {step.tokens === 'id-and-access' && <img class="access-coin" src={accessCoin} alt="" width="200" height="194" />}
-                    <img src={coin} alt="" width="200" height="194" />
+                    {step.tokens === 'id-and-access' && <img class="arrow-key" src={accessToken} alt="" width="200" height="220" />}
+                    <img src={idToken} alt="" width="170" height="214" />
                   </span>
                 )}
               </div>
