@@ -69,8 +69,8 @@ export const FLOWS: Flow[] = [
   {
     id: 'authorization-code',
     title: 'Authorization code flow',
-    summary: 'For almost any login',
-    lead: 'Your browser only carries an authorization code. That’s like a ticket: it only works once, and the app swaps it for the ID token.',
+    summary: 'Works for any app',
+    lead: 'This one is for any app, no matter if it only needs to know who you are or also needs to do things for you. Your browser only carries an authorization code. That’s like a ticket: it only works once, and the app swaps it for the tokens. An app that only wants to log you in can just ignore the access token.',
     upsides: [
       'The ID token stays out of your browser’s address bar and history.',
       'A stolen authorization code is useless by itself.',
@@ -148,13 +148,16 @@ export const FLOWS: Flow[] = [
   {
     id: 'implicit',
     title: 'Implicit flow',
-    summary: 'Simple, but outdated',
-    lead: 'The ID token comes straight back through your browser. It was made for web pages, from back when they could only send requests to their own site and couldn’t swap an authorization code with the issuer. They can today, so new apps should use the authorization code flow.',
+    summary: 'Just an ID token',
+    lead: 'This one is for apps that only need to know who you are. The ID token comes straight back through your browser, with no authorization code to swap. OAuth has an implicit flow for access tokens too, which you should stay away from: anybody who gets hold of an access token can use it. An ID token is useless to a thief as long as the app checks it.',
     upsides: [
-      'No extra request, and no client secret to look after.',
+      'There’s no authorization code to swap, and no client secret to look after.',
+      'The app doesn’t get an access token that it has no use for.',
     ],
     downsides: [
-      'The ID token passes through your browser, where e.g. an extension can read what it says about you.',
+      'It’s all up to the app’s own checks. If it forgets one, a stolen ID token can be used to log in as you.',
+      'The ID token normally comes in a part of the address that only your browser can see. If the app has a server, your browser has to pass it on.',
+      'Others might read what the ID token says about you, e.g. a malicious extension.',
     ],
     lanes: [APP, BROWSER, ISSUER],
     steps: [
@@ -198,7 +201,7 @@ export const FLOWS: Flow[] = [
     id: 'hybrid',
     title: 'Hybrid flow',
     summary: 'Login first, access token later',
-    lead: 'This one is for apps that also need to do things for you, but want to log you in first. They get an ID token through your browser right away, and an authorization code to swap for an access token afterwards. It takes the same requests as the authorization code flow, but you’re logged in before the last one instead of after it.',
+    lead: 'This one is for apps that need to do things for you as well, but want to log you in first. They get an ID token through your browser right away, and an authorization code to swap for an access token afterwards. It takes the same requests as the authorization code flow, but you’re logged in before the last one instead of after it.',
     upsides: [
       'The app can log you in while it’s still waiting for the access token.',
       'The ID token has a hash of the authorization code, so the app can tell if somebody has replaced it. (PKCE does the same for the authorization code flow.)',
@@ -253,7 +256,7 @@ export const FLOWS: Flow[] = [
     id: 'workload',
     title: 'Workload identity',
     summary: 'For programs, e.g. CI jobs',
-    lead: 'The CI platform vouches for the job when it needs to get into e.g. your cloud account. You tell the cloud in advance which jobs to let in.',
+    lead: 'This one is for programs that need to show who they are, with no person around to log in. The CI platform vouches for the CI job when it needs to get into e.g. your cloud account. You tell the cloud in advance which jobs to let in.',
     upsides: [
       'No password or key to store, so there’s nothing to leak or replace.',
       'You can let in a single repository or branch.',
