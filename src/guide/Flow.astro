@@ -2,10 +2,8 @@
 // A flow as a sequence diagram: one row per step, with the arrow on the left
 // and what happens on the right. The arrows are decoration for screen
 // readers, since the text says the same.
-import { characterOf } from './cast.ts';
+import { characterOf, drawingOf } from './cast.ts';
 import type { Flow, Step } from './flows.ts';
-import accessToken from '../illustrations/access-token.svg?url';
-import idToken from '../illustrations/id-token.svg?url';
 import { Rich } from '../ui/common.tsx';
 
 interface Props {
@@ -58,10 +56,11 @@ function arrowOf({ from, to }: Step) {
             ) : (
               <div class={`arrow ${step.to < step.from ? 'to-left' : 'to-right'} ${step.middle ?? ''}`} style={arrowOf(step)}>
                 <span class="arrow-label">{step.label}</span>
-                {step.tokens && (
-                  <span class={`arrow-token ${step.tokens}`}>
-                    {step.tokens === 'id-and-access' && <img class="arrow-key" src={accessToken} alt="" width="200" height="220" />}
-                    <img src={idToken} alt="" width="170" height="214" />
+                {step.sends && (
+                  <span class="arrow-items">
+                    {step.sends.map((item) => (
+                      <img class={item} src={drawingOf(item)} alt="" />
+                    ))}
                   </span>
                 )}
               </div>

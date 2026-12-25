@@ -4,6 +4,9 @@
 /** A character in `src/illustrations/cast`. */
 export type Character = 'browser' | 'cloud' | 'issuer' | 'job' | 'relying-party' | 'thief' | 'token';
 
+/** Something that gets sent, as a drawing in `src/illustrations/sent`. */
+export type Item = 'access-token' | 'authorization-code' | 'client-secret' | 'id-token';
+
 type Lane = 0 | 1 | 2;
 
 export interface Step {
@@ -18,8 +21,8 @@ export interface Step {
    * passes `through` it, or goes `around` it, directly between the two.
    */
   middle?: 'through' | 'around';
-  /** What travels along the arrow: the ID token (a note), or the access token (a key) as well. */
-  tokens?: 'id' | 'id-and-access';
+  /** What travels along the arrow. The first is in front. */
+  sends?: [Item] | [Item, Item];
 }
 
 export interface Flow {
@@ -67,7 +70,7 @@ export const FLOWS: Flow[] = [
     id: 'authorization-code',
     title: 'Authorization code flow',
     summary: 'For almost any login',
-    lead: 'Your browser only carries an authorization code, which works once. The app then swaps it for the ID token.',
+    lead: 'Your browser only carries an authorization code. That’s like a ticket: it only works once, and the app swaps it for the ID token.',
     upsides: [
       'The ID token stays out of your browser’s address bar and history.',
       'A stolen authorization code is useless by itself.',
@@ -91,6 +94,7 @@ export const FLOWS: Flow[] = [
         from: 2,
         to: 0,
         middle: 'through',
+        sends: ['authorization-code'],
         label: 'Authorization code',
         text: 'The issuer sends your browser to the app’s redirect URI (the address it wants you back at), with an authorization code.',
       },
@@ -98,6 +102,7 @@ export const FLOWS: Flow[] = [
         from: 0,
         to: 2,
         middle: 'around',
+        sends: ['authorization-code', 'client-secret'],
         label: 'Authorization code and client secret',
         text: 'The app sends the authorization code directly to the issuer, along with its client secret (its password there).',
       },
@@ -105,7 +110,7 @@ export const FLOWS: Flow[] = [
         from: 2,
         to: 0,
         middle: 'around',
-        tokens: 'id-and-access',
+        sends: ['id-token', 'access-token'],
         label: 'ID token and access token',
         text: 'The issuer answers with two things: the ID token, and an access token.',
       },
@@ -166,7 +171,7 @@ export const FLOWS: Flow[] = [
         from: 2,
         to: 0,
         middle: 'through',
-        tokens: 'id',
+        sends: ['id-token'],
         label: 'ID token',
         text: 'The issuer sends your browser to the app’s redirect URI, with the ID token itself.',
       },
@@ -217,7 +222,7 @@ export const FLOWS: Flow[] = [
         from: 2,
         to: 0,
         middle: 'through',
-        tokens: 'id',
+        sends: ['id-token', 'authorization-code'],
         label: 'ID token and authorization code',
         text: 'The issuer sends your browser to the app’s redirect URI, with both of them.',
       },
@@ -226,6 +231,7 @@ export const FLOWS: Flow[] = [
         from: 0,
         to: 2,
         middle: 'around',
+        sends: ['authorization-code', 'client-secret'],
         label: 'Authorization code and client secret',
         text: 'The app sends the authorization code directly to the issuer, along with its client secret (its password there).',
       },
@@ -233,7 +239,7 @@ export const FLOWS: Flow[] = [
         from: 2,
         to: 0,
         middle: 'around',
-        tokens: 'id-and-access',
+        sends: ['access-token', 'id-token'],
         label: 'Access token and ID token',
         text: 'The issuer answers with an access token, so the app can do things for you. There’s a second ID token as well.',
       },
@@ -270,11 +276,11 @@ export const FLOWS: Flow[] = [
       {
         from: 2,
         to: 1,
-        tokens: 'id',
+        sends: ['id-token'],
         label: 'ID token',
         text: 'The CI platform already knows what it’s running, so nobody has to log in. The ID token says e.g. which repository and branch the CI job is from.',
       },
-      { from: 1, to: 0, tokens: 'id', label: 'ID token', text: 'The CI job sends the ID token to the cloud.' },
+      { from: 1, to: 0, sends: ['id-token'], label: 'ID token', text: 'The CI job sends the ID token to the cloud.' },
       {
         from: 0,
         to: 0,

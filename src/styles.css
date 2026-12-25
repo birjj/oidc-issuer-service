@@ -441,13 +441,15 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .arrow.around::before { top: -15px; width: 26px; height: 14px; margin-left: -14px; border: 2px solid var(--ink); border-bottom: 0; border-radius: 14px 14px 0 0; background: #ffffff; box-shadow: 0 3px 0 #ffffff; }
 .arrow-label { position: absolute; left: 50%; bottom: 13px; translate: -50% 0; padding: 0 6px; background: #ffffff; font-size: 14px; font-weight: 500; line-height: 1.3; white-space: nowrap; }
 .arrow.around .arrow-label { bottom: 20px; }
-.arrow-token { position: absolute; z-index: 1; left: 50%; top: -21px; width: 32px; margin-left: -16px; }
-.arrow-token img { position: relative; display: block; width: 100%; height: auto; }
-/* The access token, partly behind the ID token. */
-.arrow-token .arrow-key { position: absolute; left: 25px; top: 2px; width: 36px; }
-.arrow-token.id-and-access { margin-left: -30px; }
-.arrow.around .arrow-token { left: 24%; }
-.arrow:has(.arrow-token) .arrow-label { bottom: 24px; }
+/* What is sent: one or two drawings, with the second one partly behind the first. */
+.arrow-items { position: absolute; z-index: 1; left: 50%; top: -1px; display: flex; align-items: center; translate: -50% -50%; }
+.arrow-items img { position: relative; z-index: 1; flex: none; width: auto; height: 40px; }
+.arrow-items .access-token { height: 39px; }
+.arrow-items .authorization-code { height: 32px; }
+.arrow-items .client-secret { height: 21px; }
+.arrow-items img + img { z-index: 0; margin-left: -7px; }
+.arrow.around .arrow-items { left: 24%; }
+.arrow:has(.arrow-items) .arrow-label { bottom: 24px; }
 .step-here { position: absolute; z-index: 1; top: 50%; translate: -50% -50%; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 999px; background: #ffffff; font-size: 14px; font-weight: 500; line-height: 1.3; white-space: nowrap; }
 
 
