@@ -441,14 +441,15 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .arrow.around::before { top: -15px; width: 26px; height: 14px; margin-left: -14px; border: 2px solid var(--ink); border-bottom: 0; border-radius: 14px 14px 0 0; background: #ffffff; box-shadow: 0 3px 0 #ffffff; }
 .arrow-label { position: absolute; left: 50%; bottom: 13px; translate: -50% 0; padding: 0 6px; background: #ffffff; font-size: 14px; font-weight: 500; line-height: 1.3; white-space: nowrap; }
 .arrow.around .arrow-label { bottom: 20px; }
-/* What is sent: one or two drawings, with the second one partly behind the first. */
-.arrow-items { position: absolute; z-index: 1; left: 50%; top: -1px; display: flex; align-items: center; translate: -50% -50%; }
+/* What is sent: one or two drawings, with the second one partly behind the first. They're right behind the arrowhead, so next to whoever gets them. */
+.arrow-items { --gap: 20px; position: absolute; z-index: 1; top: -1px; display: flex; align-items: center; translate: 0 -50%; }
+.to-left .arrow-items { left: var(--gap); }
+.to-right .arrow-items { right: var(--gap); }
 .arrow-items img { position: relative; z-index: 1; flex: none; width: auto; height: 40px; }
 .arrow-items .access-token { height: 39px; }
 .arrow-items .authorization-code { height: 32px; }
 .arrow-items .client-secret { height: 21px; }
 .arrow-items img + img { z-index: 0; margin-left: -7px; }
-.arrow.around .arrow-items { left: 24%; }
 .arrow:has(.arrow-items) .arrow-label { bottom: 24px; }
 .step-here { position: absolute; z-index: 1; top: 50%; translate: -50% -50%; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 999px; background: #ffffff; font-size: 14px; font-weight: 500; line-height: 1.3; white-space: nowrap; }
 
@@ -580,6 +581,7 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
   .lanes img { width: 68px; }
   .steps li, .trade-offs { grid-template-columns: minmax(0, 1fr); }
   .step-diagram { min-height: 82px; }
+  .arrow-items { --gap: 12px; }
   .step-text { padding: 14px 0 20px 42px; }
   .step-text::before { top: 11px; }
   .bad-token-group { margin-top: 48px; }
@@ -596,6 +598,8 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
 }
 
 @media (max-width: 350px) {
+  .arrow-items { scale: 0.85; transform-origin: left; }
+  .to-right .arrow-items { transform-origin: right; }
   .site-header { gap: 14px; font-size: 15px; }
   .site-header nav { gap: 14px; }
 }
