@@ -197,15 +197,15 @@ export const FLOWS: Flow[] = [
   {
     id: 'hybrid',
     title: 'Hybrid flow',
-    summary: 'Login plus an access token, rarely worth it',
-    lead: 'This one is for apps that also need to do things for you. They get an ID token through your browser right away, and an authorization code to swap for an access token afterwards. There’s nothing wrong with that, but the authorization code flow gets them both as well. It’s only one request slower, and simpler to build.',
+    summary: 'Login first, access token later',
+    lead: 'This one is for apps that also need to do things for you, but want to log you in first. They get an ID token through your browser right away, and an authorization code to swap for an access token afterwards. It takes the same requests as the authorization code flow, but you’re logged in before the last one instead of after it.',
     upsides: [
-      'The app knows who you are one request earlier.',
+      'The app can log you in while it’s still waiting for the access token.',
       'The ID token has a hash of the authorization code, so the app can tell if somebody has replaced it. (PKCE does the same for the authorization code flow.)',
     ],
     downsides: [
-      'The app still has to swap the authorization code, so it only saves the wait.',
-      'The ID token normally comes in a part of the address that only your browser can see, so the app’s server needs extra code to get to it.',
+      'If the app needs the access token before it can show you anything, you wait just as long.',
+      'The ID token normally comes in a part of the address that only your browser can see. If the app has a server, your browser has to pass it on, and that’s an extra request.',
       'Others might read what the ID token says about you, like in the implicit flow.',
     ],
     lanes: [APP, BROWSER, ISSUER],
