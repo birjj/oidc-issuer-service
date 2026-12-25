@@ -154,7 +154,7 @@ export const FLOWS: Flow[] = [
       'No extra request, and no client secret to look after.',
     ],
     downsides: [
-      'The ID token passes through your browser, where it can end up in the history or be read by an extension.',
+      'The ID token passes through your browser, where e.g. an extension can read what it says about you.',
     ],
     lanes: [APP, BROWSER, ISSUER],
     steps: [
@@ -198,14 +198,15 @@ export const FLOWS: Flow[] = [
     id: 'hybrid',
     title: 'Hybrid flow',
     summary: 'Login plus an access token, rarely worth it',
-    lead: 'This one is for apps that also need to do things for you. They get an ID token through your browser right away, and an authorization code to swap for an access token afterwards. The authorization code flow can also give them both, though. It’s safer, and only one request slower.',
+    lead: 'This one is for apps that also need to do things for you. They get an ID token through your browser right away, and an authorization code to swap for an access token afterwards. There’s nothing wrong with that, but the authorization code flow gets them both as well. It’s only one request slower, and simpler to build.',
     upsides: [
-      'The app knows who you are before it has swapped the authorization code.',
+      'The app knows who you are one request earlier.',
+      'The ID token has a hash of the authorization code, so the app can tell if somebody has replaced it. (PKCE does the same for the authorization code flow.)',
     ],
     downsides: [
-      'The ID token passes through your browser, like in the implicit flow.',
-      'The extra request and the client secret are still needed to get the access token.',
-      'The app has two ID tokens to check.',
+      'The app still has to swap the authorization code, so it only saves the wait.',
+      'The ID token normally comes in a part of the address that only your browser can see, so the app’s server needs extra code to get to it.',
+      'Others might read what the ID token says about you, like in the implicit flow.',
     ],
     lanes: [APP, BROWSER, ISSUER],
     steps: [
