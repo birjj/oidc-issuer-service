@@ -14,24 +14,24 @@ import { ClaimName, JsonBlock } from '../ui/json.tsx';
 
 const CAST: { character: Character; name: string; text: string }[] = [
   { character: 'browser', name: 'You', text: 'Whoever wants to get in. Usually a person, but it can also be a CI job.' },
-  { character: 'issuer', name: 'The issuer', text: 'Knows who you are, and signs tokens attesting to your identity (e.g. Google). Also called the “OpenID Provider”.' },
+  { character: 'issuer', name: 'The issuer', text: 'Knows who you are, and signs tokens attesting to your identity. Google has one, for example. The spec also calls it the “OpenID Provider”.' },
   { character: 'token', name: 'The ID token', text: 'A signed note that says who you are, who it’s for, and when it expires.' },
-  { character: 'relying-party', name: 'The app', text: 'Lets you in if the ID token is good. Also called the “relying party” or “client”.' },
+  { character: 'relying-party', name: 'The app', text: 'Lets you in if the token is good. The spec calls it the “relying party” or “client”.' },
 ];
 
 /** What the app has to find out, what could happen if it didn't, and a Bad Token that would get in. */
 const CHECKS = [
-  { question: 'Is it from an issuer I trust?', where: '`iss` and the signature', otherwise: 'anybody could write one that says they’re you.', badToken: 'lookalike-issuer' },
-  { question: 'Is it meant for me?', where: '`aud`', otherwise: 'another app could use its ID token to log in here as you.', badToken: 'wrong-audience' },
-  { question: 'Is it still valid?', where: '`exp`', otherwise: 'a stolen one would work forever.', badToken: 'expired' },
-  { question: 'Is it from this login?', where: '`nonce`', otherwise: 'an attacker could log in with yours, or trick you into using theirs.', badToken: 'nonce-mismatch' },
+  { question: 'Is it from an issuer I trust?', where: '`iss` and the signature', otherwise: 'anybody could write an ID token that says they’re you, and log in with it.', badToken: 'lookalike-issuer' },
+  { question: 'Is it meant for me?', where: '`aud`', otherwise: 'a malicious app that you’ve logged in to could use its ID token to log in here as you.', badToken: 'wrong-audience' },
+  { question: 'Is it still valid?', where: '`exp`', otherwise: 'an attacker who finds an old ID token of yours, e.g. in a log, could log in with it.', badToken: 'expired' },
+  { question: 'Is it from this login?', where: '`nonce`', otherwise: 'an attacker could log in with your ID token, or trick you into logging in with theirs.', badToken: 'nonce-mismatch' },
 ];
 
 /** What it all comes down to: the security goals of FAPI 2.0, in plainer words. */
 const GOALS = [
-  { title: 'Nobody else can log in as you', text: 'Not with an ID token they’ve written, and not with one they’ve stolen.' },
-  { title: 'Nobody else can use your access', text: 'Only the app you gave it to can have the access token.' },
-  { title: 'Nobody can log you in as them', text: 'You might not notice, and save e.g. your credit card in their account.' },
+  { title: 'Nobody else can log in as you', text: 'Not with an ID token they’ve written themselves, and not with one they’ve stolen from you.' },
+  { title: 'Nobody else can use your access', text: 'The access token is a key to your account, so only the app you gave it to can have it.' },
+  { title: 'Nobody can log you in as them', text: 'You might not notice, and they’d see everything you save in their account, e.g. your credit card.' },
 ];
 
 // An example that looks like a login. Nobody needs it to be current.
@@ -113,8 +113,8 @@ const PERSON = [
   <section class="guide-section" aria-labelledby="token">
     <h2 id="token">What’s in an ID token</h2>
     <p class="group-lead">
-      It’s a list of claims: things that the issuer says about you, and about the token itself. Anybody can read them,
-      but changing them breaks the signature.
+      It’s a list of claims: things that the issuer says about you, and about the token itself. Anybody can read them, but
+      nobody can change them without breaking the signature.
     </p>
     <div class="tool anatomy">
       <div class="sheet">
@@ -131,7 +131,8 @@ const PERSON = [
         <section class="part part-signature">
           <h3 class="part-label">Signature</h3>
           <p>
-            Made from the other two parts with the issuer’s private key, so it no longer matches if they’re changed.
+            Made from the other two parts with the issuer’s private key. If a single character in them is changed, it no
+            longer matches.
           </p>
         </section>
       </div>
@@ -146,7 +147,7 @@ const PERSON = [
       </div>
     </div>
     <p class="group-lead claims-lead">
-      The OIDC spec defines some of the claims. Only the first five are always there.
+      The OIDC spec defines some of the claims that an issuer can put in an ID token. Only the first five are always there.
     </p>
     <div class="sheet claim-groups">
       {
@@ -178,16 +179,17 @@ const PERSON = [
       </section>
     </div>
     <p class="group-lead">
-      Issuers often add their own too, like <code>tid</code> from Microsoft Entra ID (your organization) or
-      {' '}<code>repository</code> from GitHub Actions.
+      Issuers can add their own claims too, and often do, like <code>tid</code> from Microsoft Entra ID (which organization
+      you’re from) or <code>repository</code> from GitHub Actions.
     </p>
   </section>
 
   <section class="guide-section" aria-labelledby="oauth">
     <h2 id="oauth">Where OAuth comes in</h2>
     <p class="group-lead">
-      OAuth 2.0 already had a safe way to send you to the issuer, let you log in, and get something back to the app. OIDC is
-      built on top of it, so there are two kinds of tokens:
+      OAuth 2.0 was made to give an app access to your account, so it already had a safe way to send you to the issuer, let
+      you log in, and get something back to the app. A login needs the same thing, so OIDC is built on top of it. That’s why
+      there are two kinds of tokens:
     </p>
     <div class="versus">
       <div class="token-panel">
@@ -202,8 +204,8 @@ const PERSON = [
         <div>
           <h3>The access token is a key</h3>
           <p>
-            It lets the app do things for you, e.g. add events to your calendar. It’s from OAuth, and often comes along even if
-            the app doesn’t need it.
+            It lets the app do things for you, e.g. add events to your calendar. It’s from OAuth, so it often comes along even
+            if the app only wants to log you in.
           </p>
         </div>
       </div>
@@ -215,7 +217,8 @@ const PERSON = [
     <p class="group-lead">
       There are four ways, called flows. The first three are
       {' '}<a href="https://openid.net/specs/openid-connect-core-1_0.html#Authentication">from the OIDC spec</a>, and are for
-      people. The last one is for programs, like a CI job that deploys to your cloud account.
+      people who log in. The last one isn’t, and is for programs that have to get into another system by themselves, like a
+      CI job that deploys to your cloud account.
     </p>
     <div class="flow-tabs" id="flow-tabs">
       {
@@ -236,7 +239,8 @@ const PERSON = [
   <section class="guide-section" aria-labelledby="checks">
     <h2 id="checks">How the app checks an ID token</h2>
     <p class="group-lead">
-      The app can’t just trust any ID token it gets. It has to ask four questions first:
+      No matter which flow the ID token came from, the app can’t just trust it. It has to ask four questions first. It can answer them
+      by itself, since the issuer’s public keys are available to everybody.
     </p>
     <ol class="questions">
       {
@@ -258,7 +262,7 @@ const PERSON = [
 
   <section class="guide-section" aria-labelledby="goals">
     <h2 id="goals">What it all comes down to</h2>
-    <p class="group-lead">It’s all there to keep three promises:</p>
+    <p class="group-lead">OIDC can look like a lot of steps, but they’re all there to keep three promises:</p>
     <ul class="goals">
       {
         GOALS.map(({ title, text }) => (
@@ -270,10 +274,10 @@ const PERSON = [
       }
     </ul>
     <p class="group-lead goals-source">
-      Simplified from the security goals in
+      These are a simplified version of the security goals in
       {' '}<a href="https://openid.net/specs/fapi-attacker-model-2_0-final.html#name-security-goals">FAPI</a>, a stricter version
-      of OIDC. There are more examples of what could go wrong in
-      {' '}<a href="https://www.rfc-editor.org/rfc/rfc9700.html#section-4">the security advice for OAuth</a>.
+      of OIDC made for e.g. banks. <a href="https://www.rfc-editor.org/rfc/rfc9700.html#section-4">The security advice for
+      OAuth</a> has many more examples of what could go wrong.
     </p>
   </section>
 
