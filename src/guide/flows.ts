@@ -18,7 +18,7 @@ export interface Step {
    * passes `through` it, or goes `around` it, directly between the two.
    */
   middle?: 'through' | 'around';
-  /** What travels along the arrow: the ID token (a coin), or the access token (a key) as well. */
+  /** What travels along the arrow: the ID token (a coin), or the access token (a grey coin) as well. */
   tokens?: 'id' | 'id-and-access';
 }
 

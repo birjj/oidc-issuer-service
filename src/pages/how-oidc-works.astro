@@ -5,6 +5,8 @@ import { BAD_TOKENS } from '../bad-tokens/catalogue.ts';
 import { characterOf } from '../guide/cast.ts';
 import FlowDiagram from '../guide/Flow.astro';
 import { FLOWS, type Character } from '../guide/flows.ts';
+import accessCoin from '../illustrations/access-coin.svg?url';
+import coin from '../illustrations/coin.svg?url';
 import { PATHS } from '../issuer/metadata.ts';
 import Page from '../layouts/Page.astro';
 import { mint } from '../jwt/mint.ts';
@@ -193,15 +195,21 @@ const PERSON = [
     </p>
     <div class="versus">
       <div class="token-panel">
-        <h3>The ID token is a note</h3>
-        <p>It tells the app who you are. That’s all a login needs, and it’s what OIDC adds.</p>
+        <img src={coin} alt="" width="200" height="194" />
+        <div>
+          <h3>The ID token is a note</h3>
+          <p>It tells the app who you are. That’s all a login needs, and it’s what OIDC adds.</p>
+        </div>
       </div>
       <div class="sheet">
-        <h3>The access token is a key</h3>
-        <p>
-          It lets the app do things for you, e.g. add events to your calendar. It’s from OAuth, so it often comes along even
-          if the app only wants to log you in.
-        </p>
+        <img src={accessCoin} alt="" width="200" height="194" />
+        <div>
+          <h3>The access token is a key</h3>
+          <p>
+            It lets the app do things for you, e.g. add events to your calendar. It’s from OAuth, so it often comes along even
+            if the app only wants to log you in.
+          </p>
+        </div>
       </div>
     </div>
   </section>

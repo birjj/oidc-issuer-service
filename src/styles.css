@@ -442,8 +442,8 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .arrow.around .arrow-label { bottom: 20px; }
 .arrow-token { position: absolute; z-index: 1; left: 50%; top: -18px; width: 36px; margin-left: -18px; }
 .arrow-token img { position: relative; display: block; width: 100%; height: auto; }
-/* The access token: a key, partly behind the coin. */
-.arrow-token .arrow-key { position: absolute; left: 27px; top: -4px; width: 38px; }
+/* The access token, partly behind the ID token. */
+.arrow-token .access-coin { position: absolute; left: 28px; top: 0; }
 .arrow-token.id-and-access { margin-left: -32px; }
 .arrow.around .arrow-token { left: 24%; }
 .arrow:has(.arrow-token) .arrow-label { bottom: 24px; }
@@ -452,7 +452,8 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 
 .versus { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; }
 .guide-section .versus-after { margin-top: 24px; }
-.versus > div { padding: 24px 28px 26px; }
+.versus > div { display: flex; align-items: center; gap: 24px; padding: 24px 28px 26px; }
+.versus img { flex: none; width: 76px; height: auto; }
 .versus h3 { font-size: 22px; }
 .versus p { margin: 8px 0 0; }
 .versus strong, .guide-section strong { font-weight: 600; }
@@ -558,6 +559,8 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
   .cast { gap: 28px 18px; }
   .cast img { width: 104px; height: 104px; }
   .versus { grid-template-columns: 1fr; }
+  .versus > div { gap: 16px; padding: 20px; }
+  .versus img { width: 60px; }
   .claim-groups { grid-template-columns: minmax(0, 1fr); }
   .claim-groups section { padding: 18px 16px; }
   .claim-groups section + section { border-top: 1px solid var(--line); border-left: 0; }
@@ -583,6 +586,7 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
 }
 
 @media (max-width: 440px) {
+  .versus > div { flex-direction: column; align-items: flex-start; gap: 10px; }
   /* Four links leave no room for the host at all: the coin stands in for it. */
   .brand-name { display: none; }
 }
