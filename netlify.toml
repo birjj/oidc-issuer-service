@@ -16,6 +16,12 @@
   to = "/authorize.html"
   status = 200
 
+# The Mint tool.
+[[redirects]]
+  from = "/mint"
+  to = "/mint.html"
+  status = 200
+
 # The Verifier.
 [[redirects]]
   from = "/verify"

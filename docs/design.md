@@ -26,14 +26,20 @@ The agreed design for the site. It was worked out in mockups on a design canvas 
 
 ## Pages
 
-- **`/` (Mint):**
+- **`/` (landing page):** what the site is, and how to use it. The tools are elsewhere, so it isn't in the nav: the host (or the coin, on phones) links to it.
+  1. The title says what the site is (an OIDC issuer for testing), and two sentences say what you can do with it, with the first in bold.
+  2. Two sheets side by side, one for each way to use it, each with a character and a button. An app can log in with it (the settings to fill in, and an example login where `/verify` plays the app), or you hand over a token yourself (and mint it on `/mint`).
+  3. The warning.
+  4. Links to the other pages, with a sentence each.
+
+  Share links from when Mint was the front page (`/#s=`) are sent on to `/mint`.
+- **`/mint`:**
   1. Header bar: a coin, the host and the nav (Mint, Verify, Bad tokens, Learn), always on one line. On phones the coin stands in for the host.
-  2. The title, which says what the site is (an OIDC issuer for testing) instead of what the page does, and two sentences on what you can do with it, with the first in bold. Centered.
+  2. The title and one or two sentences, centered. They only cover minting, and link to the landing page for how to make an app trust the issuer.
   3. Left, the input sheet: Presets (Minimal, GitHub Actions, GitLab CI, Kubernetes service account; Minimal is selected on a fresh page), Header, Payload and Signature.
   4. On the right, the token panel: the coloured token and the actions (Copy token, Copy share link, Verify this token). It is as tall as the inputs when they fit on the screen, and otherwise stays in view while they scroll.
   5. The warning, centered below both.
-  6. How to use it: two sheets side by side, one for each way. An app can log in with it (the settings to fill in, and an example login where `/verify` plays the app), or you hand over a token yourself. The only place that explains this, so the intro links to it.
-  7. Footer links: Discovery document, JWKS, Private keys, Source.
+  6. Footer links: Discovery document, JWKS, Private keys, Source.
 - **`/authorize`:** the same as Mint, with the title naming the client, and an intro that says the app sent you here to log in. Above the Presets are three facts about the request: where it returns to, the response type and mode, and `state`. `aud` and `nonce` are filled in from the request and marked. The actions are "Mint and return to <host>", Copy token, and "Deny and return an error".
 - **`/verify`:** verifies this Issuer's tokens only, and names the Bad Token behind a rejection. A token box on a yellow panel, then two sheets: the verdict ("Valid token" in green, or "Rejected: <Bad Token>" with the Bad Token linked in red) with each check (algorithm, key, signature, issuer, expiry, not before; audience and nonce are shown but left to the relying party), and the decoded header and payload. "Verify this token" on the Mint page opens it with `#token=`, and the example login returns to it with `#id_token=`.
 - **`/bad-tokens`:** the Bad Tokens catalogue, below. Neither Mint nor `/authorize` has a Bad Token picker: "Edit" on a Bad Token opens Mint with its token, and a short note there names the Bad Token until the Author edits.
@@ -48,7 +54,7 @@ The agreed design for the site. It was worked out in mockups on a design canvas 
   7. Links to the tools.
 
   It's one story: who is involved, what gets sent, how it travels, what happens when it arrives, and what it was all for. Explain each thing once, at the point where it does its job. Attacks are small stories (somebody does something specific, and this is what stops them), and the general principles come last, when the reader has seen what they mean. Use the spec's names (authorization code, redirect URI, client ID, client secret, code verifier), with a few words on what they are the first time, and always the full name: "code" or "secret" could be several things. The exceptions are the app (relying party or client), you (end-user) and your browser (user agent), which are easier to follow. Somebody who's up to no good is an attacker, and their software is malicious. Say "ID token" when the access token could be meant too. It should be quick to read.
-- **Any other address:** a 404 page with a lost coin and a button to Mint.
+- **Any other address:** a 404 page with a lost coin and a button to the landing page.
 
 Link previews show `public/og.png` with the page's title and description. `/authorize` and the 404 page have no description, which also keeps them out of search results and stops them from sending their address to other sites.
 

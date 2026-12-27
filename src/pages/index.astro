@@ -1,30 +1,98 @@
 ---
-import MintTool from '../islands/MintTool.tsx';
+// The landing page: what the Issuer is, and the two ways to use it.
+import { characterOf } from '../guide/cast.ts';
+import { PATHS } from '../issuer/metadata.ts';
 import Page from '../layouts/Page.astro';
-import { mint } from '../jwt/mint.ts';
-import Usage from '../mint/Usage.astro';
-import { nowSeconds, Warning } from '../ui/common.tsx';
-import { initialState } from '../ui/minter.ts';
+import { ISSUER, Warning } from '../ui/common.tsx';
 
-// Drawn with a token minted at build time; the browser mints a fresh one.
-const now = nowSeconds();
-const state = initialState(undefined, 'minimal', now);
-const minted = await mint(state.header, state.payload, state.signing);
+// A real Authorization Request, with the Verifier as the relying party.
+const example = `${PATHS.authorize}?${new URLSearchParams({
+  client_id: 'example-app',
+  redirect_uri: ISSUER + PATHS.verify,
+  response_type: 'id_token',
+  scope: 'openid profile email',
+  nonce: 'example-nonce',
+})}`;
+
+const MORE = [
+  { href: PATHS.badTokens, title: 'Bad tokens', text: 'The ones your app should turn down, and what happens if it doesn’t.' },
+  { href: PATHS.verify, title: 'Verify a token', text: 'See what’s in a token from this issuer, and whether it’s any good.' },
+  { href: PATHS.guide, title: 'How OIDC works', text: 'Start here if you’re new to all of this. It has drawings.' },
+];
 ---
 
 <Page
   title="An OIDC issuer for testing"
-  page="mint"
+  page="home"
   description="Let your app log in with it, or write any claims you like and get them signed, to test anything that takes an OIDC token. The private keys are public, so never trust this issuer in a real system."
 >
+  {/* The Mint tool used to live here, and share links to it are still around. */}
+  <script is:inline define:vars={{ mint: PATHS.mint }}>
+    if (location.hash.startsWith('#s=')) location.replace(mint + location.hash);
+  </script>
   <div class="intro">
     <h1>An OIDC issuer for testing</h1>
     <p>
-      <strong>It signs whatever you tell it to.</strong> Let your app <a href="#usage">log in with it</a>, or write a token
-      yourself below, and see which tokens your app accepts.
+      <strong>It signs whatever you tell it to.</strong> Let your app log in with it, or write a token yourself, and see which
+      tokens your app accepts.
     </p>
   </div>
-  <MintTool client:load state={state} minted={minted} now={now} />
+  <div class="usage">
+    <section class="sheet" aria-labelledby="login">
+      <img src={characterOf('relying-party')} alt="" width="212" height="206" />
+      <h2 id="login">Let your app log in with it</h2>
+      <p>Add it to your app the way you’d add any other OIDC issuer (or “identity provider”), with these settings:</p>
+      <dl>
+        <div><dt>Issuer</dt><dd><code class="issuer-url">{ISSUER}</code></dd></div>
+        <div><dt>Client ID</dt><dd>Anything you like, it ends up in <code>aud</code></dd></div>
+        <div><dt>Client secret</dt><dd>None</dd></div>
+        <div><dt>Redirect URI</dt><dd>Your app’s own, no need to register it here</dd></div>
+        <div><dt>Flow</dt><dd><a href={`${PATHS.guide}#implicit`}>Implicit</a>, with <code>response_type=id_token</code></dd></div>
+      </dl>
+      <p>
+        There are no accounts. When you log in, you write who you want to be, and you’re sent back to your app with the token.
+        The authorization code flow doesn’t work here, since this is a static site with no server to swap the authorization
+        code.
+      </p>
+      <div class="actions"><a class="button primary" href={example}>Try an example login</a></div>
+    </section>
+    <section class="sheet" aria-labelledby="direct">
+      <img src={characterOf('token')} alt="" width="212" height="206" />
+      <h2 id="direct">Hand over a token yourself</h2>
+      <p>
+        Not everything has a login page, e.g. an API that takes a bearer token, or a service that lets CI jobs in. In that
+        case:
+      </p>
+      <ol>
+        <li>
+          Make your test setup trust <code class="issuer-url">{ISSUER}</code>. It can find the public keys from there, but if
+          it asks for them, they’re at <a href={PATHS.jwks}><code>{PATHS.jwks}</code></a>.
+        </li>
+        <li>
+          Mint a token with the claims it expects. There are presets that look like the tokens from GitHub Actions, GitLab CI
+          and Kubernetes.
+        </li>
+        <li>Copy the token, and send it.</li>
+      </ol>
+      <p>
+        For automated tests, you can sign the tokens in your own code with <a href={PATHS.privateJwks}>the private keys</a>
+        {' '}instead.
+      </p>
+      <div class="actions"><a class="button primary" href={PATHS.mint}>Mint a token</a></div>
+    </section>
+  </div>
   <Warning />
-  <Usage />
+  <section class="guide-section" aria-labelledby="more">
+    <h2 id="more" class="visually-hidden">What else is here</h2>
+    <ul class="goals more">
+      {
+        MORE.map(({ href, title, text }) => (
+          <li>
+            <h3><a href={href}>{title}</a></h3>
+            <p>{text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 </Page>

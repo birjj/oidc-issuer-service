@@ -12,7 +12,7 @@ import coin from '../illustrations/coin.svg?url';
 import { PATHS } from '../issuer/metadata.ts';
 import { ISSUER, ISSUER_HOST, SOURCE_URL } from '../ui/common.tsx';
 
-type Page = 'mint' | 'verify' | 'authorize' | 'bad-tokens' | 'how-oidc-works';
+type Page = 'home' | 'mint' | 'verify' | 'authorize' | 'bad-tokens' | 'how-oidc-works';
 
 interface Props {
   title: string;
@@ -29,7 +29,7 @@ const { title, page, description } = Astro.props;
 // Where the page lives, as the Issuer writes it: no trailing slash or `.html`.
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/^\/index$/, '/');
 const nav: [string, string, Page][] = [
-  ['/', 'Mint', 'mint'],
+  [PATHS.mint, 'Mint', 'mint'],
   [PATHS.verify, 'Verify', 'verify'],
   [PATHS.badTokens, 'Bad tokens', 'bad-tokens'],
   [PATHS.guide, 'Learn', 'how-oidc-works'],

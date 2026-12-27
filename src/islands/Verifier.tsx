@@ -1,7 +1,7 @@
 // The Verifier: checks a Token against this Issuer's published JWKS and
 // names the Bad Token behind a rejection. Drawn at build time with an empty
 // token box; in the browser it takes the token from `#token=`, or from
-// `#id_token=` when it is the relying party of the example login on Mint.
+// `#id_token=` when it is the relying party of the example login on the landing page.
 import type { JWK } from 'jose';
 import { useEffect, useState } from 'preact/hooks';
 import { PATHS } from '../issuer/metadata.ts';

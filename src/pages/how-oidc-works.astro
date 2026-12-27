@@ -143,7 +143,7 @@ const PERSON = [
             <span class="t-header">{example.header}</span><span class="t-dot">.</span><span class="t-payload">{example.payload}</span><span class="t-dot">.</span><span class="t-signature">{example.signature}</span>
           </p>
         </div>
-        <div class="actions"><a class="button primary" href="/">Mint your own</a></div>
+        <div class="actions"><a class="button primary" href={PATHS.mint}>Mint your own</a></div>
       </div>
     </div>
     <p class="group-lead claims-lead">
@@ -284,7 +284,7 @@ const PERSON = [
   <section class="guide-section try-it" aria-labelledby="try-it">
     <h2 id="try-it">Try it yourself</h2>
     <div class="actions">
-      <a class="button primary" href="/">Mint a token</a>
+      <a class="button primary" href={PATHS.mint}>Mint a token</a>
       <a class="button" href={PATHS.verify}>Verify a token</a>
       <a class="button" href={PATHS.badTokens}>See the bad ones</a>
     </div>

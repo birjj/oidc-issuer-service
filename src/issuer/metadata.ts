@@ -7,6 +7,7 @@ export const PATHS = {
   jwks: '/.well-known/jwks.json',
   privateJwks: '/private-jwks.json',
   authorize: '/authorize',
+  mint: '/mint',
   verify: '/verify',
   badTokens: '/bad-tokens',
   guide: '/how-oidc-works',

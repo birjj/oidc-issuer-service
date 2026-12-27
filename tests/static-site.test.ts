@@ -43,6 +43,7 @@ describe('the built static site', () => {
   // Each page is drawn at build time: what doesn't depend on the URL is in the HTML.
   it.each([
     ['/', '<h1>An OIDC issuer for testing</h1>'],
+    ['/mint', '<h1>Mint an OIDC token</h1>'],
     ['/authorize?client_id=x&response_type=id_token', '<nav>'],
     ['/verify', '<h1>Verify an OIDC token</h1>'],
     ['/bad-tokens', 'Algorithm confusion'],
@@ -60,7 +61,7 @@ describe('the built static site', () => {
     expect(res.headers.get('location')).toBe('/bad-tokens');
   });
 
-  it.each(['/', '/verify', '/bad-tokens', '/how-oidc-works'])('describes %s to search engines and link previews', async (path) => {
+  it.each(['/', '/mint', '/verify', '/bad-tokens', '/how-oidc-works'])('describes %s to search engines and link previews', async (path) => {
     const html = await (await fetch(issuer + path)).text();
     expect(html).toMatch(/<meta name="description" content="[^"]{50,}"/);
     expect(html).toContain(`<link rel="canonical" href="${issuer}${path}"`);
@@ -93,7 +94,7 @@ describe('the built static site', () => {
   });
 
   it('draws the Mint tool with a token at build time', async () => {
-    const html = await (await fetch(issuer + '/')).text();
+    const html = await (await fetch(issuer + '/mint')).text();
     expect(html).toMatch(/<span class="t-header">eyJ[\w-]+<\/span>/);
     expect(html).toContain('<astro-island');
   });
