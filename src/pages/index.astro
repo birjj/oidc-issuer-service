@@ -3,7 +3,7 @@
 import { characterOf } from '../guide/cast.ts';
 import { PATHS } from '../issuer/metadata.ts';
 import Page from '../layouts/Page.astro';
-import { ISSUER, Warning } from '../ui/common.tsx';
+import { ISSUER, ISSUER_HOST, Warning } from '../ui/common.tsx';
 
 // A real Authorization Request, with the Verifier as the relying party.
 const example = `${PATHS.authorize}?${new URLSearchParams({
@@ -15,32 +15,32 @@ const example = `${PATHS.authorize}?${new URLSearchParams({
 })}`;
 
 const MORE = [
-  { href: PATHS.badTokens, title: 'Bad tokens', text: 'Examples of tokens that your app should reject, and why.' },
   { href: PATHS.verify, title: 'Verify a token', text: 'Paste a token from this issuer to see what’s in it, and whether it’s valid.' },
   { href: PATHS.guide, title: 'How OIDC works', text: 'An introduction to ID tokens and the login flows, in case you’re new to OIDC.' },
+  { href: PATHS.badTokens, title: 'Bad tokens', text: 'Examples of tokens that your app should reject, and why.' },
 ];
 ---
 
 <Page
-  title="An OIDC issuer for testing"
+  title="Be your own OIDC provider"
   page="home"
-  description="An OIDC issuer where you decide what the tokens say, for testing logins and anything else that takes an OIDC token. The private keys are public, so never trust it in a real system."
+  description="An OIDC provider that signs anything you ask it to, for debugging OIDC tokens, trust policies and “Log in with…” flows. The private keys are public, so never trust it in a real system."
 >
   {/* The Mint tool used to live here, and share links to it are still around. */}
   <script is:inline define:vars={{ mint: PATHS.mint }}>
     if (location.hash.startsWith('#s=')) location.replace(mint + location.hash);
   </script>
   <div class="intro">
-    <h1>An OIDC issuer for testing</h1>
+    <h1>Be your own OIDC provider</h1>
     <p>
-      <strong>This works like any other OIDC issuer, except that you decide what the tokens say.</strong> You can add it as a
-      login to your app, or write a token by hand and send it to whatever you’re testing.
+      <strong>This site is an OIDC provider (or “issuer”) that signs anything you ask it to.</strong> Use it to debug OIDC
+      tokens, trust policies or “Log in with…” flows.
     </p>
   </div>
   <div class="usage">
     <section class="sheet" aria-labelledby="login">
       <img src={characterOf('relying-party')} alt="" width="212" height="206" />
-      <h2 id="login">Use it as a login</h2>
+      <h2 id="login">Use it for logging in</h2>
       <p>
         If your app supports OIDC logins, you can add this issuer the same way as any other (the settings might call it an
         “identity provider”). This is what you’ll need:
@@ -50,7 +50,7 @@ const MORE = [
         <div><dt>Client ID</dt><dd>Can be anything, and ends up in <code>aud</code></dd></div>
         <div><dt>Client secret</dt><dd>Not used</dd></div>
         <div><dt>Redirect URI</dt><dd>Can be anything, since you don’t register it here</dd></div>
-        <div><dt>Flow</dt><dd><a href={`${PATHS.guide}#implicit`}>Implicit</a> (<code>response_type=id_token</code>)</dd></div>
+        <div><dt>Flow</dt><dd><a href={`${PATHS.guide}#implicit`}>Implicit</a>, with <code>response_type=id_token</code></dd></div>
       </dl>
       <p>
         When you log in, you get a page where you can edit the token before you’re sent back to your app with it. The
@@ -59,27 +59,28 @@ const MORE = [
       </p>
       <div class="actions"><a class="button primary" href={example}>Try an example login</a></div>
     </section>
-    <section class="sheet" aria-labelledby="direct">
+    <section class="sheet" aria-labelledby="debug">
       <img src={characterOf('token')} alt="" width="212" height="206" />
-      <h2 id="direct">Write a token yourself</h2>
+      <h2 id="debug">Debug a trust policy</h2>
       <p>
-        Some systems take a token directly, without anybody logging in. That’s how a GitHub Actions job can get access to AWS,
-        for example. To test something like that:
+        When AWS turns down the token from your GitHub Actions job, it doesn’t tell you which part of the trust policy didn’t
+        match. Here you can write the token yourself, so you can change one claim at a time and see what happens:
       </p>
       <ol>
         <li>
-          Set it up to trust <code class="issuer-url">{ISSUER}</code> as an issuer. It can usually find the public keys from
-          that URL, but they’re at <a href={PATHS.jwks}><code>{PATHS.jwks}</code></a> if it asks for them.
+          Add <code class="issuer-url">{ISSUER}</code> as an identity provider in a test account.
         </li>
         <li>
-          Mint a token with the claims it expects. There are presets for GitHub Actions, GitLab CI
-          and Kubernetes, so you don’t have to start from scratch.
+          Make a role with a copy of your trust policy, but with the conditions on this issuer (e.g.
+          {' '}<code>{ISSUER_HOST}:sub</code>). Don’t give it any permissions, since anybody can mint a token that gets in.
         </li>
-        <li>Copy the token and send it to the system you’re testing.</li>
+        <li>Mint a token with the claims you want to test. There are presets for GitHub Actions, GitLab CI and Kubernetes.</li>
+        <li>Try to assume the role with it, using <code>aws sts assume-role-with-web-identity</code>.</li>
       </ol>
       <p>
-        If you need tokens in an automated test, you can also sign them in the test itself, since
-        {' '}<a href={PATHS.privateJwks}>the private keys</a> are public.
+        It’s much the same for other clouds, or your own API. If you’re asked for the public keys, they’re
+        {' '}<a href={PATHS.jwks}>here</a>. <a href={PATHS.privateJwks}>The private ones</a> are public too, so you can also sign
+        tokens in an automated test.
       </p>
       <div class="actions"><a class="button primary" href={PATHS.mint}>Mint a token</a></div>
     </section>

@@ -27,14 +27,14 @@ The agreed design for the site. It was worked out in mockups on a design canvas 
 ## Pages
 
 - **`/` (landing page):** what the site is, and how to use it. The tools are elsewhere, so it isn't in the nav: the host (or the coin, on phones) links to it.
-  1. The title says what the site is (an OIDC issuer for testing), and two sentences say how it differs from other issuers (in bold) and what you can do with it.
-  2. Two sheets side by side, one for each way to use it, each with a character and a button. An app can log in with it (the settings to fill in, and an example login where `/verify` plays the app), or you hand over a token yourself (and mint it on `/mint`).
+  1. The title is there to catch your attention ("Be your own OIDC provider"), and two sentences say what the site is (in bold) and what you can use it for.
+  2. Two sheets side by side, one for each way to use it, each with a character and a button. An app can log in with it (the settings to fill in, and an example login where `/verify` plays the app), or you debug a trust policy with tokens you write on `/mint` (AWS is the example).
   3. The warning.
-  4. Links to the other pages, with a sentence each.
+  4. Links to the other pages, with a sentence each, in the same order as the nav.
 
   Share links from when Mint was the front page (`/#s=`) are sent on to `/mint`.
 - **`/mint`:**
-  1. Header bar: a coin, the host and the nav (Mint, Verify, Bad tokens, Learn), always on one line. On phones the coin stands in for the host.
+  1. Header bar: a coin, the host and the nav (Mint, Verify, Learn, Bad tokens), always on one line. On phones the coin stands in for the host.
   2. The title and one or two sentences, centered. They only cover minting, and link to the landing page for how to make an app trust the issuer.
   3. Left, the input sheet: Presets (Minimal, GitHub Actions, GitLab CI, Kubernetes service account; Minimal is selected on a fresh page), Header, Payload and Signature.
   4. On the right, the token panel: the coloured token and the actions (Copy token, Copy share link, Verify this token). It is as tall as the inputs when they fit on the screen, and otherwise stays in view while they scroll.
