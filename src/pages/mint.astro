@@ -20,8 +20,8 @@ const minted = await mint(state.header, state.payload, state.signing);
   <div class="intro">
     <h1>Mint an OIDC token</h1>
     <p>
-      Write any claims you like, and this issuer signs them. For your app to accept the token, it has to
-      {' '}<a href="/">trust this issuer</a> first.
+      The token is signed again whenever you change something. Your app has to <a href="/">trust this issuer</a> before it
+      will accept it.
     </p>
   </div>
   <MintTool client:load state={state} minted={minted} now={now} />

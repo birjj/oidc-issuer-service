@@ -79,8 +79,8 @@ function RequestPage({ request }: { request: AuthorizationRequest }) {
           Mint a token for <span class="client-id">{request.clientId}</span>
         </h1>
         <p>
-          <strong>The app sent you here to log in, but this test issuer signs whatever you tell it to.</strong> Write who you
-          want to be, and you’re sent back with the token.
+          <strong>Your app sent you here to log in.</strong> This is a test issuer, so you can change the token however you like
+          before you go back to the app with it.
         </p>
       </div>
       <div class="tool">

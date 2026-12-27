@@ -27,7 +27,7 @@ The agreed design for the site. It was worked out in mockups on a design canvas 
 ## Pages
 
 - **`/` (landing page):** what the site is, and how to use it. The tools are elsewhere, so it isn't in the nav: the host (or the coin, on phones) links to it.
-  1. The title says what the site is (an OIDC issuer for testing), and two sentences say what you can do with it, with the first in bold.
+  1. The title says what the site is (an OIDC issuer for testing), and two sentences say how it differs from other issuers (in bold) and what you can do with it.
   2. Two sheets side by side, one for each way to use it, each with a character and a button. An app can log in with it (the settings to fill in, and an example login where `/verify` plays the app), or you hand over a token yourself (and mint it on `/mint`).
   3. The warning.
   4. Links to the other pages, with a sentence each.
