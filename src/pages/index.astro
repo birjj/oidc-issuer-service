@@ -3,7 +3,7 @@
 import { characterOf } from '../guide/cast.ts';
 import { PATHS } from '../issuer/metadata.ts';
 import Page from '../layouts/Page.astro';
-import { ISSUER, ISSUER_HOST, Warning } from '../ui/common.tsx';
+import { ISSUER, Warning } from '../ui/common.tsx';
 
 // A real Authorization Request, with the Verifier as the relying party.
 const example = `${PATHS.authorize}?${new URLSearchParams({
@@ -59,28 +59,27 @@ const MORE = [
       </p>
       <div class="actions"><a class="button primary" href={example}>Try an example login</a></div>
     </section>
-    <section class="sheet" aria-labelledby="debug">
+    <section class="sheet" aria-labelledby="write">
       <img src={characterOf('token')} alt="" width="212" height="206" />
-      <h2 id="debug">Debug a trust policy</h2>
+      <h2 id="write">Write a token yourself</h2>
       <p>
-        When AWS turns down the token from your GitHub Actions job, it doesn’t tell you which part of the trust policy didn’t
-        match. Here you can write the token yourself, so you can change one claim at a time and see what happens:
+        This is useful for debugging systems that receive OIDC tokens, like AWS trust policies, workload identity federation in
+        Google Cloud and Azure, or JWT auth in Vault. You can change one claim at a time, and see when the token is accepted:
       </p>
       <ol>
         <li>
-          Add <code class="issuer-url">{ISSUER}</code> as an identity provider in a test account.
+          Set up a test version of the system that trusts <code class="issuer-url">{ISSUER}</code>. It can usually find the
+          public keys from that URL, but they’re <a href={PATHS.jwks}>here</a> if it asks for them.
         </li>
         <li>
-          Make a role with a copy of your trust policy, but with the conditions on this issuer (e.g.
-          {' '}<code>{ISSUER_HOST}:sub</code>). Don’t give it any permissions, since anybody can mint a token that gets in.
+          Mint a token with the claims you want to test. There are presets for GitHub Actions, GitLab CI and Kubernetes, so you
+          don’t have to start from scratch.
         </li>
-        <li>Mint a token with the claims you want to test. There are presets for GitHub Actions, GitLab CI and Kubernetes.</li>
-        <li>Try to assume the role with it, using <code>aws sts assume-role-with-web-identity</code>.</li>
+        <li>Send the token to the system, and see what it says.</li>
       </ol>
       <p>
-        It’s much the same for other clouds, or your own API. If you’re asked for the public keys, they’re
-        {' '}<a href={PATHS.jwks}>here</a>. <a href={PATHS.privateJwks}>The private ones</a> are public too, so you can also sign
-        tokens in an automated test.
+        If you need tokens in an automated test, you can also sign them in the test itself, since
+        {' '}<a href={PATHS.privateJwks}>the private keys</a> are public.
       </p>
       <div class="actions"><a class="button primary" href={PATHS.mint}>Mint a token</a></div>
     </section>
