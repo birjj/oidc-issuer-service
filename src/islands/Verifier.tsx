@@ -1,6 +1,7 @@
 // The Verifier: checks a Token against this Issuer's published JWKS and
 // names the Bad Token behind a rejection. Drawn at build time with an empty
-// token box; in the browser it takes the token from `#token=`.
+// token box; in the browser it takes the token from `#token=`, or from
+// `#id_token=` when it is the relying party of the example login on Mint.
 import type { JWK } from 'jose';
 import { useEffect, useState } from 'preact/hooks';
 import { PATHS } from '../issuer/metadata.ts';
@@ -13,8 +14,8 @@ import { JsonBlock } from '../ui/json.tsx';
 import { Peeker } from '../ui/tool.tsx';
 
 function tokenFromHash(): string {
-  const match = /^#token=(.*)$/.exec(location.hash);
-  return match ? decodeURIComponent(match[1]!) : '';
+  const params = new URLSearchParams(location.hash.slice(1));
+  return params.get('token') ?? params.get('id_token') ?? '';
 }
 
 const ICONS: Record<Check['status'], 'pass' | 'fail' | 'skip'> = { pass: 'pass', fail: 'fail', skip: 'skip', info: 'skip' };

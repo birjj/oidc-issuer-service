@@ -28,13 +28,14 @@ The agreed design for the site. It was worked out in mockups on a design canvas 
 
 - **`/` (Mint):**
   1. Header bar: a coin, the host and the nav (Mint, Verify, Bad tokens, Learn), always on one line. On phones the coin stands in for the host.
-  2. The title, and what the site is in two sentences with the first in bold, centered.
+  2. The title, which says what the site is (an OIDC issuer for testing) instead of what the page does, and two sentences on what you can do with it, with the first in bold. Centered.
   3. Left, the input sheet: Presets (Minimal, GitHub Actions, GitLab CI, Kubernetes service account; Minimal is selected on a fresh page), Header, Payload and Signature.
   4. On the right, the token panel: the coloured token and the actions (Copy token, Copy share link, Verify this token). It is as tall as the inputs when they fit on the screen, and otherwise stays in view while they scroll.
   5. The warning, centered below both.
-  6. Footer links: Discovery document, JWKS, Private keys, Source.
-- **`/authorize`:** the same as Mint, with the title naming the client. Above the Presets are three facts about the request: where it returns to, the response type and mode, and `state`. `aud` and `nonce` are filled in from the request and marked. The actions are "Mint and return to <host>", Copy token, and "Deny and return an error".
-- **`/verify`:** verifies this Issuer's tokens only, and names the Bad Token behind a rejection. A token box on a yellow panel, then two sheets: the verdict ("Valid token" in green, or "Rejected: <Bad Token>" with the Bad Token linked in red) with each check (algorithm, key, signature, issuer, expiry, not before; audience and nonce are shown but left to the relying party), and the decoded header and payload. "Verify this token" on the Mint page opens it with `#token=`.
+  6. How to use it: two sheets side by side, one for each way. An app can log in with it (the settings to fill in, and an example login where `/verify` plays the app), or you hand over a token yourself. The only place that explains this, so the intro links to it.
+  7. Footer links: Discovery document, JWKS, Private keys, Source.
+- **`/authorize`:** the same as Mint, with the title naming the client, and an intro that says the app sent you here to log in. Above the Presets are three facts about the request: where it returns to, the response type and mode, and `state`. `aud` and `nonce` are filled in from the request and marked. The actions are "Mint and return to <host>", Copy token, and "Deny and return an error".
+- **`/verify`:** verifies this Issuer's tokens only, and names the Bad Token behind a rejection. A token box on a yellow panel, then two sheets: the verdict ("Valid token" in green, or "Rejected: <Bad Token>" with the Bad Token linked in red) with each check (algorithm, key, signature, issuer, expiry, not before; audience and nonce are shown but left to the relying party), and the decoded header and payload. "Verify this token" on the Mint page opens it with `#token=`, and the example login returns to it with `#id_token=`.
 - **`/bad-tokens`:** the Bad Tokens catalogue, below. Neither Mint nor `/authorize` has a Bad Token picker: "Edit" on a Bad Token opens Mint with its token, and a short note there names the Bad Token until the Author edits.
 
 - **`/how-oidc-works` (Learn in the nav):** an explainer, from who is involved to how the token travels.

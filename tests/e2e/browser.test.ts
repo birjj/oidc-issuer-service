@@ -76,6 +76,16 @@ describe.skipIf(!playwright)('in a browser', () => {
     expect(claims).toMatchObject({ iss: site.issuer, aud: 'my-app', nonce, email_verified: true });
   });
 
+  it('runs the example login on the Mint page, with the Verifier as the relying party', async () => {
+    const page = await browser.newPage();
+    await page.goto(site.issuer);
+    await page.getByRole('link', { name: 'Try an example login' }).click();
+    await page.getByRole('button', { name: 'Mint and return to' }).click();
+    await page.waitForURL(/\/verify#id_token=/);
+    await page.getByText('Valid token').waitFor();
+    await page.close();
+  });
+
   it('returns access_denied when the Author denies', async () => {
     const { current, nonce, state } = await authorize('fragment', async (page) => {
       await page.getByRole('button', { name: 'Deny and return an error' }).click();

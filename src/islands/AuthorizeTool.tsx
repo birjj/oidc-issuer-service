@@ -13,7 +13,7 @@ import {
   type ResponseTarget,
 } from '../authorize/request.ts';
 import { defaultHeader } from '../mint/presets.ts';
-import { About, ISSUER, nowSeconds, useCopy, Warning } from '../ui/common.tsx';
+import { ISSUER, nowSeconds, useCopy, Warning } from '../ui/common.tsx';
 import { formatJson } from '../ui/json.tsx';
 import { useMinter, type MinterStart, type RequestValues } from '../ui/minter.ts';
 import { InputCard, TokenCard } from '../ui/tool.tsx';
@@ -78,7 +78,10 @@ function RequestPage({ request }: { request: AuthorizationRequest }) {
         <h1>
           Mint a token for <span class="client-id">{request.clientId}</span>
         </h1>
-        <About />
+        <p>
+          <strong>The app sent you here to log in, but this test issuer signs whatever you tell it to.</strong> Write who you
+          want to be, and you’re sent back with the token.
+        </p>
       </div>
       <div class="tool">
         <InputCard minter={minter} request={values} before={<Facts target={request} responseType="id_token" />} />

@@ -1,13 +1,13 @@
 # OIDC test issuer
 
-A deliberately insecure OpenID Connect issuer for testing relying parties: write any claims, get them signed, and see what your relying party accepts. It is a fully static site.
+A deliberately insecure OpenID Connect issuer for testing relying parties: point your app's login at it (with the implicit flow), or write any claims and get them signed, and see what your relying party accepts. It is a fully static site.
 
 > [!WARNING]
 > **Anyone can mint tokens for this issuer.** Its private keys are committed to this repository and published on the site. Never trust it in a real account, cloud role or production system. See [ADR 0001](docs/adr/0001-shared-issuer-with-published-private-key.md) for why.
 
 ## What it does
 
-- **Mint** (`/`): edit a header and a Claim Set as JSON, pick how the token is signed, and copy the token. It is re-signed on every edit. Presets give GitHub Actions, GitLab CI and Kubernetes-shaped claims, and a share link keeps the whole state in the URL fragment.
+- **Mint** (`/`): edit a header and a Claim Set as JSON, pick how the token is signed, and copy the token. It is re-signed on every edit. Presets give GitHub Actions, GitLab CI and Kubernetes-shaped claims, and a share link keeps the whole state in the URL fragment. Below the tool is how to use the issuer, with an example login.
 - **Bad tokens** (`/bad-tokens`): a catalogue of eleven mistakes that are easy to make when validating ID tokens (accepting expired tokens, `alg: none`, algorithm confusion, an embedded key…). Each comes with a freshly minted token a careful relying party rejects, and what careful and vulnerable relying parties do.
 - **Learn** (`/how-oidc-works`): an explainer on what a token is, how an app checks one, and how it travels in each flow.
 - **Every key explains itself**: click a dotted-underlined key such as `iat` or `kid`, in any editor or decoded token, for what it means and where it is defined.
