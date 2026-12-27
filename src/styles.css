@@ -474,8 +474,6 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .usage dl > div { display: flex; gap: 14px; padding: 7px 0; border-bottom: 1px solid var(--line); }
 .usage dt { flex: none; width: 108px; font-weight: 600; }
 .usage dd { min-width: 0; margin: 0; }
-.usage ol { margin: 10px 0 0; padding-left: 22px; }
-.usage li + li { margin-top: 6px; }
 /* One click selects all of it, for copying. */
 .issuer-url { user-select: all; }
 .goals.more { margin-top: 0; }

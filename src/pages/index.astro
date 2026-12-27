@@ -63,23 +63,19 @@ const MORE = [
       <img src={characterOf('token')} alt="" width="212" height="206" />
       <h2 id="write">Write a token yourself</h2>
       <p>
-        This is useful for debugging systems that receive OIDC tokens, like AWS trust policies, workload identity federation in
-        Google Cloud and Azure, or JWT auth in Vault. You can change one claim at a time, and see when the token is accepted:
+        You can also skip the login, and write a token by hand. It’s signed with this issuer’s keys as you type, and you can use
+        it for whatever you want. This is what you get to work with:
       </p>
-      <ol>
-        <li>
-          Set up a test version of the system that trusts <code class="issuer-url">{ISSUER}</code>. It can usually find the
-          public keys from that URL, but they’re <a href={PATHS.jwks}>here</a> if it asks for them.
-        </li>
-        <li>
-          Mint a token with the claims you want to test. There are presets for GitHub Actions, GitLab CI and Kubernetes, so you
-          don’t have to start from scratch.
-        </li>
-        <li>Send the token to the system, and see what it says.</li>
-      </ol>
+      <dl>
+        <div><dt>Claims</dt><dd>Can be anything, and so can the header</dd></div>
+        <div><dt>Presets</dt><dd>GitHub Actions, GitLab CI and Kubernetes</dd></div>
+        <div><dt>Algorithms</dt><dd>RS256 and ES256</dd></div>
+        <div><dt>Public keys</dt><dd><a href={PATHS.jwks}><code>{PATHS.jwks}</code></a></dd></div>
+        <div><dt>Private keys</dt><dd><a href={PATHS.privateJwks}><code>{PATHS.privateJwks}</code></a></dd></div>
+      </dl>
       <p>
-        If you need tokens in an automated test, you can also sign them in the test itself, since
-        {' '}<a href={PATHS.privateJwks}>the private keys</a> are public.
+        Anything that trusts this issuer will see it as a real token, which is handy if you want to know how e.g. an AWS trust
+        policy or your own API reacts to it. The private keys are there so you can sign tokens in your own code too.
       </p>
       <div class="actions"><a class="button primary" href={PATHS.mint}>Mint a token</a></div>
     </section>

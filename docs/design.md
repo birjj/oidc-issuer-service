@@ -28,7 +28,7 @@ The agreed design for the site. It was worked out in mockups on a design canvas 
 
 - **`/` (landing page):** what the site is, and how to use it. The tools are elsewhere, so it isn't in the nav: the host (or the coin, on phones) links to it.
   1. The title is there to catch your attention ("Be your own OIDC provider"), and two sentences say what the site is (in bold) and what you can use it for.
-  2. Two sheets side by side, one for each way to use it, each with a character and a button. An app can log in with it (the settings to fill in, and an example login where `/verify` plays the app), or you write a token yourself on `/mint`, to debug a system that receives them (a few are named, but the steps fit all of them).
+  2. Two sheets side by side, one for each way to use it, each with a character and a button. An app can log in with it (the settings to fill in, and an example login where `/verify` plays the app), or you write a token yourself on `/mint` (what you can put in it and the keys, with what it's useful for only as an aside).
   3. The warning.
   4. Links to the other pages, with a sentence each, in the same order as the nav.
 
