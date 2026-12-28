@@ -463,6 +463,21 @@ h1 .client-id { font-family: var(--font-mono); font-size: 0.8em; font-weight: 40
 .versus strong, .guide-section strong { font-weight: 600; }
 .try-it .actions { justify-content: center; }
 
+/* The landing page: the two ways to use the issuer. */
+.usage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.usage > section { display: flex; flex-direction: column; padding: 24px 28px 28px; }
+.usage > section > img { width: auto; height: 104px; margin-bottom: 14px; align-self: center; }
+.usage .actions { margin-top: auto; padding-top: 20px; }
+.usage h2 { margin: 0; text-align: center; font-family: var(--font-heading); font-size: 24px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
+.usage p { margin: 10px 0 0; }
+.usage dl { margin: 14px 0 6px; border-top: 1px solid var(--line); }
+.usage dl > div { display: flex; gap: 14px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.usage dt { flex: none; width: 108px; font-weight: 600; }
+.usage dd { min-width: 0; margin: 0; }
+/* One click selects all of it, for copying. */
+.issuer-url { user-select: all; }
+.goals.more { margin-top: 0; }
+
 /* Explanations of JSON keys */
 
 .doc-mark { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 4px; }
@@ -533,6 +548,7 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
   .token-card { position: relative; top: 0; min-height: 0; }
   .token-column { margin-top: 116px; }
   .verify-panel { margin-top: 150px; }
+  .usage { grid-template-columns: minmax(0, 1fr); }
     .cast, .questions, .flow-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .flow[role='tabpanel'] { scroll-margin-top: 260px; }
   .line-up { row-gap: 18px; }
@@ -566,6 +582,9 @@ button.j-key:hover .doc-mark { text-decoration-style: solid; }
   .versus { grid-template-columns: 1fr; }
   .versus > div { gap: 16px; padding: 20px; }
   .versus img { width: 58px; height: 68px; }
+  .usage > section { padding: 20px; }
+  .usage dl > div { gap: 10px; }
+  .usage dt { width: 98px; }
   .claim-groups { grid-template-columns: minmax(0, 1fr); }
   .claim-groups section { padding: 18px 16px; }
   .claim-groups section + section { border-top: 1px solid var(--line); border-left: 0; }

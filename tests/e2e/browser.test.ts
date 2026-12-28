@@ -76,6 +76,16 @@ describe.skipIf(!playwright)('in a browser', () => {
     expect(claims).toMatchObject({ iss: site.issuer, aud: 'my-app', nonce, email_verified: true });
   });
 
+  it('runs the example login on the landing page, with the Verifier as the relying party', async () => {
+    const page = await browser.newPage();
+    await page.goto(site.issuer);
+    await page.getByRole('link', { name: 'Try an example login' }).click();
+    await page.getByRole('button', { name: 'Mint and return to' }).click();
+    await page.waitForURL(/\/verify#id_token=/);
+    await page.getByText('Valid token').waitFor();
+    await page.close();
+  });
+
   it('returns access_denied when the Author denies', async () => {
     const { current, nonce, state } = await authorize('fragment', async (page) => {
       await page.getByRole('button', { name: 'Deny and return an error' }).click();
@@ -110,7 +120,7 @@ describe.skipIf(!playwright)('in a browser', () => {
 
   it('mints a token on the Mint page that verifies, and the Verifier agrees', async () => {
     const page = await browser.newPage();
-    await page.goto(site.issuer);
+    await page.goto(`${site.issuer}/mint`);
     await page.getByRole('button', { name: 'GitHub Actions' }).click();
     await page.getByLabel('Signed with').selectOption('issuer-ES256');
     // The token is re-signed asynchronously.
@@ -167,7 +177,7 @@ describe.skipIf(!playwright)('in a browser', () => {
     await page.mouse.up();
 
     // In an editor, a click that lands on a key opens it too, and leaves the caret where it was.
-    await page.goto(site.issuer);
+    await page.goto(`${site.issuer}/mint`);
     await expect(page.getByRole('button', { name: 'Minimal' }).getAttribute('aria-pressed')).resolves.toBe('true');
     const caret = () => page.locator('#payload').evaluate((el: HTMLTextAreaElement) => el.selectionStart);
     await page.locator('#payload').focus();
@@ -198,13 +208,20 @@ describe.skipIf(!playwright)('in a browser', () => {
 
   it('restores the editor from a share link', async () => {
     const page = await browser.newPage();
-    await page.goto(site.issuer);
+    await page.goto(`${site.issuer}/mint`);
     await page.locator('#payload').fill('{ "sub": "shared" }');
     await page.waitForFunction(() => location.hash.startsWith('#s='));
     const link = page.url();
     const other = await browser.newPage();
     await other.goto(link);
     await expect(other.locator('#payload').inputValue()).resolves.toBe('{ "sub": "shared" }');
+
+    // Share links from before Mint had its own page point at the front page.
+    const old = await browser.newPage();
+    await old.goto(link.replace('/mint#', '/#'));
+    await old.waitForURL('**/mint#s=*');
+    await vi.waitFor(async () => expect(await old.locator('#payload').inputValue()).toBe('{ "sub": "shared" }'));
+    await old.close();
     await page.close();
     await other.close();
   });

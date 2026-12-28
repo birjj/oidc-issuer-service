@@ -1,25 +1,97 @@
 ---
-import MintTool from '../islands/MintTool.tsx';
+// The landing page: what the Issuer is, and the two ways to use it.
+import { characterOf } from '../guide/cast.ts';
+import { PATHS } from '../issuer/metadata.ts';
 import Page from '../layouts/Page.astro';
-import { mint } from '../jwt/mint.ts';
-import { About, nowSeconds, Warning } from '../ui/common.tsx';
-import { initialState } from '../ui/minter.ts';
+import { ISSUER, Warning } from '../ui/common.tsx';
 
-// Drawn with a token minted at build time; the browser mints a fresh one.
-const now = nowSeconds();
-const state = initialState(undefined, 'minimal', now);
-const minted = await mint(state.header, state.payload, state.signing);
+// A real Authorization Request, with the Verifier as the relying party.
+const example = `${PATHS.authorize}?${new URLSearchParams({
+  client_id: 'example-app',
+  redirect_uri: ISSUER + PATHS.verify,
+  response_type: 'id_token',
+  scope: 'openid profile email',
+  nonce: 'example-nonce',
+})}`;
+
+const MORE = [
+  { href: PATHS.verify, title: 'Verify a token', text: 'Paste a token from this issuer to see what’s in it, and whether it’s valid.' },
+  { href: PATHS.guide, title: 'How OIDC works', text: 'An introduction to ID tokens and the login flows, in case you’re new to OIDC.' },
+  { href: PATHS.badTokens, title: 'Bad tokens', text: 'Examples of tokens that your app should reject, and why.' },
+];
 ---
 
 <Page
-  title="Mint an OIDC token"
-  page="mint"
-  description="Write any claims you like, get them signed, and test anything that takes an OIDC token. The private keys are public, so never trust this issuer in a real system."
+  title="Be your own OIDC provider"
+  page="home"
+  description="An OIDC provider that signs anything you ask it to, for debugging OIDC tokens, trust policies and “Log in with…” flows. The private keys are public, so never trust it in a real system."
 >
+  {/* The Mint tool used to live here, and share links to it are still around. */}
+  <script is:inline define:vars={{ mint: PATHS.mint }}>
+    if (location.hash.startsWith('#s=')) location.replace(mint + location.hash);
+  </script>
   <div class="intro">
-    <h1>Mint an OIDC token</h1>
-    <About />
+    <h1>Be your own OIDC provider</h1>
+    <p>
+      <strong>This site is an OIDC provider (or “issuer”) that signs anything you ask it to.</strong> Use it to debug OIDC
+      tokens, trust policies or “Log in with…” flows.
+    </p>
   </div>
-  <MintTool client:load state={state} minted={minted} now={now} />
+  <div class="usage">
+    <section class="sheet" aria-labelledby="login">
+      <img src={characterOf('relying-party')} alt="" width="212" height="206" />
+      <h2 id="login">Use it for logging in</h2>
+      <p>
+        If your app supports OIDC logins, you can add this issuer the same way as any other (the settings might call it an
+        “identity provider”). This is what you’ll need:
+      </p>
+      <dl>
+        <div><dt>Issuer</dt><dd><code class="issuer-url">{ISSUER}</code></dd></div>
+        <div><dt>Client ID</dt><dd>Can be anything, and ends up in <code>aud</code></dd></div>
+        <div><dt>Client secret</dt><dd>Not used</dd></div>
+        <div><dt>Redirect URI</dt><dd>Can be anything, since you don’t register it here</dd></div>
+        <div><dt>Flow</dt><dd><a href={`${PATHS.guide}#implicit`}>Implicit</a>, with <code>response_type=id_token</code></dd></div>
+      </dl>
+      <p>
+        When you log in, you get a page where you can edit the token before you’re sent back to your app with it. The
+        authorization code flow isn’t supported, since it needs a server to swap the authorization code for a token, and this
+        is just a static site.
+      </p>
+      <div class="actions"><a class="button primary" href={example}>Try an example login</a></div>
+    </section>
+    <section class="sheet" aria-labelledby="write">
+      <img src={characterOf('token')} alt="" width="212" height="206" />
+      <h2 id="write">Write a token yourself</h2>
+      <p>
+        You can also skip the login, and write a token by hand. It’s signed with this issuer’s keys as you type, and you can use
+        it for whatever you want. This is what you get to work with:
+      </p>
+      <dl>
+        <div><dt>Claims</dt><dd>Can be anything, and so can the header</dd></div>
+        <div><dt>Presets</dt><dd>GitHub Actions, GitLab CI and Kubernetes</dd></div>
+        <div><dt>Algorithms</dt><dd>RS256 and ES256</dd></div>
+        <div><dt>Public keys</dt><dd><a href={PATHS.jwks}><code>{PATHS.jwks}</code></a></dd></div>
+        <div><dt>Private keys</dt><dd><a href={PATHS.privateJwks}><code>{PATHS.privateJwks}</code></a></dd></div>
+      </dl>
+      <p>
+        Anything that trusts this issuer will see it as a real token, which is handy if you want to know how e.g. an AWS trust
+        policy or your own API reacts to it. The private keys are there so you can sign tokens in your own code too.
+      </p>
+      <div class="actions"><a class="button primary" href={PATHS.mint}>Mint a token</a></div>
+    </section>
+  </div>
   <Warning />
+  <section class="guide-section" aria-labelledby="more">
+    <h2 id="more" class="visually-hidden">What else is here</h2>
+    <ul class="goals more">
+      {
+        MORE.map(({ href, title, text }) => (
+          <li>
+            <h3><a href={href}>{title}</a></h3>
+            <p>{text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 </Page>

@@ -120,7 +120,7 @@ export default function BadTokenExample({ id, example: built }: { id: string; ex
   }, []);
 
   const { state, minted } = example;
-  const editLink = `/${encodeShare({
+  const editLink = `${PATHS.mint}${encodeShare({
     header: formatJson(state.header),
     payload: formatJson(state.payload),
     signing: state.signing,

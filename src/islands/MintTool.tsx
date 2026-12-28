@@ -67,7 +67,7 @@ export default function MintTool({ state, minted, now }: Props) {
             <button type="button" class="button primary" disabled={!token} onClick={() => token && copy('token', token)}>
               {copied === 'token' ? 'Copied' : 'Copy token'}
             </button>
-            <button type="button" class="button" onClick={() => copy('share', `${ISSUER}/${share}`)}>
+            <button type="button" class="button" onClick={() => copy('share', ISSUER + PATHS.mint + share)}>
               {copied === 'share' ? 'Copied' : 'Copy share link'}
             </button>
             <a class={`button${token ? '' : ' disabled'}`} href={token ? `${PATHS.verify}#token=${token}` : undefined}>
